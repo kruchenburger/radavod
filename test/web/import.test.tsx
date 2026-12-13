@@ -156,3 +156,23 @@ describe("the import of a table", () => {
     await waitFor(() => expect(screen.queryByLabelText("Файл таблицы")).toBeNull());
   });
 });
+
+it("keeps a selected copy local until the keeper confirms", async () => {
+  const asked = serve({
+    "GET /api/session": { body: keeper },
+    "POST /api/copy/restore": { status: 200, body: {} },
+  });
+  render(<App />);
+  const input = await screen.findByLabelText("Файл копии");
+  const copy = {
+    format: `radavod-backup`,
+    version: 1,
+    entries: [{ at: 123, author: 1, scenario: "erase", title: null, changes: [] }],
+  };
+  fireEvent.change(input, { target: { files: [new File([JSON.stringify(copy)], "copy.json")] } });
+  const button = await screen.findByRole("button", { name: "Восстановить из копии" });
+  expect(asked.some((one) => one.key === "POST /api/copy/restore")).toBe(false);
+  fireEvent.click(button);
+  expect(await screen.findByText("Древо восстановлено.")).toBeTruthy();
+  expect(asked.find((one) => one.key === "POST /api/copy/restore")?.body).toEqual(copy);
+});

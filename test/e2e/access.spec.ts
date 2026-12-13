@@ -120,6 +120,17 @@ test.describe("a family from its first keeper", () => {
     await keeper.getByRole("button", { name: "Add to the tree" }).click();
     await expect(keeper.getByText("44 people added to the tree")).toBeVisible();
     await relative.setViewportSize({ width: 360, height: 740 });
+    const copyDownload = keeper.waitForEvent("download");
+    await keeper.getByRole("button", { name: "Download a copy" }).click();
+    expect((await copyDownload).suggestedFilename()).toBe("radavod.json");
+    await keeper.getByLabel("Copy file").setInputFiles({
+      name: "broken.json",
+      mimeType: "application/json",
+      buffer: Buffer.from("{}"),
+    });
+    await expect(keeper.getByRole("alert")).toContainText("Choose the original file");
+    await expect(keeper.getByRole("button", { name: "Restore from copy" })).toHaveCount(0);
+
     await relative.getByRole("link", { name: "Pedigree" }).click();
     await relative.getByRole("button", { name: "Name or place" }).click();
     await relative.getByRole("combobox", { name: "Name or place" }).fill("Сымон");
