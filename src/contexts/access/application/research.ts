@@ -1,3 +1,4 @@
+import { accessOver } from "./access";
 import type { MemberId } from "../../../kernel/id";
 import { allowed } from "../domain/member";
 import {
@@ -63,6 +64,10 @@ export function researchOver(store: AccessStore, grants: Grants) {
         return null;
       const access = permission(store, grants.sharing(), grant, now);
       if (!access) return null;
+      // The token is already a digest of a random secret. Check and count it
+      // in the same transaction, before recording a call or advancing last use.
+      const room = accessOver(store).attempt("mcp", token, now);
+      if (!room.ok) return room.error;
       grants.save({ ...grant, lastUsed: now });
       store.log({
         kind: "mcp",

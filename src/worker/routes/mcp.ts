@@ -28,6 +28,7 @@ export function mcpRoutes(app: Hono<Api>) {
       );
       return c.json({ error: "unauthorized" }, 401);
     }
+    if ("code" in permission) return refused(c, permission);
     if (c.req.method !== "POST") {
       c.header("allow", "POST");
       return c.body(null, 405);
@@ -37,8 +38,6 @@ export function mcpRoutes(app: Hono<Api>) {
         { jsonrpc: "2.0", id: null, error: { code: -32600, message: "invalid-request" } },
         400,
       );
-    const room = await access.attempt("mcp", hash, now);
-    if (!room.ok) return refused(c, room.error);
     const tree = stubFor(c.env.TREE, FAMILY_ID, c.env);
     const policy = {
       year: new Date(now).getUTCFullYear(),
