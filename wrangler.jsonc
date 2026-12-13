@@ -16,6 +16,7 @@
       "/join",
       "/sign-in",
       "/family",
+      "/family/*",
       "/account"
     ]
   },

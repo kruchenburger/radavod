@@ -46,6 +46,7 @@ export function SignedIn({ current, children }: FrameProps) {
           {session.data.family ?? t("app.name")}
         </Link>
         <nav className={classes.views} aria-label={t("nav.pages")}>
+          <Link href="/family/tree">{t("view.around")}</Link>
           <Link href="/family" aria-current={current === "members" ? "page" : undefined}>
             {t("nav.members")}
           </Link>

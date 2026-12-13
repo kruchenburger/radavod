@@ -203,6 +203,7 @@ export const en = {
   "signIn.noBrowser":
     "This browser can't sign in with a passkey. Copy the link and open it in Safari or Chrome.",
   "nav.pages": "Sections",
+  "tree.empty": "There's nobody in the tree yet.",
   "nav.members": "Members",
   "nav.account": "Account",
   "nav.import": "Import",

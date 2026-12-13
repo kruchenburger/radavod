@@ -9,6 +9,11 @@ export type SamplePath =
 /** The invented family, written by the build. */
 export const SAMPLE_FILE = "/sample/tree.json";
 
+export function parseFamilyPath(path: string): SamplePath | null {
+  if (path === "/family/tree") return { screen: "tree", person: null };
+  return path.startsWith("/family/") ? parseSamplePath("/sample" + path.slice(7)) : null;
+}
+
 const personal = /^\/sample\/(tree|generations|person|list)\/([\w-]{1,64})$/;
 
 export function parseSamplePath(path: string): SamplePath | null {

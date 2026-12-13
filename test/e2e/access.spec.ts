@@ -110,6 +110,28 @@ test.describe("a family from its first keeper", () => {
     await relative.getByRole("button", { name: "Sign in with a passkey" }).click();
     await expect(relative).toHaveURL(/\/family$/u);
 
+    await keeper.getByRole("link", { name: "Pedigree" }).click();
+    await keeper.getByRole("button", { name: "Import a table" }).click();
+    await keeper.getByLabel("Table file").setInputFiles("test/exchange/family-table.csv");
+    await keeper.getByRole("button", { name: "Add to the tree" }).click();
+    await expect(keeper.getByText("44 people added to the tree")).toBeVisible();
+    await relative.setViewportSize({ width: 360, height: 740 });
+    await relative.getByRole("link", { name: "Pedigree" }).click();
+    await relative.getByRole("button", { name: "Name or place" }).click();
+    await relative.getByRole("combobox", { name: "Name or place" }).fill("Сымон");
+    await relative
+      .getByRole("option", { name: /Лазовік/u })
+      .first()
+      .click();
+    await expect(relative).toHaveURL(/\/family\/tree\/[\w-]+$/u);
+    await expectNoSideScroll(relative);
+    await relative.getByRole("link", { name: "Tree", exact: true }).click();
+    await expect(relative).toHaveURL(/\/family\/generations\/[\w-]+$/u);
+    await relative.reload();
+    await expect(relative.getByText(/Лазовік/u).first()).toBeVisible();
+    await expect(relative.locator('a[href^="/sample"]')).toHaveCount(0);
+    await late.goto(relative.url());
+    await expect(late).toHaveURL(/\/sign-in$/u);
     await relativeContext.close();
   });
 });

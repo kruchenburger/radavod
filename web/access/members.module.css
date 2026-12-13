@@ -22,6 +22,7 @@
 
 .views {
   display: flex;
+  flex-wrap: wrap;
   gap: 1.5rem;
 }
 
@@ -207,6 +208,9 @@
     padding: 0.5rem 1rem;
   }
 
+  .views {
+    gap: 0 0.875rem;
+  }
   .page {
     padding: 1.25rem 1rem 3rem;
   }

@@ -60,3 +60,16 @@ it("reads an address of the old map or canvas as the pages, on the same person",
     branchesPlace({ person: "p1" }),
   );
 });
+
+it.each(places)("keeps %s within the signed-in family", (href, place) => {
+  const family = href === "/sample" ? "/family/tree" : href.replace("/sample/", "/family/");
+  const { pathname, search } = new URL(family, "https://x");
+  window.history.replaceState(null, "", family);
+  try {
+    expect(readPlace(pathname, search)).toEqual(place);
+    expect(hrefOf(place)).toBe(family);
+    expect(parseSamplePath(pathname)).toBeNull();
+  } finally {
+    window.history.replaceState(null, "", "/");
+  }
+});

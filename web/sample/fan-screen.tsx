@@ -12,7 +12,7 @@ import classes from "./branches-screen.module.css";
 import { useData } from "./data";
 import { rememberTree } from "./last-tree";
 import { Modes } from "./modes";
-import { type BranchesPlace, branchesPlace, hrefOf, treePlace } from "./places";
+import { type BranchesPlace, branchesPlace, hrefOf, inFamily, treePlace } from "./places";
 
 /**
  * The ancestors of one person or of a couple as a fan. Without a choice in the address the couple
@@ -65,7 +65,7 @@ export function FanScreen({ place }: { place: BranchesPlace }) {
         <h1 ref={heading} tabIndex={-1}>
           {t("view.branches")}
         </h1>
-        <b className={classes.mark}>{t("sample.mark")}</b>
+        {!inFamily() && <b className={classes.mark}>{t("sample.mark")}</b>}
         <span className={classes.count}>
           {t("people.count", { count: snapshot.people.length })},{" "}
           {t("branches.count", { count: snapshot.branches.length })}

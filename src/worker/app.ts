@@ -3,7 +3,7 @@ import { ACCESS_PAGES } from "../shared/access";
 import { EXCHANGE_PAGES } from "../shared/exchange";
 import type { Config } from "../shared/config";
 import type { Health } from "../shared/health";
-import { parseSamplePath, SAMPLE_FILE } from "../shared/sample-path";
+import { parseFamilyPath, parseSamplePath, SAMPLE_FILE } from "../shared/sample-path";
 import { type Api, gate } from "./auth";
 import type { Env } from "./env";
 import { exchangeRoutes } from "./routes/exchange";
@@ -54,7 +54,8 @@ app.on("GET", ["/sample", "/sample/*"], (c) => {
 });
 
 // The pages of signing in and of a member are one page of the app, which reads the address itself.
-app.on("GET", [...ACCESS_PAGES, ...EXCHANGE_PAGES], async (c) => {
+app.on("GET", [...ACCESS_PAGES, ...EXCHANGE_PAGES, "/family/*"], async (c) => {
+  if (c.req.path.startsWith("/family/") && !parseFamilyPath(c.req.path)) return c.notFound();
   const page = await c.env.ASSETS.fetch(new Request(new URL("/", c.req.url), c.req.raw));
   const framed = new Response(page.body, page);
   // A page where a keeper presses buttons is never shown inside another site.
