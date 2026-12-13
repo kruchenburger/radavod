@@ -1,3 +1,4 @@
+import { logKind } from "../../../shared/access";
 import { z } from "zod";
 import type { MemberId } from "../../../kernel/id";
 import { type Migration as Step, migrateBy } from "../../../shared/migrate";
@@ -198,7 +199,7 @@ const familySchema = z.strictObject({ name: z.string() }) satisfies z.ZodType<Fa
 
 const logSchema = z.strictObject({
   at: time,
-  kind: z.enum(["sign-in", "recovery", "mcp", "openList", "openListBy"]),
+  kind: logKind,
   member: memberIdSchema,
   credential: text.nullable(),
   by: memberIdSchema.nullable(),

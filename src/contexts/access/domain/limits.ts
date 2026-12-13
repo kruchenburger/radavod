@@ -2,7 +2,15 @@ import type { Result } from "../../../kernel/result";
 
 /** What is counted, and by whom: an address by its hash, or a keeper. */
 export type Limit =
-  "sign-in" | "setup" | "join" | "invite" | "oauth" | "mcp" | "archive" | "source";
+  | "sign-in"
+  | "setup"
+  | "join"
+  | "invite"
+  | "oauth"
+  | "mcp"
+  | "archive"
+  | "source"
+  | "open-archives";
 
 const minute = 60_000;
 const day = 1_440 * minute;
@@ -11,6 +19,7 @@ const day = 1_440 * minute;
 const limits: Readonly<Record<Limit, { most: number; within: number }>> = {
   "sign-in": { most: 10, within: 15 * minute },
   archive: { most: 6, within: minute },
+  "open-archives": { most: 4, within: 1000 },
   source: { most: 10, within: minute },
   mcp: { most: 60, within: minute },
   oauth: { most: 30, within: minute },

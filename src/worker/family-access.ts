@@ -1,6 +1,7 @@
 import { DurableObject } from "cloudflare:workers";
 import {
   type Approval,
+  type ArchiveSource,
   type Sharing,
   type Pair,
   type Exchange,
@@ -70,7 +71,7 @@ export class FamilyAccess extends DurableObject<Env> {
   exchangeResearch(input: Exchange, pair: Pair, now: number) {
     return this.ctx.storage.transactionSync(() => this.#research().exchange(input, pair, now));
   }
-  archive(token: string, source: "openList" | "openListBy") {
+  archive(token: string, source: ArchiveSource) {
     return this.ctx.storage.transactionSync(() =>
       this.#research().archive(token, source, Date.now()),
     );
