@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { placeSchema } from "./place";
 
 /** What the import of a family table takes and answers, for the Worker and the browser alike. */
 
@@ -45,6 +46,9 @@ export const tablePreview = z.strictObject({
   unions: count,
   parents: count,
   births: count,
+  places: z
+    .array(z.strictObject({ row, name: z.string(), coordinates: placeSchema.shape.coordinates }))
+    .exactOptional(),
   deaths: count,
   sources: count,
   left: z.strictObject({ statuses: count, notes: count }),

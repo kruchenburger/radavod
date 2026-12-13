@@ -1,6 +1,7 @@
 import type { EvidenceError } from "../contexts/evidence";
 import {
   intoEmptyTree,
+  type PlacedEvent,
   type Preview,
   previewOf,
   readTable,
@@ -15,7 +16,7 @@ import {
 import type { KinshipError } from "../contexts/kinship";
 import type { LifeError } from "../contexts/life";
 import type { FuzzyDate } from "../kernel/fuzzy-date";
-import type { Id, PersonId, UnionId } from "../kernel/id";
+import type { Id, PersonId, PlaceId, UnionId } from "../kernel/id";
 import type { Result } from "../kernel/result";
 import type { TablePreview } from "../shared/exchange";
 import type { Contexts } from "./unit-of-work";
@@ -23,7 +24,7 @@ import type { Contexts } from "./unit-of-work";
 export type ImportTableError = TableError | TreeNotEmpty | KinshipError | LifeError | EvidenceError;
 
 /** Identifiers are made outside the tree and handed in. */
-export type NewId = <K extends "person" | "union" | "event" | "source" | "citation">(
+export type NewId = <K extends "person" | "union" | "event" | "place" | "source" | "citation">(
   kind: K,
 ) => Id<K>;
 
@@ -53,7 +54,22 @@ export function importGedcom(
   const read = readGedcom(text);
   if (!read.ok) return read;
   const result = addTable(c, read.value.table, newId);
-  return result.ok ? { ok: true, value: { ...result.value, skipped: read.value.skipped } } : result;
+  return result.ok
+    ? {
+        ok: true,
+        value: {
+          ...result.value,
+          skipped: read.value.skipped,
+          places: read.value.table.people.flatMap((one) =>
+            (one.places ?? []).map(({ name, coordinates }) => ({
+              row: one.row,
+              name,
+              coordinates,
+            })),
+          ),
+        },
+      }
+    : result;
 }
 
 function addTable(c: Contexts, table: Table, newId: NewId): Result<TablePreview, ImportTableError> {
@@ -130,11 +146,32 @@ function addTable(c: Contexts, table: Table, newId: NewId): Result<TablePreview,
     }
   }
 
+  const known = new Map<string, PlaceId>();
   for (const one of table.people) {
+    for (const event of one.places ?? []) {
+      const { name, coordinates, kind, date } = event;
+      // A name alone cannot identify two settlements as the same one.
+      const key = JSON.stringify([name, coordinates]);
+      let place = known.get(key);
+      if (!place) {
+        place = newId("place");
+        const added = c.places.add({
+          id: place,
+          names: [{ text: name, language: "other", period: null }],
+          affiliations: [],
+          coordinates,
+        });
+        if (!added.ok) return added;
+        if (coordinates) known.set(key, place);
+      }
+      const result = lived(c, of(one.row), kind, date, newId, place);
+      if (!result.ok) return result;
+    }
     for (const [kind, date] of [
       ["birth", one.birth],
       ["death", one.death],
     ] as const) {
+      if (one.places?.some((event) => event.kind === kind)) continue;
       const added = lived(c, of(one.row), kind, date, newId);
       if (!added.ok) return added;
     }
@@ -159,17 +196,18 @@ function coupleOf(a: number, b: number): string {
 function lived(
   c: Contexts,
   person: PersonId,
-  kind: "birth" | "death",
+  kind: PlacedEvent["kind"],
   date: FuzzyDate | null,
   newId: NewId,
+  place: PlaceId | null = null,
 ): Result<unknown, LifeError> {
-  if (date === null) return { ok: true, value: null };
+  if (date === null && place === null) return { ok: true, value: null };
   return c.life.add({
     id: newId("event"),
     kind,
     title: "",
     date,
-    place: null,
+    place,
     participants: [{ person, role: "principal" }],
     union: null,
     main: true,

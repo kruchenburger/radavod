@@ -36,7 +36,15 @@ export type Table = {
   left: { statuses: number; notes: number };
 };
 
+export type PlacedEvent = {
+  kind: "birth" | "death" | "residence" | "emigration" | "burial" | "baptism";
+  date: FuzzyDate | null;
+  name: string;
+  coordinates: { lat: number; lon: number } | null;
+};
+
 export type TablePerson = {
+  places?: PlacedEvent[];
   /** The row of the spreadsheet, from 1. It stands for the person until the person is in the tree. */
   row: number;
   generation: number | null;
