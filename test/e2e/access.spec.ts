@@ -155,12 +155,18 @@ test.describe("a family from its first keeper", () => {
     await relative.getByRole("button", { name: "Move to trash" }).click();
     await relative.getByRole("button", { name: "Confirm move" }).click();
     await expect(relative).toHaveURL(/\/history$/u);
-    await relative.getByRole("button", { name: "Trash", exact: true }).click();
+    await relative.getByRole("button", { name: "Trash", exact: true }).press("Enter");
+    await expect(relative.getByRole("button", { name: "Preview restoration" })).toBeVisible();
     await expect(relative.getByRole("button", { name: "Erase permanently" })).toHaveCount(0);
-    await relative.getByRole("button", { name: "Preview restoration" }).click();
-    await relative.getByRole("button", { name: "Restore person" }).click();
+    await relative.getByRole("button", { name: "Preview restoration" }).press("Space");
+    await expect(relative.getByRole("button", { name: "Restore person" })).toBeVisible();
+    await expectNoSideScroll(relative);
+    await relative.getByRole("radio", { name: /English/u }).press("ArrowLeft");
+    await expect(relative.getByRole("heading", { name: "Журнал правок" })).toBeVisible();
+    await expectNoSideScroll(relative);
+    await relative.getByRole("button", { name: "Вернуть в древо" }).press("Enter");
     await expect(
-      relative.getByRole("status").filter({ hasText: "Person restored." }),
+      relative.getByRole("status").filter({ hasText: "Запись вернулась в древо." }),
     ).toBeVisible();
     await expectNoSideScroll(relative);
     await relativeContext.close();
