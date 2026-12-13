@@ -9,6 +9,7 @@ import { kinOf } from "../tree/layout/kin";
 import { loadFonts } from "../tree/type";
 import { wordsOf } from "../tree/words";
 import { DataContext, sampleQuery, useData } from "./data";
+import { BranchIndex } from "./branch-index";
 import { FanScreen } from "./fan-screen";
 import { Frame } from "./frame";
 import { GenerationsScreen } from "./generations-screen";
@@ -136,7 +137,11 @@ function Screens({
 
   return (
     <DataContext value={data}>
-      <Frame place={place} sample={sample} isSheet={place.screen === "branches" && !isUnknown}>
+      <Frame
+        place={place}
+        sample={sample}
+        isSheet={place.screen === "branches" && place.as === "fan" && !isUnknown}
+      >
         {isUnknown ? (
           <Message
             text={t("person.unknown")}
@@ -168,8 +173,10 @@ function Screen({ place }: { place: Place }) {
     case "branches":
       return place.as === "fan" ? (
         <FanScreen place={place} />
-      ) : (
+      ) : place.as === "list" ? (
         <ToPages person={place.person ?? start} branch={place.branch} />
+      ) : (
+        <BranchIndex place={place} />
       );
     case "person":
       return <PersonScreen key={place.person} person={place.person} />;
@@ -195,10 +202,7 @@ function useFonts(snapshot: TreeSnapshot | undefined): boolean {
   return isReady;
 }
 
-/**
- * All branches open as the pages by branch, on the same person and page. The old map and canvas
- * had their addresses here; whoever kept one comes to the pages.
- */
+/** Old links to a page or a level of the map still open the pages. */
 function ToPages({ person, branch }: { person: string; branch: string | null }) {
   useEffect(() => {
     go(hrefOf({ screen: "list", person }) + (branch === null ? "" : `#page-${branch}`), "replace");

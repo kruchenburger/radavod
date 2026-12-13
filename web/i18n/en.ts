@@ -88,6 +88,12 @@ export const en = {
   "tree.version": "Another version",
 
   "map.keyboard": "Keyboard.",
+  "map.overview": "Overview",
+  "map.generations": "Generations",
+  "map.generation": "Generation {number}",
+  "map.unions": "Unions with other branches",
+  "map.keys":
+    "Use the arrow keys to move, Enter to open a branch or person, and Backspace to go back.",
   "map.modes": "Show as",
   "map.asFan": "Fan",
   "fan.open": "Fan of ancestors",

@@ -4,7 +4,7 @@
   min-height: 100dvh;
 }
 
-.frame[data-screen="branches"],
+.frame[data-sheet],
 .frame[data-screen="generations"] {
   height: 100dvh;
   min-height: 26rem;

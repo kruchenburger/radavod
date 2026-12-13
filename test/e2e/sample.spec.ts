@@ -33,6 +33,8 @@ const screens = [
   ["several unions", `/sample/tree/${manyUnions}?siblings=open`],
   ["a repeated ancestor", "/sample/tree/p162"],
   ["a person", `/sample/person/${manyUnions}`],
+  ["the branch index", "/sample/branches?person=p9"],
+  ["one branch", "/sample/branches?as=members&person=p9&branch=b1"],
   ["the pages of branches", `/sample/list/${start}`],
   ["the tree by generations", `/sample/generations/${twoUnions}`],
   ["the fan of ancestors", "/sample/branches?as=fan"],
@@ -414,9 +416,24 @@ test.describe("the search", () => {
   });
 });
 
-test("all branches open as the pages by branch, an old address of the canvas too", async ({
-  page,
-}) => {
+test("walk the branch index, open a person and return", async ({ page }) => {
+  await page.goto("/sample/branches?person=p9");
+  const rows = page.locator("[data-index] a");
+  await expect(rows.first()).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(rows.nth(1)).toBeFocused();
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("Enter");
+  await expect(rows).toHaveCount(30);
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL("/sample/person/p9");
+  await page.keyboard.press("Backspace");
+  await expect(rows).toHaveCount(30);
+  await page.keyboard.press("Backspace");
+  await expect(rows.first()).toBeFocused();
+});
+
+test("old canvas addresses open the pages by branch", async ({ page }) => {
   await page.goto(`/sample/branches?level=near&person=${father}&at=p1.0.0`);
   await expect(page).toHaveURL(`/sample/list/${father}`);
   await ready(page);
@@ -437,6 +454,7 @@ test("everything to press on a phone is as large as a finger", async ({ page, is
     `/sample/tree/${manyUnions}?siblings=open`,
     `/sample/person/${start}`,
     `/sample/list/${start}`,
+    "/sample/branches?person=p9",
     "/sample/branches?as=fan",
   ]) {
     await page.goto(path);
@@ -740,7 +758,7 @@ test.describe("the tree by generations", () => {
     await expect(page).toHaveURL(`/sample/tree/${twoUnions}`);
     await page.goBack();
     await group.getByRole("link", { name: "All branches" }).click();
-    await expect(page).toHaveURL(`/sample/list/${twoUnions}`);
+    await expect(page).toHaveURL(`/sample/branches?person=${twoUnions}`);
   });
 });
 

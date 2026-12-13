@@ -69,13 +69,6 @@ async function open(href: string): Promise<void> {
   const slow = { timeout: 5000 };
   await waitFor(() => expect(document.querySelector("[data-screen]")).not.toBeNull(), slow);
   await waitFor(() => expect(screen.queryByText("Открываем древо")).toBeNull(), slow);
-  // A mounted frame can still be redirecting or about to take focus. The page title
-  // is set by the parent effect after the children's arrival effects have run.
-  if (href.startsWith("/sample/branches") && !href.includes("as=fan"))
-    await waitFor(
-      () => expect(document.querySelector('[data-screen="list"]')).not.toBeNull(),
-      slow,
-    );
   await waitFor(() => expect(document.title).toMatch(/\. Radavod$/u), slow);
 }
 
@@ -467,7 +460,7 @@ describe("the tree by generations", () => {
     expect(links.map((link) => [link.textContent, link.getAttribute("href")])).toEqual(
       expect.arrayContaining([
         ["Родословная", `/sample/tree/${parent}`],
-        ["Все ветви", `/sample/list/${parent}`],
+        ["Все ветви", `/sample/branches?person=${parent}`],
       ]),
     );
   });
@@ -770,9 +763,21 @@ describe("the search", () => {
 });
 
 describe("all branches", () => {
+  it("shows membership once, the chosen generation and unions across branches", async () => {
+    await open("/sample/branches?person=p9");
+    const rows = screen.getByRole("navigation", { name: "Ветви" });
+    expect(within(rows).getAllByRole("link")).toHaveLength(11);
+    const chosen = within(rows).getByRole("link", { name: /Ольхуничи.*30 человек/ });
+    expect(chosen.textContent).toContain("Вересуничи");
+    expect(chosen.textContent).toContain("Поколение 4");
+    expect(document.activeElement).toBe(chosen);
+    press(chosen);
+    expect(address()).toBe("/sample/branches?as=members&person=p9&branch=b1");
+    expect(document.querySelectorAll("[data-index] a")).toHaveLength(30);
+    expect(document.activeElement?.getAttribute("href")).toBe("/sample/person/p9");
+  });
+
   it("open as the pages by branch on the same person, from any old address", async () => {
-    await open("/sample/branches");
-    await waitFor(() => expect(address()).toBe(`/sample/list/${start}`));
     const father = relativesOf(sample.snapshot, start)?.parents[0]?.person ?? "";
     await open(`/sample/branches?level=near&person=${father}&at=p1.0.0&scale=1.2`);
     await waitFor(() => expect(address()).toBe(`/sample/list/${father}`));
@@ -782,10 +787,11 @@ describe("all branches", () => {
     expect(window.location.hash).toBe(`#page-${branch}`);
   });
 
-  it("are two ways, the pages first and then the fan", async () => {
+  it("keep the overview, pages and fan together", async () => {
     await open(`/sample/list/${start}`);
     const ways = screen.getByRole("navigation", { name: "Показать как" });
-    const [pages, fan] = within(ways).getAllByRole("link");
+    const [overview, pages, fan] = within(ways).getAllByRole("link");
+    expect(overview?.getAttribute("href")).toBe(`/sample/branches?person=${start}`);
     expect(pages?.textContent).toBe("По ветвям");
     expect(pages?.getAttribute("aria-current")).toBe("true");
     expect(fan?.getAttribute("href")).toBe(`/sample/branches?as=fan&person=${start}`);
