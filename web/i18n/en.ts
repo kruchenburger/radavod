@@ -297,6 +297,7 @@ export const en = {
   "archive.openList": "Open List",
   "archive.nara": "US National Archives",
   "archive.hint": "Try a birth surname or omit the patronymic. You can edit the spelling.",
+  "archive.barak": "Immortal Barrack",
   "archive.add": "Record an archive find",
   "archive.source": "Source title",
   "archive.repository": "Archive",

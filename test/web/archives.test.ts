@@ -10,9 +10,16 @@ it("keeps every query inside a single search field on the chosen host", () => {
       expect(links.map(({ href }) => new URL(href).origin)).toEqual([
         "https://ru.openlist.wiki",
         "https://catalog.archives.gov",
+        "https://bessmertnybarak.com",
       ]);
       for (const { id, href } of links) {
         const url = new URL(href);
+        if (id === "barak") {
+          expect(url.pathname).toBe("/search/");
+          expect(url.search).toBe("");
+          expect(url.hash).toBe("#query=" + encodeURIComponent(query) + "&section=stories");
+          continue;
+        }
         expect([...url.searchParams]).toEqual([[id === "openList" ? "search" : "q", query]]);
         expect(url.hash).toBe("");
       }
