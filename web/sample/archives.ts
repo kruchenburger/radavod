@@ -3,12 +3,15 @@ import type { TreePerson } from "../../src/shared/tree";
 const archives = [
   { id: "openList", url: "https://ru.openlist.wiki/index.php", field: "search" },
   { id: "nara", url: "https://catalog.archives.gov/search", field: "q" },
+  { id: "barak", url: "https://bessmertnybarak.com/search/", field: "query" },
 ] as const;
 
 export function archiveLinks(query: string) {
   return archives.map(({ id, url, field }) => {
     const destination = new URL(url);
-    destination.searchParams.set(field, query);
+    if (id === "barak")
+      destination.hash = "query=" + encodeURIComponent(query.toWellFormed()) + "&section=stories";
+    else destination.searchParams.set(field, query);
     return { id, href: destination.href };
   });
 }

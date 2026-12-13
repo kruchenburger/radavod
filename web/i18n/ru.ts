@@ -309,6 +309,7 @@ export const ru = {
   "archive.openList": "Открытый список",
   "archive.nara": "Национальный архив США",
   "archive.hint": "Попробуйте фамилию при рождении или имя без отчества. Написание можно менять.",
+  "archive.barak": "Бессмертный барак",
   "archive.add": "Записать находку",
   "archive.source": "Название источника",
   "archive.repository": "Архив",
