@@ -1,8 +1,10 @@
 import type { AccessPage } from "../../src/shared/access";
-import { HistoryScreen } from "./history";
+import { lazy } from "react";
 import { Account } from "./account";
 import { Join, Setup, SignIn } from "./entry";
 import { Members } from "./members";
+
+const HistoryScreen = lazy(async () => ({ default: (await import("./history")).HistoryScreen }));
 
 /** The pages of signing in and of the members, by their addresses. */
 export function AccessScreen({ path }: { path: AccessPage }) {

@@ -906,7 +906,9 @@ test.describe("map policy", () => {
   });
 });
 
-test("reports the sample first load and keeps the map out of it", async ({ page }) => {
+test("reports first load without the map, person, editing, import or history routes", async ({
+  page,
+}) => {
   const scripts = new Set<string>();
   page.on("request", (request) => {
     if (request.resourceType() === "script") scripts.add(new URL(request.url()).pathname);
@@ -921,6 +923,10 @@ test("reports the sample first load and keeps the map out of it", async ({ page 
   console.log("Sample first load", metrics, [...scripts]);
   expect(scripts.size).toBeGreaterThan(0);
   expect(
-    [...scripts].filter((path) => /\/(tiles|maplibre-gl-worker|journey-screen)-/.test(path)),
+    [...scripts].filter((path) =>
+      /\/(tiles|maplibre-gl-worker|journey-screen|person-screen|person-form|history|import-table|trash|members|name-form)-/.test(
+        path,
+      ),
+    ),
   ).toEqual([]);
 });
