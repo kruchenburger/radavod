@@ -10,6 +10,16 @@ A family should be able to leave a paid tree service, keep working together on i
 
 Each step ships in small reviewed changes with automated checks. The release also needs a keyboard and narrow-screen walkthrough in both languages. Maps, public archive search and automated deployment can wait until families can complete these tasks.
 
+## Sign in with a family link
+
+1. Let every role join directly from an invitation. The setup code signs the first keeper in too. Keep existing passkeys working and offer to add one in Account. Protect the last keeper's role even when nobody has a passkey.
+2. Let a keeper make a sign-in link for a member and a signed-in member make one for themselves. Show the link once with Copy and a QR code drawn in the browser. Use the same path for recovery, keeping a separate explicit choice to revoke lost devices and keys. Ordinary links leave other devices signed in.
+3. Give each browser a sliding year. Show its label and last use to the member and keepers. Either can end that session. Signing out ends only the current session. Deleting a member invalidates their sessions and links.
+
+Use a random 256-bit secret in the fragment, strip it before posting it from the page and keep only its hash. Rate-limit attempts, compare in constant time and spend the link with the new session in one access transaction. Default sign-in links to seven days. Explain used and expired links in both languages. Cover these paths in domain, HTTP and browser tests and update both installation guides and READMEs.
+
+Consider Google sign-in later. Each installation would need its own OAuth client and secret.
+
 ## Stage 2: places and maps
 
 Start on a relative's card, find every place in their life and follow their branch across the years.
