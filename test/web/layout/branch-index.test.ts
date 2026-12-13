@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { branchIndex } from "../../../web/tree/layout/branch-index";
+import { branchIndex, branchThreads } from "../../../web/tree/layout/branch-index";
 import { familyOf } from "./family";
 
 it("counts members on their own branches and connects named branches once in both directions", () => {
@@ -35,4 +35,26 @@ it("counts members on their own branches and connects named branches once in bot
     "c",
     "d",
   ]);
+});
+
+it("follows only the chosen person's blood line and groups equivalent ties", () => {
+  const snapshot = familyOf({
+    branches: ["A", "B", "C"],
+    people: [
+      { id: "a", branch: "A" },
+      { id: "b", branch: "B" },
+      { id: "c", branch: "A", parents: ["a", "b"] },
+      { id: "d", branch: "C", parents: [{ parent: "b", kind: "adoption" }] },
+    ],
+    unions: [
+      ["a", "b"],
+      ["a", "b"],
+    ],
+  });
+  const { rows } = branchIndex(snapshot, "d");
+  const { ties, origins, chosen } = branchThreads(snapshot, rows, "c");
+  expect(ties).toHaveLength(1);
+  expect(origins).toHaveLength(2);
+  expect(chosen).toEqual({ branch: "A", generation: 2 });
+  expect(branchThreads(snapshot, rows, "d").origins).toHaveLength(0);
 });

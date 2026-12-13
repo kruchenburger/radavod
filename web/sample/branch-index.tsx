@@ -1,8 +1,9 @@
+import { BranchBands } from "./branch-bands";
 import { JourneyButton } from "./journey-button";
 import { useEffect, useMemo, useRef, type KeyboardEvent } from "react";
 import { useLanguage } from "../app/language";
 import { Link, cameBack } from "../app/router";
-import { branchIndex, type BranchRow } from "../tree/layout/branch-index";
+import { branchIndex, branchThreads, type BranchRow } from "../tree/layout/branch-index";
 import { kinOf } from "../tree/layout/kin";
 import { useData } from "./data";
 import { rememberTree } from "./last-tree";
@@ -37,6 +38,7 @@ export function BranchIndex({ place }: { place: BranchesPlace }) {
   const { t } = useLanguage();
   const { rows, last } = useMemo(() => branchIndex(snapshot, line), [snapshot, line]);
   const person = place.person ?? start;
+  const threads = useMemo(() => branchThreads(snapshot, rows, person), [snapshot, rows, person]);
   const chosen = kinOf(snapshot).person(person);
   const open = place.as === "members" ? rows.get(place.branch) : undefined;
   const nav = useRef<HTMLElement>(null);
@@ -49,23 +51,17 @@ export function BranchIndex({ place }: { place: BranchesPlace }) {
     const back = previous.current;
     previous.current = open;
     const target =
-      cameBack() && back && open === undefined
-        ? links?.[Array.from(rows.values()).indexOf(back)]
-        : undefined;
+      cameBack() && back && open === undefined ? links?.[threads.ordered.indexOf(back)] : undefined;
     const focus = target ?? nav.current?.querySelector<HTMLElement>("[aria-current]") ?? links?.[0];
     if (!cameBack()) window.scrollTo(0, 0);
     focus?.focus({ preventScroll: true });
     focus?.scrollIntoView?.({ block: "nearest" });
-  }, [open, rows, address]);
+  }, [open, threads, address]);
   if (!chosen) return null;
 
   const branchHref = (branch: string | null) =>
     hrefOf(branchesPlace({ as: "members", person, branch }));
-  const own = rows.get(chosen.branch);
-  const generation = Array.from(own?.generations ?? []).find(([, members]) =>
-    members.includes(chosen),
-  )?.[0];
-  const scale = Array.from({ length: Math.min(10, last) }, (_, i) => i + 1);
+  const generation = threads.chosen?.generation;
   const label = (number: number) => t("map.generation", { number });
   return (
     <article className={styles.book}>
@@ -82,12 +78,16 @@ export function BranchIndex({ place }: { place: BranchesPlace }) {
         <div className={styles.intro}>
           <h2 style={{ color: words.ink(open.branch) }}>{words.page(open.branch)}</h2>
           {t("people.count", { count: open.members.length })}
+          <Link href={hrefOf({ screen: "list", person }) + "#page-" + (open.branch ?? "none")}>
+            {t("view.list")}
+          </Link>
         </div>
       ) : (
         <div className={styles.intro}>
           <Link href={hrefOf({ screen: "person", person })}>{words.name(chosen)}</Link>
           <span> {words.page(chosen.branch)}</span>
           {generation !== undefined && <span>{label(generation)}</span>}
+          <span className={styles.direct}>{t("tree.direct")}</span>
         </div>
       )}
       {open && open.unions.size > 0 && (
@@ -109,65 +109,12 @@ export function BranchIndex({ place }: { place: BranchesPlace }) {
         {open ? (
           <Members row={open} person={person} />
         ) : (
-          <>
-            <div className={styles.columns} aria-hidden="true">
-              <span>{t("list.branches")}</span>
-              <span>
-                {t("map.generations")}
-                {last <= 10 && (
-                  <span className={styles.track}>
-                    {scale.map((n) => (
-                      <span key={n}>{n}</span>
-                    ))}
-                  </span>
-                )}
-              </span>
-              <span>{t("map.unions")}</span>
-            </div>
-            {[...rows.values()].map(({ branch, members, generations, unions }) => {
-              const current = branch === chosen.branch;
-              const occupied = [...generations.keys()].sort((a, b) => a - b);
-              return (
-                <Link
-                  key={branch ?? ""}
-                  href={branchHref(branch)}
-                  className={styles.row}
-                  aria-current={current || undefined}
-                >
-                  <span className={styles.title}>
-                    <b style={{ color: words.ink(branch) }}>{words.page(branch)}</b>
-                    <span aria-hidden="true">{members.length}</span>
-                  </span>
-                  <span className={styles.said}>
-                    {t("people.count", { count: members.length })}. {occupied.map(label).join(", ")}
-                    .{" "}
-                    {current && generation !== undefined
-                      ? words.name(chosen) + ", " + label(generation)
-                      : null}
-                  </span>
-                  <span className={styles.track} aria-hidden="true">
-                    {last <= 10
-                      ? scale.map((n) => (
-                          <span
-                            key={n}
-                            data-present={generations.has(n) || undefined}
-                            data-chosen={(current && generation === n) || undefined}
-                          >
-                            {current && generation === n ? n : null}
-                          </span>
-                        ))
-                      : occupied.join(", ")}
-                  </span>
-                  <span className={styles.unions}>
-                    {unions.size > 0 && (
-                      <span className={styles.unionLabel}>{t("kin.unions")} · </span>
-                    )}
-                    {[...unions].map(words.page).join(", ")}
-                  </span>
-                </Link>
-              );
-            })}
-          </>
+          <BranchBands
+            threads={threads}
+            last={last}
+            branchHref={branchHref}
+            name={words.name(chosen)}
+          />
         )}
       </nav>
       <p className={styles.keys}>{t("map.keys")}</p>
@@ -176,9 +123,9 @@ export function BranchIndex({ place }: { place: BranchesPlace }) {
 }
 
 function Members({ row, person }: { row: BranchRow; person: string }) {
-  const { snapshot, line, words } = useData();
+  const { snapshot, words } = useData();
   const { t } = useLanguage();
-  const direct = kinOf(snapshot).lineOf(line);
+  const direct = kinOf(snapshot).lineOf(person);
   return [...row.generations]
     .sort(([a], [b]) => a - b)
     .map(([number, people]) => (
