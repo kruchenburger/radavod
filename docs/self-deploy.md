@@ -1,8 +1,44 @@
-# Running your own copy: sign-in settings
+# Running your own copy
 
 [Русская версия](self-deploy.ru.md)
 
-These notes are for anyone who deploys Radavod to their own Cloudflare account. A full guide comes later; this page covers the three settings sign-in needs. Without them nobody can sign in and nobody can set the family up.
+## Trial installation
+
+Start with invented people. A clean-account rehearsal is still pending. You need Git, Node.js 26, a passkey-capable browser and an unused hostname in an [active Cloudflare zone](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/). Check [Durable Objects pricing and allowances](https://developers.cloudflare.com/durable-objects/platform/pricing/). Each site holds one family.
+
+```sh
+git clone https://github.com/kruchenburger/radavod.git
+cd radavod
+npm install --global corepack@0.36.0
+corepack enable pnpm
+pnpm install --frozen-lockfile
+pnpm build
+pnpm exec wrangler login
+pnpm exec wrangler whoami
+```
+
+Check the account and make sure the Worker name `radavod` is unused. Duplicate `wrangler.jsonc` as `wrangler.install.jsonc` alongside it. Git ignores the copy. In that copy add the top-level `routes` field and replace `vars` as shown. Keep every other field, including both bindings and the migrations.
+
+```json
+{
+  "routes": [{ "pattern": "family.example", "custom_domain": true }],
+  "vars": {
+    "APP_VERSION": "trial",
+    "JURISDICTION": "eu",
+    "SAMPLE": "on",
+    "RP_ID": "family.example",
+    "ORIGIN": "https://family.example"
+  }
+}
+```
+
+Replace all three occurrences of `family.example`. Choose `eu` or `none` before installation. Changing jurisdiction opens different, empty objects. With `SAMPLE` set to `on`, anyone can see the fictional family. Set it to `off` and deploy again to close the example.
+
+```sh
+pnpm exec wrangler deploy --config wrangler.install.jsonc
+```
+
+Allow time for certificate issuance. Visit `/health` on your domain and check the version. Open `/sample` to see the example. Then set the code as described below.
 
 The examples use `family.example` as the address of the site. Use your own.
 
@@ -52,12 +88,20 @@ Keep the code out of files in the repository, `.env` and `.dev.vars` files you c
 ### Putting the code on the Worker
 
 ```sh
-npx wrangler secret put SETUP_CODE
+pnpm exec wrangler secret put SETUP_CODE --config wrangler.install.jsonc
 ```
 
 Wrangler asks for the value without showing it. The secret takes effect at once and stays across deploys. To let one more keeper in, put a new code the same way and give it to that person through a channel only the two of you read.
 
 If you deploy from CI, store the code as a secret of the CI system and pass it to `wrangler deploy --secrets-file` through a temporary file, or to `wrangler secret put` through standard input. Never put it on a command line or print it in the log.
+
+## Check, update and recover
+
+Visit `/setup`, enter the code and create a passkey. At `/import`, preview the [table](../test/exchange/family-table.csv) and confirm. Find someone at `/family/tree` and open `/history`. Invite a reader and verify in a separate browser that they cannot import. Sign out and check that `/api/tree` returns 401.
+
+Before upgrading, keep a tree copy in encrypted storage and record the revision with `git rev-parse HEAD`. Read the [changelog](../CHANGELOG.md). Run `git pull --ff-only`, repeat dependency installation and build. Reapply your settings to a fresh configuration copy, update `APP_VERSION`, deploy again and repeat the checks. Keep the Worker name, account, domain, jurisdiction and bindings stable. Rolling back code does not reverse database changes.
+
+Rehearse recovery on a separate installation with a distinct Worker name and hostname. Set up a keeper, restore the copy at `/import` before the first edit and compare people and earlier versions. Invite members again. Copies include history, so replace old copies after permanent erasure. If only passkeys were lost, set a new code on the existing site.
 
 ## Local development
 

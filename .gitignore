@@ -14,3 +14,4 @@ test-results/
 *.log
 .superpowers/
 .worktrees/
+wrangler.install.jsonc
