@@ -1,4 +1,6 @@
 import type { Hono } from "hono";
+import { recordInput } from "../../shared/records";
+import { personIdSchema } from "../../shared/values";
 import { writePersonInput } from "../../shared/people";
 import { allow, type Api, badRequest, bodyOf, refused } from "../auth";
 import { FAMILY_ID, stubFor } from "../stub";
@@ -13,6 +15,23 @@ export function treeRoutes(app: Hono<Api>): void {
       Date.now(),
     );
     return result.ok ? c.json(result.value, 201) : refused(c, result.error);
+  });
+
+  app.get("/api/records/:person", allow("read-tree"), async (c) => {
+    const id = personIdSchema.safeParse(c.req.param("person"));
+    if (!id.success) return badRequest(c);
+    const rows = await stubFor(c.env.TREE, FAMILY_ID, c.env).records(id.data);
+    return c.json(rows, 200, { "cache-control": "private, no-store" });
+  });
+  app.post("/api/records", allow("edit-tree"), async (c) => {
+    const input = await bodyOf(c, recordInput);
+    if (!input) return badRequest(c);
+    const result = await stubFor(c.env.TREE, FAMILY_ID, c.env).record(
+      input,
+      c.get("signed").member,
+      Date.now(),
+    );
+    return result.ok ? c.json({}, 201) : refused(c, result.error);
   });
 
   app.get("/api/tree", allow("read-tree"), async (c) => {

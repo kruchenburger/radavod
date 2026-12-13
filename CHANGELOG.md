@@ -11,6 +11,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Editors can preview and restore trashed people through the API. Only keepers can erase them permanently.
 
 - Editors and keepers can list versions, preview a past tree and undo a change over HTTP. Keepers can restore a version as a new entry.
+- The API accepts a new version of a birth or death date with an optional source. Readers can inspect earlier dates with the sources behind each one.
 - Signed-in family members can read the current tree at `GET /api/tree`. The response tells browsers and shared caches not to store it.
 - Members can open the family pedigree, generations, branch pages, fan, search and person cards after signing in. The example stays separate.
 - A Worker with two Durable Objects, one for the tree and one for sign-in, and `/health`, which reports both.
