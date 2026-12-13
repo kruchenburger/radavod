@@ -215,14 +215,14 @@ function namesOf(cell: (at: number) => string, isMarriedIn: boolean): NameForm[]
   return [form("n1", isMarriedIn ? "married" : "birth", current)];
 }
 
-function scriptOf(text: string): Script {
+export function scriptOf(text: string): Script {
   if (/\p{Script=Cyrillic}/u.test(text)) return "Cyrl";
   if (/\p{Script=Latin}/u.test(text)) return "Latn";
   return text === "" ? "Cyrl" : "other";
 }
 
 /** Belarusian has letters Russian has not; any other Cyrillic name is taken as Russian. */
-function languageOf(text: string): Language {
+export function languageOf(text: string): Language {
   if (/[ўЎіІ]/u.test(text)) return "be";
   return scriptOf(text) === "Cyrl" ? "ru" : "other";
 }
