@@ -25,6 +25,7 @@ export function HistoryScreen() {
   );
 }
 const labels = {
+  "import-gedcom": "history.gedcom",
   "import-table": "history.imported",
   "person-first": "history.added",
   "person-parent": "history.added",

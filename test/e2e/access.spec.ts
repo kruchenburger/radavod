@@ -115,10 +115,14 @@ test.describe("a family from its first keeper", () => {
     await expect(relative).toHaveURL(/\/family$/u);
 
     await keeper.getByRole("link", { name: "Pedigree" }).click();
-    await keeper.getByRole("button", { name: "Import a table" }).click();
+    await keeper.getByRole("button", { name: "Tree files" }).click();
     await keeper.getByLabel("Table file").setInputFiles("test/exchange/family-table.csv");
     await keeper.getByRole("button", { name: "Add to the tree" }).click();
     await expect(keeper.getByText("44 people added to the tree")).toBeVisible();
+    const download = keeper.waitForEvent("download");
+    await keeper.goto("/import");
+    await keeper.getByRole("button", { name: "Download GEDCOM" }).click();
+    expect((await download).suggestedFilename()).toBe("family.ged");
     await relative.setViewportSize({ width: 360, height: 740 });
     const copyDownload = keeper.waitForEvent("download");
     await keeper.getByRole("button", { name: "Download a copy" }).click();
