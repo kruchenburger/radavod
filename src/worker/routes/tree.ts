@@ -1,4 +1,5 @@
 import type { Hono } from "hono";
+import { placeInput } from "../../shared/place-input";
 import { recordInput } from "../../shared/records";
 import { personIdSchema } from "../../shared/values";
 import { writePersonInput } from "../../shared/people";
@@ -37,6 +38,17 @@ export function treeRoutes(app: Hono<Api>): void {
   app.get("/api/places", allow("read-tree"), async (c) => {
     const view = await stubFor(c.env.TREE, FAMILY_ID, c.env).places();
     return c.json(view, 200, { "cache-control": "private, no-store" });
+  });
+
+  app.post("/api/places", allow("edit-tree"), async (c) => {
+    const input = await bodyOf(c, placeInput);
+    if (!input) return badRequest(c);
+    const result = await stubFor(c.env.TREE, FAMILY_ID, c.env).changePlace(
+      input,
+      c.get("signed").member,
+      Date.now(),
+    );
+    return result.ok ? c.json({}, 201) : refused(c, result.error);
   });
 
   app.get("/api/tree", allow("read-tree"), async (c) => {
