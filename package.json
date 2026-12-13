@@ -4,6 +4,22 @@
   "private": true,
   "description": "A private family tree site a family runs on its own Cloudflare account",
   "license": "MIT",
+  "homepage": "https://github.com/kruchenburger/radavod#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kruchenburger/radavod.git"
+  },
+  "bugs": {
+    "url": "https://github.com/kruchenburger/radavod/issues"
+  },
+  "keywords": [
+    "genealogy",
+    "family-tree",
+    "self-hosted",
+    "cloudflare-workers",
+    "durable-objects",
+    "gedcom"
+  ],
   "type": "module",
   "packageManager": "pnpm@12.23.0+sha512.02da94ffaf133f46074322afe552f90d40b5f71ae259aefbccdacc5085b1d617e98d65e0131f5748b9b67445978ee5055d7d59a473f1eef0d504854fefcd5975",
   "engines": {
@@ -61,7 +77,8 @@
     "guard:copy": "node guards/copy/cli.ts",
     "guard:data": "node guards/data/cli.ts",
     "guard:secrets": "node guards/push/cli.ts --secrets",
-    "guard:licenses": "node guards/licenses/cli.ts",
+    "notices": "pnpm licenses list --prod --json | node guards/licenses/notices.ts --write",
+    "guard:licenses": "node guards/licenses/cli.ts && pnpm licenses list --prod --json | node guards/licenses/notices.ts",
     "examples": "node examples/write.ts"
   }
 }

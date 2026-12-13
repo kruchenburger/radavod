@@ -18,6 +18,11 @@ function fontLicences(): Plugin {
     name: "font-licences",
     apply: "build",
     generateBundle() {
+      this.emitFile({
+        type: "asset",
+        fileName: "licences/NOTICE.txt",
+        source: readFileSync("NOTICE", "utf8"),
+      });
       for (const name of Object.keys(packageJson.dependencies).filter((name) =>
         name.startsWith("@fontsource"),
       )) {
