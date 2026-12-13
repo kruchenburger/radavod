@@ -39,6 +39,8 @@ function serve(routes: Record<string, Route | ((body: unknown) => Route)>) {
     if (found === undefined) {
       if (url === "/health")
         return Response.json({ status: "ok", version: "1", tree: "ok", access: "ok" });
+      if (key === "GET /api/research/sharing")
+        return Response.json({ enabled: false, includeLiving: false });
       if (url === "/config") return Response.json({ sample: false });
       // Nobody is signed in, and the server says so.
       if (key === "GET /api/session") return Response.json(null);
@@ -657,6 +659,54 @@ describe("one's own account", () => {
     ],
   };
 
+  it("requires a separate decision to include living people and disconnects one client", async () => {
+    localStorage.setItem("radavod.language", "en");
+    let policy = { enabled: false, includeLiving: false };
+    let revoked = false;
+    const asked = serve({
+      "GET /api/session": { body: ann },
+      "GET /api/account": { body: account },
+      "GET /api/research/sharing": () => ({ body: policy }),
+      "POST /api/research/sharing": (input) => {
+        policy = input as typeof policy;
+        return { body: policy };
+      },
+      "GET /api/research/connections": () => ({
+        body: revoked
+          ? []
+          : [
+              {
+                id: "one",
+                redirect: "https://claude.ai/api/mcp/auth_callback",
+                lastUsed: 1,
+                write: true,
+                includeLiving: false,
+              },
+            ],
+      }),
+      "DELETE /api/research/connections/one": () => {
+        revoked = true;
+        return { status: 204 };
+      },
+    });
+    open("/account");
+    fireEvent.click(await screen.findByRole("button", { name: "Allow connections" }));
+    const checkbox = await screen.findByRole("checkbox", {
+      name: "Include people who may be alive",
+    });
+    expect(checkbox).toHaveProperty("checked", false);
+    await waitFor(() => expect(checkbox).toHaveProperty("disabled", false));
+    fireEvent.click(checkbox);
+    await waitFor(() => expect(checkbox).toHaveProperty("checked", true));
+    await waitFor(() => expect(checkbox).toHaveProperty("disabled", false));
+    press("Disconnect");
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Disconnect" })).toBeNull());
+    expect(asked.filter((r) => r.key === "POST /api/research/sharing").map((r) => r.body)).toEqual([
+      { enabled: true, includeLiving: false },
+      { enabled: true, includeLiving: true },
+    ]);
+  });
+
   it("says what signing out costs a linked browser and what deleting costs anybody", async () => {
     const asked = serve({
       "GET /api/session": { body: { ...ann, name: "Gran", role: "reader", via: "device" } },
@@ -727,5 +777,31 @@ describe("one's own account", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "Your account" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Add a passkey" })).toBeTruthy();
     expect(screen.queryByText(/without a new link from a keeper/u)).toBeNull();
+  });
+});
+
+it("asks for a fresh passkey and shows reader consent before sending a decision", async () => {
+  const request = { redirect_uri: "https://claude.ai/api/mcp/auth_callback" };
+  const asked = serve({
+    "POST /api/passkey/login/options": { body: { flow: "f", options: {} } },
+    "POST /api/passkey/login/verify": {
+      body: { ...ann, role: "reader", mayEdit: false, mayImport: false },
+    },
+    "GET /api/research/sharing": { body: { enabled: true, includeLiving: false } },
+    "POST /api/research/consent": { status: 403, body: { error: "forbidden" } },
+  });
+  open("/connect", "#" + encodeURIComponent(JSON.stringify(request)));
+  fireEvent.click(await screen.findByRole("button", { name: "Войти с ключом доступа" }));
+  const approve = await screen.findByRole("button", { name: "Подключить Claude" });
+  expect(screen.getByText(/Anthropic/u)).toBeTruthy();
+  expect(screen.getByText(/Только чтение/u)).toBeTruthy();
+  expect(asked.some((r) => r.key === "POST /api/research/consent")).toBe(false);
+  fireEvent.click(approve);
+  await alert();
+  expect(asked.at(-1)?.body).toEqual({
+    request,
+    write: false,
+    includeLiving: false,
+    approve: true,
   });
 });

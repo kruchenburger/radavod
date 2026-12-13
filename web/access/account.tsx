@@ -1,3 +1,4 @@
+import { Research } from "./research";
 import { Button } from "@mantine/core";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -71,6 +72,7 @@ function Details({ account, session }: { account: AccountAnswer; session: Sessio
             <p className={classes.meta}>{t("account.noBrowser")}</p>
           ))}
       </Section>
+      <Research session={session} />
       <Section title={t("account.data")}>
         <p>{t("account.downloadAbout")}</p>
         <Button

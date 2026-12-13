@@ -2,6 +2,28 @@ import type { ru } from "./ru";
 import type { Text } from "./text";
 
 export const en = {
+  "claude.title": "Claude access",
+  "claude.privacy":
+    "Anything Claude reads in the tree goes to Anthropic through your Claude account.",
+  "claude.on": "Allow connections",
+  "claude.off": "Turn off for the family",
+  "claude.cost": "Turning this off disconnects everyone. Each member will have to reconnect.",
+  "claude.living": "Include people who may be alive",
+  "claude.hidden": "Details about people who may be alive are hidden.",
+  "claude.shown": "Claude can also see people who may be alive. Ask their permission.",
+  "claude.read":
+    "Claude can search for people, read about relatives, events, places and sources, and find gaps in the tree.",
+  "claude.write":
+    "Claude can add notes and sourced hypotheses in your name. It cannot delete records.",
+  "claude.only": "Read only. Claude cannot change the tree.",
+  "claude.approve": "Connect Claude",
+  "claude.deny": "Decline",
+  "claude.disconnect": "Disconnect",
+  "claude.invalid": "Connection unavailable. Check with the keeper and start again in Claude.",
+  "claude.never": "No requests yet.",
+  "claude.address": "Connector URL",
+  "claude.check":
+    "Continue only if you started this connection in Claude. Check the return address.",
   "app.name": "Radavod",
   "journey.title": "Places and moves",
   "journey.close": "Close places",
