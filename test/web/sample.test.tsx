@@ -197,7 +197,7 @@ describe("every screen", () => {
 
   it("has a title of its own", async () => {
     await open(`/sample/person/${start}`);
-    expect(document.title).toBe(`${name(start)}. Radavod`);
+    await waitFor(() => expect(document.title).toBe(`${name(start)}. Radavod`));
   });
 
   it("says so when there is no such person", async () => {
@@ -429,7 +429,7 @@ describe("the tree by generations", () => {
     expect(address()).toBe(`/sample/generations/${parent}`);
     expect(within(views).getByText("Древо").getAttribute("aria-current")).toBe("page");
     expect(middle().dataset["key"]).toBe(`p:${parent}`);
-    expect(document.title).toBe(`${name(parent)}, Древо. Radavod`);
+    await waitFor(() => expect(document.title).toBe(`${name(parent)}, Древо. Radavod`));
   });
 
   it("begins with the person of the example, the parents above and the children below", async () => {

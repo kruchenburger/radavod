@@ -163,6 +163,7 @@ test.describe("a family from its first keeper", () => {
     await relative.reload();
     await expect(relative.getByRole("heading", { level: 1, name: "Leaf" })).toBeVisible();
     await expectNoSideScroll(relative);
+    await expect(relative).toHaveTitle("Pedigree. Radavod");
     await relative.getByRole("button", { name: "Record a date" }).click();
     await relative.getByLabel("Date", { exact: true }).fill("about 1901");
     await relative.getByLabel("Source", { exact: true }).fill("The notebook");
