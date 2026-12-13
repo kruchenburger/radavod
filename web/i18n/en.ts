@@ -299,6 +299,7 @@ export const en = {
   "archive.hint": "Try a birth surname or omit the patronymic. You can edit the spelling.",
   "archive.barak": "Immortal Barrack",
   "archive.ushmm": "US Holocaust Memorial Museum",
+  "archive.epaveldas": "Lithuania · ePaveldas",
   "archive.add": "Record an archive find",
   "archive.source": "Source title",
   "archive.repository": "Archive",

@@ -12,6 +12,7 @@ it("keeps every query inside a single search field on the chosen host", () => {
         "https://catalog.archives.gov",
         "https://bessmertnybarak.com",
         "https://collections.ushmm.org",
+        "https://www.epaveldas.lt",
       ]);
       for (const { id, href } of links) {
         const url = new URL(href);
@@ -21,7 +22,9 @@ it("keeps every query inside a single search field on the chosen host", () => {
           expect(url.hash).toBe("#query=" + encodeURIComponent(query) + "&section=stories");
           continue;
         }
-        expect([...url.searchParams]).toEqual([[id === "openList" ? "search" : "q", query]]);
+        expect([...url.searchParams]).toEqual([
+          [id === "openList" ? "search" : id === "epaveldas" ? "term" : "q", query],
+        ]);
         expect(url.hash).toBe("");
       }
     }),
