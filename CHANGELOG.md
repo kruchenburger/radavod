@@ -27,6 +27,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Checks on every pull request: browser tests, accessibility, secrets and known vulnerabilities.
 - The tree by generations («Древо»), a view of its own between the pedigree and all branches: ancestors three generations up, descendants two down, siblings and partners in the row of the person, a couple side by side with children hanging from one bar. The chosen person stands in the middle of the window, the arrows walk up, down and along a row, and it reads on a phone. The places come from relatives-tree (MIT).
 
+- Editors and keepers can start a tree, add parents, partners and children, and choose a new spelling through the API. Earlier names keep their citations.
+
 ### Changed
 
 - The language is chosen with RU and EN, the same in either language. A first visit takes the first language of the browser that the site speaks; Belarusian and Ukrainian get Russian, anything else English. The theme follows the browser too until the visitor picks one.

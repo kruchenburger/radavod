@@ -1,5 +1,7 @@
 import { DurableObject } from "cloudflare:workers";
 import { migrate } from "../contexts/history";
+import { writePerson } from "../scenarios/write-person";
+import type { WritePersonInput } from "../shared/people";
 import type { MemberId } from "../kernel/id";
 import type { Result } from "../kernel/result";
 import { type ImportTableError, importTable } from "../scenarios/import-table";
@@ -50,6 +52,16 @@ export class FamilyTree extends DurableObject<Env> {
   /** What a client with the snapshot of a version must ask for again, or "reload". */
   changesSince(version: number, epoch: string): Changes | "reload" {
     return this.snapshots.changesSince(version, epoch);
+  }
+
+  changePerson(input: WritePersonInput, actor: MemberId, now: number) {
+    if (this.versions.epoch() !== input.epoch)
+      return { ok: false, error: { code: "stale-version" } } as const;
+    const result = this.unitOfWork.run(
+      { actor, now, scenario: "person-" + input.action, expected: {} },
+      (c) => writePerson(c, input, newId),
+    );
+    return result.ok ? ({ ok: true, value: result.value.value } as const) : result;
   }
 
   /** What a family table would add to the tree. Nothing is written. */

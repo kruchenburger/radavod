@@ -1,8 +1,20 @@
 import type { Hono } from "hono";
-import { allow, type Api } from "../auth";
+import { writePersonInput } from "../../shared/people";
+import { allow, type Api, badRequest, bodyOf, refused } from "../auth";
 import { FAMILY_ID, stubFor } from "../stub";
 
 export function treeRoutes(app: Hono<Api>): void {
+  app.post("/api/people", allow("edit-tree"), async (c) => {
+    const input = await bodyOf(c, writePersonInput);
+    if (!input) return badRequest(c);
+    const result = await stubFor(c.env.TREE, FAMILY_ID, c.env).changePerson(
+      input,
+      c.get("signed").member,
+      Date.now(),
+    );
+    return result.ok ? c.json(result.value, 201) : refused(c, result.error);
+  });
+
   app.get("/api/tree", allow("read-tree"), async (c) => {
     const tree = stubFor(c.env.TREE, FAMILY_ID, c.env);
     const { body, encoding } = await tree.snapshot();
