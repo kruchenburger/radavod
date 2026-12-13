@@ -95,13 +95,13 @@ export class FamilyTree extends DurableObject<Env> {
   }
 
   async previewVersion(input: HistoryInput) {
-    if (!this.isCurrent(input)) return null;
+    if (!this.#isCurrent(input)) return null;
     const state = await this.versions.at(input.target);
-    if (!state || !this.isCurrent(input)) return null;
+    if (!state || !this.#isCurrent(input)) return null;
     return snapshotOf(state, { version: input.target, epoch: input.epoch });
   }
 
-  private isCurrent(input: HistoryInput) {
+  #isCurrent(input: HistoryInput) {
     return (
       this.versions.epoch() === input.epoch &&
       this.unitOfWork.read((c) => c.history.last()) === input.version
@@ -109,7 +109,7 @@ export class FamilyTree extends DurableObject<Env> {
   }
 
   changeHistory(action: "undo" | "restore", input: HistoryInput, actor: MemberId, now: number) {
-    if (!this.isCurrent(input)) return { ok: false, error: { code: "stale-version" } } as const;
+    if (!this.#isCurrent(input)) return { ok: false, error: { code: "stale-version" } } as const;
     const run = action === "undo" ? undo : restoreTo;
     const result = this.unitOfWork.run<object, { code: string }>(
       { actor, now, scenario: action, expected: {} },

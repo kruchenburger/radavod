@@ -869,6 +869,9 @@ describe("the object", () => {
       "changePerson",
       "previewTable",
       "importTable",
+      "historyPage",
+      "previewVersion",
+      "changeHistory",
       "alarm",
     ]);
   });
