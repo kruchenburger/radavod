@@ -73,6 +73,15 @@ export const accessSteps: Migration[] = [
       ) WITHOUT ROWID`);
     },
   },
+  {
+    number: 4,
+    up(sql) {
+      sql.exec(`CREATE TABLE access_spent_refresh (
+        hash TEXT PRIMARY KEY, grant_id TEXT NOT NULL REFERENCES access_grant(id) ON DELETE CASCADE
+      ) WITHOUT ROWID`);
+      sql.exec("CREATE INDEX access_spent_by_grant ON access_spent_refresh(grant_id)");
+    },
+  },
 ];
 
 /** Brings the database of the access of a family to the last step. */

@@ -298,6 +298,7 @@ describe("the tables of access", () => {
           "access_family",
           "access_sharing",
           "access_grant",
+          "access_spent_refresh",
           "access_invitation",
           "access_log",
           "access_member",
@@ -442,8 +443,9 @@ describe("delegated research access", () => {
       true,
     );
     expect(await stub.useResearch("access", now)).toBeNull();
-    expect(await stub.exchangeResearch(refresh, pair, now)).toBe(false);
     expect(await stub.useResearch("second", now)).not.toBeNull();
+    expect(await stub.exchangeResearch(refresh, pair, now)).toBe(false);
+    expect(await stub.useResearch("second", now)).toBeNull();
     await stub.disconnect(ann, "grant");
     expect(await stub.useResearch("second", now)).toBeNull();
     expect(await stub.exchangeResearch({ client: "client", refresh: "rotated" }, pair, now)).toBe(

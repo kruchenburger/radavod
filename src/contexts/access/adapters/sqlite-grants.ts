@@ -40,6 +40,24 @@ export function sqliteGrants(sql: SqlStorage): Grants {
       );
       if (!settings.enabled) sql.exec("DELETE FROM access_grant");
     },
+    equal(left, right) {
+      const encoder = new TextEncoder();
+      const a = encoder.encode(left),
+        b = encoder.encode(right);
+      return a.length === b.length && crypto.subtle.timingSafeEqual(a, b);
+    },
+    spend(hash, id) {
+      sql.exec("INSERT INTO access_spent_refresh(hash,grant_id) VALUES(?,?)", hash, id);
+    },
+    spent(hash) {
+      const [row] = sql
+        .exec<Row>(
+          "SELECT data FROM access_grant JOIN access_spent_refresh ON grant_id=id WHERE hash=?",
+          hash,
+        )
+        .toArray();
+      return row ? parse(row) : null;
+    },
     find(by, hash) {
       const [row] = (
         by === "code"
