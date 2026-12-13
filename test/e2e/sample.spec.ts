@@ -483,11 +483,24 @@ test("walk the branch index, open a person and return", async ({ page }) => {
   await page.goto("/sample/branches?person=p9");
   const rows = page.locator("[data-index] a");
   await expect(rows.first()).toBeFocused();
+  await expect(page.locator("[data-index] svg circle[data-chosen]")).toHaveCount(1);
+  await expect(rows.first()).toHaveAccessibleName(/30 people.*Generation 4/);
+  const detail = page.locator("[data-branch-detail]");
+  await expect(detail).toContainText("30 people");
+  await rows.nth(1).hover();
+  await expect(detail).toContainText("88 people");
+  await page.mouse.move(0, 0);
+  await expect(detail).toContainText("30 people");
   await page.keyboard.press("ArrowDown");
   await expect(rows.nth(1)).toBeFocused();
+  await expect(detail).toContainText("88 people");
   await page.keyboard.press("ArrowUp");
   await page.keyboard.press("Enter");
   await expect(rows).toHaveCount(30);
+  await expect(page.getByRole("link", { name: "By branch", exact: true })).toHaveAttribute(
+    "href",
+    "/sample/list/p9#page-b1",
+  );
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL("/sample/person/p9");
   await page.keyboard.press("Backspace");

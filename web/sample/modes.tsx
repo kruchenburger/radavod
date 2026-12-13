@@ -5,8 +5,7 @@ import { useData } from "./data";
 import { type BranchesPlace, branchesPlace, hrefOf } from "./places";
 
 /**
- * The ways to see all branches, as words on a line: overview, pages and fan. The
- * chosen person goes along.
+ * Open the outlines from a branch. Keep the chosen person across views.
  */
 export function Modes({ as, person }: { as: BranchesPlace["as"]; person: string | null }) {
   const { t } = useLanguage();
@@ -19,12 +18,11 @@ export function Modes({ as, person }: { as: BranchesPlace["as"]; person: string 
       >
         {t("map.overview")}
       </Link>
-      <Link
-        href={hrefOf({ screen: "list", person: person ?? start })}
-        aria-current={as === "list" ? "true" : undefined}
-      >
-        {t("view.list")}
-      </Link>
+      {as === "list" && (
+        <Link href={hrefOf({ screen: "list", person: person ?? start })} aria-current="true">
+          {t("view.list")}
+        </Link>
+      )}
       <Link
         href={hrefOf(branchesPlace({ as: "fan", person }))}
         aria-current={as === "fan" ? "true" : undefined}

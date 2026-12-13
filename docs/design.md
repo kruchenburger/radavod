@@ -158,15 +158,15 @@ The family as a relative draws it with a pencil: older generations above, each i
 
 ## All branches
 
-The overview opens first. By branch keeps the complete family outlines, and Fan shows ancestors. All three keep the chosen person. Older links with a map level, position or branch still open the detailed pages.
+The overview opens first. Fan stays alongside it for tracing the ancestors of one person or couple. Open a branch to read its members by generation, then follow By branch to the outline on that page. Older links with a map level, position or branch still open the detailed pages.
 
-### Branch index
+### Branch bands
 
-- One row per branch, in family order. The name is in the branch ink, the count is right aligned. Each person counts once, in their own branch even when they stand beside a partner on another page. People with no branch have a final row of their own.
-- A dot marks each generation present. The numbered columns use the rows of the family map, starting at one for the oldest row of each connected family. They do not compare dates across separate families. Beyond ten columns, list the generation numbers to keep the page narrow.
-- The person above the index links to their card. Their row has a dark rule and their generation stands in reverse type. A screen reader gets the count, occupied generations, chosen name and generation, and branches joined by unions.
-- The last column names each other branch joined by a recorded union once. On phones the chosen row shows those names below it. Open any branch to follow links to its related branches and read the members by generation, with the direct line in bold. A name opens the person card.
-- Arrows move between rows, Enter follows the link and Backspace goes back. Each row on a phone is at least 44 px high. The overview keeps the frame on the phone. Only the fan uses the full-window sheet.
+- Set the names in branch ink, Alegreya 700, 22 px on the wide page and 17 px on the phone. Right-align counts. Each person counts once in their own branch. People without a branch share one band. Put the branches of the chosen person's direct line together first, keeping family order within each group.
+- Read from the oldest generation at the left. Each connected family starts at one, so two people in the same column can have different dates. Thin the numbers when the scale gets crowded. The band tapers beyond its first and last generations. Its half-width at a generation is 2 px plus 16 px times the square root of that generation's population relative to the fullest single generation of any branch. The curve between counts shows the span. The links read out the occupied generations individually.
+- A ringed dot marks the chosen person. Follow their main blood parents through the bands in 3 px of `ink` on a 6 px ground of `paper`. The branch list underlines their branch and the member list sets that same direct line in bold. Multiple links between the same two positions share a stroke.
+- Thin arcs join named branches with recorded unions. Hover or focus to bring out those joins and read the count, span and related branches. These facts are also in the accessible names of the links. The SVG is silent.
+- The whole band and name form one link at least 44 px high. Arrows move between links, Enter opens and Backspace returns. The phone keeps the same reading direction and a narrower column of names.
 
 [Compare the invented family at two widths in both themes](branches/README.md).
 
@@ -274,7 +274,7 @@ Under the strip a legend explains the cap, the dashes and the "?". Adoption is a
 ## Forbidden
 
 - Coats of arms, parchment, vignettes, fake ageing, ornament, portraits made up for people without a photograph.
-- Shadows, borders around people outside the tree by generations, coloured fills for branches, colour as the only sign of anything.
+- Shadows, borders around people outside the tree by generations, coloured fills behind branch names, colour as the only sign of anything.
 - A line over a person, a person twice on one screen, a guessed year drawn as a known one.
 - Fonts, pictures or scripts from another site.
 - Text in an image or a drawing that the catalogs do not know.
