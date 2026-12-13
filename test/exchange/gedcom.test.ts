@@ -46,6 +46,21 @@ describe("portable family records", () => {
     const older = readGedcom(input.replace("7.0", "5.5.1"));
     expect(older.ok && older.value.table.people[0]?.names[0]?.given).toBe("@Fern@");
   });
+  it("keeps a known mother in the wife slot for older readers", () => {
+    const parsed = readGedcom(
+      file(
+        person,
+        ["1", "SEX", "F"],
+        ["0", "@I2@", "INDI"],
+        ["0", "@F1@", "FAM"],
+        ["1", "HUSB", "@I1@"],
+        ["1", "CHIL", "@I2@"],
+      ),
+    );
+    expect(parsed.ok).toBe(true);
+    if (parsed.ok)
+      expect(writeGedcom(parsed.value.table)).toContain(["1", "WIFE", "@I1@"].join(" "));
+  });
   it("refuses ambiguous references and truncated files", () => {
     for (const input of [
       file(person, person),

@@ -200,6 +200,14 @@ export function writeGedcom(table: Table): string {
     }
     group.children.push(who.row);
   }
+  // GEDCOM 7 allows either role. Prefer the conventional order for older readers.
+  const sex = new Map(table.people.map((p) => [p.row, p.sex]));
+  for (const group of groups) {
+    const first = group.a && sex.get(group.a);
+    const second = group.b && sex.get(group.b);
+    if ((first === "female" && second !== "female") || (second === "male" && first !== "male"))
+      [group.a, group.b] = [group.b, group.a];
+  }
   const refs = new Map<number, string[]>();
   const link = (row: number, tag: string, ref: string) => {
     const all = refs.get(row) ?? [];
