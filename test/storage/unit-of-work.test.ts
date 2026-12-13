@@ -867,6 +867,8 @@ describe("the object", () => {
       "snapshot",
       "changesSince",
       "changePerson",
+      "places",
+      "changePlace",
       "records",
       "record",
       "previewTable",

@@ -12,6 +12,9 @@ import { restoreTo } from "../scenarios/restore-to";
 import { undo } from "../scenarios/undo";
 import type { HistoryInput } from "../shared/history";
 import { snapshotOf } from "../shared/snapshot";
+import { placesAtEvents } from "../scenarios/places-at-events";
+import { writePlace } from "../scenarios/write-place";
+import type { PlaceInput } from "../shared/place-input";
 import { peopleInTrash, trash, restore, previewRestore } from "../scenarios/trash";
 import type { TrashInput } from "../shared/trash";
 import { eraseForever, type Ledger } from "../scenarios/erase";
@@ -74,6 +77,27 @@ export class FamilyTree extends DurableObject<Env> {
       (c) => writePerson(c, input, newId),
     );
     return result.ok ? ({ ok: true, value: result.value.value } as const) : result;
+  }
+
+  places() {
+    const epoch = this.versions.epoch();
+    return this.unitOfWork.read((c) => ({
+      epoch,
+      version: c.history.last(),
+      ...placesAtEvents(c.history.state()),
+    }));
+  }
+
+  changePlace(input: PlaceInput, actor: MemberId, now: number) {
+    if (this.versions.epoch() !== input.epoch)
+      return { ok: false, error: { code: "stale-version" } } as const;
+    const result = this.unitOfWork.run(
+      { actor, now, scenario: "place-" + input.action, expected: {} },
+      (c) => writePlace(c, input, newId),
+    );
+    return result.ok
+      ? ({ ok: true } as const)
+      : ({ ok: false, error: { code: result.error.code } } as const);
   }
 
   records(person: PersonId) {

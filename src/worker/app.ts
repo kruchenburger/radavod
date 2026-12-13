@@ -3,7 +3,12 @@ import { ACCESS_PAGES } from "../shared/access";
 import { EXCHANGE_PAGES } from "../shared/exchange";
 import type { Config } from "../shared/config";
 import type { Health } from "../shared/health";
-import { parseFamilyPath, parseSamplePath, SAMPLE_FILE } from "../shared/sample-path";
+import {
+  parseFamilyPath,
+  parseSamplePath,
+  SAMPLE_FILE,
+  SAMPLE_PLACES,
+} from "../shared/sample-path";
 import { type Api, gate } from "./auth";
 import type { Env } from "./env";
 import { exchangeRoutes } from "./routes/exchange";
@@ -48,7 +53,8 @@ app.get("/favicon.ico", (c) => c.redirect("/favicon.svg", 301));
 app.on("GET", ["/sample", "/sample/*"], (c) => {
   const url = new URL(c.req.url);
   if (!hasSample(c.env)) return c.notFound();
-  if (url.pathname === SAMPLE_FILE) return c.env.ASSETS.fetch(c.req.raw);
+  if (url.pathname === SAMPLE_FILE || url.pathname === SAMPLE_PLACES)
+    return c.env.ASSETS.fetch(c.req.raw);
   if (parseSamplePath(url.pathname) === null) return c.notFound();
   return c.env.ASSETS.fetch(new Request(new URL("/", url), c.req.raw));
 });

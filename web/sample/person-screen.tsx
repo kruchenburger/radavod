@@ -11,6 +11,7 @@ import { kinOf } from "../tree/layout/kin";
 import { LifeStripView } from "../tree/person/life-strip-view";
 import { useData } from "./data";
 import { PersonForm } from "./person-form";
+import { PersonPlaces } from "./person-places";
 import { KinList } from "./kin-list";
 import { lastTree } from "./last-tree";
 import classes from "./person-screen.module.css";
@@ -26,7 +27,6 @@ export function PersonScreen({ person: id }: { person: string }) {
   const person = kin.person(id);
   if (person === undefined) return null;
   const { given, surname } = words.fullName(person.name);
-  const place = words.place(person.place);
   const onTree = hrefOf(treePlace(id));
   const onBranches = hrefOf(branchesPlace({ person: id }));
   return (
@@ -49,11 +49,6 @@ export function PersonScreen({ person: id }: { person: string }) {
             <b style={{ color: words.ink(person.branch) }}>{words.branch(person.branch)}</b>{" "}
             {isDirect && <span>{t("card.direct")}</span>}
           </p>
-          {place !== null && (
-            <p className={classes.place}>
-              <span>{t("card.place")}</span> {place}
-            </p>
-          )}
         </div>
         <div className={classes.actions}>
           <Button component={Link} href={onTree} size="md">
@@ -66,6 +61,7 @@ export function PersonScreen({ person: id }: { person: string }) {
       </div>
       {mayEdit && <PersonForm snapshot={snapshot} person={person} />}
       <LifeStripView snapshot={snapshot} person={id} words={words} line={line} />
+      <PersonPlaces person={id} />
       <div className={classes.columns}>
         <section>
           <h2>{t("card.kin")}</h2>
