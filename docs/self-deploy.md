@@ -127,6 +127,8 @@ When a relative opens the background map, the tile service and its CDN receive b
 
 The Worker permits the style’s own origin. If its tile, glyph or sprite URLs use other hosts, include their exact HTTPS origins in `MAP_ORIGINS`, separated by spaces, without paths or trailing slashes. Check the tile metadata too. The default map and `off` ignore this list. All requests, including static assets, now count toward Worker usage.
 
+To derive the list from local style and TileJSON files, run `node docs/map-origins.mjs https://maps.example/style.json style.json tiles.json`. Replace the URL with `MAP_STYLE` and supply each referenced TileJSON file after the style file. The command makes no network requests. Review the output before setting `MAP_ORIGINS`. When upgrading, carry over `assets.run_worker_first: true` so the headers reach every page.
+
 ## Archive search
 
 On a person’s card choose **Search archives**. Try Open List or Immortal Barrack for records of Soviet repression. Search ePaveldas for Lithuanian collections, the US Holocaust Memorial Museum for wartime records or the US National Archives for immigration records. Check the spelling and remove any words you don’t want to share. Try a birth surname, omit the patronymic or use a spelling from a Polish, German or Yiddish record. You can also try older Cyrillic spellings such as ѣ for е. The Belarusian Latin and Polish suggestions are approximate. Years and places are search words. If nothing turns up, try just the surname.

@@ -10,13 +10,16 @@ function invented() {
   const scratch = mkdtempSync(join(tmpdir(), "radavod-sample-"));
   try {
     execFileSync(process.execPath, ["examples/write-sample.ts", scratch]);
-    return readFileSync(join(scratch, "sample/tree.json"), "utf8");
+    return {
+      data: readFileSync(join(scratch, "sample/tree.json"), "utf8"),
+      places: readFileSync(join(scratch, "sample/places.json"), "utf8"),
+    };
   } finally {
     rmSync(scratch, { recursive: true, force: true });
   }
 }
 
-const data = invented();
+const { data, places } = invented();
 const { start } = JSON.parse(data) as { start: string };
 const server = await createServer({
   server: { host: "127.0.0.1", port: 0, hmr: false, open: false },
@@ -33,6 +36,8 @@ try {
       for (const [name, path, colorScheme, width, height, selector] of [
         ["pedigree", "sample", "light", 1440, 960, "[data-focus]"],
         ["fan", "sample/branches?as=fan", "dark", 1440, 960, '[data-screen="branches"] svg path'],
+        ["branches", "sample/branches", "dark", 1280, 800, '[data-screen="branches"]'],
+        ["places", "sample/branches", "light", 1280, 800, '[data-screen="branches"]'],
         ["phone", "sample", "dark", 360, 780, "[data-focus]"],
         ["card", "sample/person/" + start, "light", 360, 780, "article h1"],
       ] as const) {
@@ -48,11 +53,23 @@ try {
             return route.abort();
           if (url.pathname === "/sample/tree.json")
             return route.fulfill({ contentType: "application/json", body: data });
+          if (url.pathname === "/sample/places.json")
+            return route.fulfill({ contentType: "application/json", body: places });
           if (url.pathname === "/config") return route.fulfill({ json: { sample: true } });
           return route.continue();
         });
         await page.goto(new URL(path, origin).href);
         await page.locator(selector).first().waitFor();
+        if (name === "places") {
+          await page
+            .getByRole("button", {
+              name: locale === "ru" ? "Места и переезды" : "Places and moves",
+            })
+            .click();
+          await page
+            .getByRole("button", { name: locale === "ru" ? "Открыть карту" : "Open map" })
+            .waitFor();
+        }
         await page.waitForFunction(
           "document.fonts.status === 'loaded' && document.title.endsWith('. Radavod')",
         );

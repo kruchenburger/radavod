@@ -4,11 +4,25 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## Unreleased
 
+## 1.1.0-rc.1 - 2026-12-13
+
 ### Added
 
+- All branches index with links to members and branch pages.
+- Archive searches from a person’s card, with editable search terms and a privacy warning. Editors can cite an archive find on a birth or death date.
 - Historical place names, affiliations and coordinates on events, with shared edits and undo.
 - Optional maps of individual and branch journeys with year and residence filters. The sample includes invented moves.
 - Preview, import and export of GEDCOM event places and coordinates.
+
+### Changed
+
+- The tree loads person cards, archive search and editing tools when needed. The history page loads separately.
+- Screen readers can distinguish the sample notice from the page header and the places dialog.
+
+### Security
+
+- The Worker sets a Content Security Policy and privacy headers on pages, static assets and API responses. Review Worker usage and the origins required by custom map styles before upgrading.
+- Ordinary JSON edits and sign-in requests are limited to 256 KiB. Invitation lookup and registration options share a separate budget of ten attempts per address in 15 minutes. CSV and copy checks bound oversized tables and deeply nested values.
 
 ## 1.0.0-rc.1 - 2026-12-13
 

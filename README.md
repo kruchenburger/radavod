@@ -6,10 +6,18 @@ Radavod is a private family tree you run on your own Cloudflare account. It give
 
 Invite relatives with single-use links. Readers can find people and explore the branches of the tree. Editors add relatives, correct names and record birth and death dates with sources. Open an earlier version or undo a mistake in the edit history. A keeper manages access and moves records between sites.
 
+- Browse all branches and open a relative’s card.
+- Follow moves by year and compare historical place names, with or without map tiles.
+- Prepare an archive search and cite a record as the source for a birth or death date.
+
 ![Seven generations of an invented family in the pedigree view](docs/screenshots/en-pedigree.png)
 
 <details>
-<summary>See the fan chart and two phone views</summary>
+<summary>See the branches, moves, fan chart and two phone views</summary>
+
+![Branch index of the invented family](docs/screenshots/en-branches.png)
+
+![Places and moves with a year filter](docs/screenshots/en-places.png)
 
 ![A couple’s ancestors in the dark fan view](docs/screenshots/en-fan.png)
 
