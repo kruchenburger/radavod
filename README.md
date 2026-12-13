@@ -23,10 +23,22 @@ Invite relatives with single-use links. Readers can find people and explore the 
 
 Enable `SAMPLE` and open `/sample` to explore 300 invented people without signing in. Try the [fictional family table](test/exchange/family-table.csv) for import. Rehearse recovery on a separate installation before moving family records.
 
+## Places and moves
+
+Open **All branches** and choose **Places and moves**. Choose a branch and adjust the first and last years with the sliders or arrow keys. Select **Residences only** to leave out visits for other events. For one person, open **Places and moves** on their card.
+
+Each line follows one person in date order. The actual route is unknown. A gap can mean that the order is uncertain or that a place has no coordinates. Events without a known year stay in the list for every period. Branches show their current members.
+
+Editors can choose **Record a place** on a card. Search the family list by any recorded name. For a renamed town, add names with their languages and periods to the same place. For a rough location such as “near Minsk”, leave both coordinates blank. Otherwise, enter latitude and longitude or open the map and click a point. With the keyboard, pan with the arrows, zoom with + and − and choose **Use map center**.
+
+**Edit for everyone** changes a shared place wherever it appears. To correct one event, choose another place or **Remove from event**. The edit history lets you undo a mistake.
+
+Search stays in your browser. Opening the map reveals your IP address, the visible area and zoom to the tile provider. The list also works [with tiles switched off](docs/self-deploy.md#optional-map-tiles).
+
 ## Moving records and limits
 
 - Preview CSV or GEDCOM 5.5.1 and 7 in UTF-8 before importing into an empty tree. Input limits are 5,000 people, 2 million UTF-16 code units and up to 100,000 GEDCOM lines.
-- GEDCOM 7 exports include names, sex, couples, main blood relationships and birth and death dates. Sources, places, notes and history stay behind.
+- GEDCOM 7 exports include names, sex, couples, main blood relationships and birth and death dates. Births, deaths, baptisms, burials, residences and emigrations can carry a place name and coordinates. Other names for the place, periods, sources, notes and history stay behind. The file includes living people. Keep it private.
 - A tree copy includes history up to a total of 16 MB. Protect the file because it is unencrypted. After restoring to a new installation, invite members again.
 
 [Storage tests](test/budgets.test.ts) use 5,000 invented people and [copy transfer tests](test/http/copy.test.ts) use 44. Actual capacity depends on your plan and the size of the journal. A clean-account rehearsal is still pending.

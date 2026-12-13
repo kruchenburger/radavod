@@ -4,6 +4,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## Unreleased
 
+### Added
+
+- Historical place names, affiliations and coordinates on events, with shared edits and undo.
+- Optional maps of individual and branch journeys with year and residence filters. The sample includes invented moves.
+- Preview, import and export of GEDCOM event places and coordinates.
+
 ## 1.0.0-rc.1 - 2026-12-13
 
 ### Added
