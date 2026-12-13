@@ -12,13 +12,14 @@ import { Title, Section, Problem, dateOf } from "./members";
 import { read, call, type Refusal } from "./session";
 
 export function HistoryScreen() {
+  const { t } = useLanguage();
   return (
     <SignedIn current="history">
       {(session) =>
         session.mayReadHistory ? (
           <Journal key={session.member} keeper={session.mayImport} />
         ) : (
-          <Problem refusal={{ code: "forbidden" }} />
+          <p role="alert">{t("history.reader")}</p>
         )
       }
     </SignedIn>

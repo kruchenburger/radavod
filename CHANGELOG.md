@@ -10,6 +10,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - Third-party notices for production packages in the repository and built site, checked against installed licences in CI.
 
+- Keyboard walkthroughs in Russian and English at 360 px exercise invitations, editing, recovery and transfers between isolated local installations.
+
 - Regression checks for private browser titles and named example pages.
 
 - Move a person from a private card to the trash and preview restoration or confirm permanent erasure in the edit history.
@@ -69,6 +71,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - All branches have a second way: the fan of ancestors of a person or a couple, every branch a spoke of its colour. It opens on the couple where the branches meet; the centre can be chosen above it, and the pedigree leads to the fan of its person. The keys walk it, and a phone shows a quarter.
 
 ### Fixed
+
+- A reader following a history link is directed to a keeper for help. Editors also have access.
 
 - The site has an icon, and `/favicon.ico` no longer returns 404.
 - A union whose partners stand apart no longer draws a line that runs into the braces between them; each partner names the other instead. The invented family no longer marries anybody to a parent of a partner.

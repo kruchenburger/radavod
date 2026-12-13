@@ -1,24 +1,6 @@
-import type { BrowserContext, Page } from "@playwright/test";
+import { withAuthenticator } from "./authenticator.ts";
 import { SETUP_CODE } from "../../playwright.config.ts";
 import { expect, expectAccessible, expectNoSideScroll, test } from "./page.ts";
-
-/** A phone or computer with a passkey store of its own, as Chromium can pretend to be one. */
-async function withAuthenticator(context: BrowserContext): Promise<Page> {
-  const page = await context.newPage();
-  const cdp = await context.newCDPSession(page);
-  await cdp.send("WebAuthn.enable");
-  await cdp.send("WebAuthn.addVirtualAuthenticator", {
-    options: {
-      protocol: "ctap2",
-      transport: "internal",
-      hasResidentKey: true,
-      hasUserVerification: true,
-      isUserVerified: true,
-      automaticPresenceSimulation: true,
-    },
-  });
-  return page;
-}
 
 test.describe("the pages of signing in at 360 px", () => {
   test.use({ viewport: { width: 360, height: 740 }, locale: "ru" });
