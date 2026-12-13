@@ -55,15 +55,25 @@ for (const locale of ["ru", "en"] as const) {
     const mark = { ru: "Пример", en: "Example" }[locale];
     const leave = { ru: "Закрыть пример", en: "Close example" }[locale];
 
-    test("mobile text inflation keeps tree labels separate", async ({ page, isMobile }) => {
-      test.skip(!isMobile, "Chromium applies text adjustment on mobile");
+    test("mobile text zoom keeps tree labels separate", async ({ page, isMobile }) => {
+      test.skip(!isMobile, "phone layout");
       await page.emulateMedia({ colorScheme: "dark" });
       for (const path of ["/sample", `/sample/generations/${start}`]) {
         await page.goto(path);
         await ready(page);
-        // Simulate a phone enlarging text without changing the layout's rem positions.
-        await page.addStyleTag({ content: "[data-screen] { text-size-adjust: 120% }" });
-        const parts = "[data-press] > span[aria-hidden] > span:not(:has(svg))";
+        const parts = "[data-press] > span[aria-hidden] span:not(:has(svg, span))";
+        const given = centre(page).locator(parts).first();
+        const before = await given.boundingBox();
+        expect(before).not.toBeNull();
+        // First enlarge rem, then the glyphs independently, as in a WebView with text zoom.
+        await page.addStyleTag({ content: "html { font-size: 130% !important }" });
+        await page.addStyleTag({ content: "body span { font-size-adjust: 0.6 !important }" });
+        await expect
+          .poll(async () => (await given.boundingBox())?.width)
+          .toBeGreaterThan((before?.width ?? 0) * 1.4);
+        await expect
+          .poll(async () => (await given.boundingBox())?.height)
+          .toBeGreaterThan((before?.height ?? 0) * 1.4);
         await expect(centre(page).locator(parts)).toHaveCount(4);
         expect(await page.locator(`[data-key]:not([data-focus]) ${parts}`).count()).toBeGreaterThan(
           4,

@@ -3,17 +3,17 @@ import { useArrival } from "../app/arrival";
 import { useLanguage } from "../app/language";
 import { Link } from "../app/router";
 import { isPhone, isSpread, usePage } from "../app/use-page";
-import { CardLines } from "../tree/card-lines";
+import { CardLines, useCardType } from "../tree/card-lines";
 import { around, type AroundCard, type AroundLayout } from "../tree/layout/around";
 import { type AroundMetrics, aroundMetrics } from "../tree/layout/around-text";
-import { aroundNarrow, type NarrowLayout } from "../tree/layout/around-narrow";
+import { aroundNarrow, type NarrowLayout, narrowMetrics } from "../tree/layout/around-narrow";
 import { kinOf } from "../tree/layout/kin";
 import { aroundKeys, listKeys } from "../tree/layout/keys";
 import { relativesOf } from "../tree/layout/relatives";
 import { personKey } from "../tree/layout/types";
 import { Legend, Lines } from "../tree/lines";
 import { Moving } from "../tree/moving";
-import { measure, rem } from "../tree/type";
+import { rem } from "../tree/type";
 import { wordsOf } from "../tree/words";
 import { ApartLinks, useCardLabel } from "./card-parts";
 import { holdCentre, useArrowKeys } from "./centre";
@@ -29,8 +29,6 @@ const corners = { across: 17, down: 11 };
 const narrowCorners = { across: 3, down: 3 };
 /** A line stops this far before the name it leads to. */
 const beforeText = 5;
-/** Every row of the list on the phone is as high as a finger needs. */
-const narrowMetrics = { padY: 11.5 };
 /** Around the list on the phone. */
 const gutter = 16;
 const margin = 28;
@@ -39,6 +37,7 @@ export function TreeScreen({ place }: { place: Centred }) {
   const { t, locale } = useLanguage();
   const { snapshot, line, words } = useData();
   const page = usePage();
+  const { measure, scale } = useCardType();
   const hint = useId();
   const heading = useId();
   const { person: focus, siblings, open, half } = place;
@@ -58,13 +57,32 @@ export function TreeScreen({ place }: { place: Centred }) {
     };
     if (isNarrow) {
       const width = page.width - 2 * gutter;
-      const narrow = { ...options, width, metrics: narrowMetrics };
-      return { as: "narrow", tree: aroundNarrow(snapshot, focus, narrow) };
+      const metrics = {
+        padY: 11.5,
+        name: narrowMetrics.name * scale,
+        detail: narrowMetrics.detail * scale,
+        focusName: narrowMetrics.focusName * scale,
+        focusDetail: narrowMetrics.focusDetail * scale,
+      };
+      return { as: "narrow", tree: aroundNarrow(snapshot, focus, { ...options, width, metrics }) };
     }
     const reach = isWhole ? {} : half === "ancestors" ? { down: 0 } : { up: 0 };
-    const metrics = metricsFor(page.width, isWhole ? 6 : 3);
+    const metrics = metricsFor(page.width, isWhole ? 6 : 3, scale);
     return { as: "wide", tree: around(snapshot, focus, { ...options, ...reach, metrics }) };
-  }, [snapshot, focus, cardWords, line, siblings, open, half, isNarrow, isWhole, page.width]);
+  }, [
+    snapshot,
+    focus,
+    cardWords,
+    line,
+    siblings,
+    open,
+    half,
+    isNarrow,
+    isWhole,
+    page.width,
+    measure,
+    scale,
+  ]);
 
   const one = kinOf(snapshot).person(focus);
   const name = one === undefined ? "" : words.name(one);
@@ -109,10 +127,18 @@ const keyOf = (id: string, isPerson: boolean): string =>
   isPerson ? personKey(id) : `?:partner ${id}`;
 
 /** Columns get narrower where the screen has less room than the book, and never wider. */
-function metricsFor(width: number, columns: number): Partial<AroundMetrics> {
+function metricsFor(width: number, columns: number, scale: number): Partial<AroundMetrics> {
   const { column, strip, gap } = aroundMetrics;
   const room = width - 2 * margin - strip - columns * gap;
-  return { column: Math.min(column, Math.max(112, Math.floor(room / columns))), actions: 68 };
+  return {
+    column: Math.min(column, Math.max(112, Math.floor(room / columns))),
+    actions: 68,
+    name: aroundMetrics.name * scale,
+    detail: aroundMetrics.detail * scale,
+    focusName: aroundMetrics.focusName * scale,
+    focusNameDouble: aroundMetrics.focusNameDouble * scale,
+    focusDetail: aroundMetrics.focusDetail * scale,
+  };
 }
 
 /** The chosen person stands in the middle of the window. */
