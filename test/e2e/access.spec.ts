@@ -152,6 +152,14 @@ test.describe("a family from its first keeper", () => {
     await relative.reload();
     await expect(relative.getByRole("heading", { level: 1, name: "Leaf" })).toBeVisible();
     await expectNoSideScroll(relative);
+    await relative.getByRole("button", { name: "Record a date" }).click();
+    await relative.getByLabel("Date", { exact: true }).fill("about 1901");
+    await relative.getByLabel("Source", { exact: true }).fill("The notebook");
+    await relative.getByRole("button", { name: "Save" }).click();
+    await expect(relative.getByText("The notebook")).toBeVisible();
+    await relative.reload();
+    await expect(relative.getByText("The notebook")).toBeVisible();
+    await expectNoSideScroll(relative);
     await relative.getByRole("button", { name: "Move to trash" }).click();
     await relative.getByRole("button", { name: "Confirm move" }).click();
     await expect(relative).toHaveURL(/\/history$/u);
