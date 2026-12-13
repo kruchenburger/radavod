@@ -61,6 +61,10 @@ pnpm exec playwright install chromium
 pnpm test:e2e
 ```
 
+## Updating dependencies
+
+After a change to the production dependency tree, run `pnpm notices` and review the diff of [NOTICE](NOTICE). It groups identical licence texts, including the fonts, and lists each package and version. The build ships a copy at `/licences/NOTICE.txt`. The licence guard compares it with the installed packages. If a package omits its licence file, verify the upstream text and record the source and exact version before including it.
+
 ## Pull requests
 
 - Branch from `main` and write commits as [Conventional Commits](https://www.conventionalcommits.org).
