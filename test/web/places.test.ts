@@ -10,7 +10,14 @@ const places: [string, Place][] = [
     { screen: "tree", person: "p1", siblings: true, open: "p2", half: "descendants" },
   ],
   ["/sample/branches", branchesPlace()],
-  ["/sample/branches?person=p1&branch=b3", branchesPlace({ person: "p1", branch: "b3" })],
+  [
+    "/sample/branches?person=p1&branch=b3",
+    branchesPlace({ as: "list", person: "p1", branch: "b3" }),
+  ],
+  [
+    "/sample/branches?as=members&person=p9&branch=b1",
+    branchesPlace({ as: "members", person: "p9", branch: "b1" }),
+  ],
   ["/sample/branches?as=fan", branchesPlace({ as: "fan" })],
   [
     "/sample/branches?as=fan&person=p1&with=p2",
@@ -57,7 +64,7 @@ it.each([
 
 it("reads an address of the old map or canvas as the pages, on the same person", () => {
   expect(readPlace("/sample/branches", "?level=near&person=p1&at=p7.-12.340&scale=2")).toEqual(
-    branchesPlace({ person: "p1" }),
+    branchesPlace({ as: "list", person: "p1" }),
   );
 });
 

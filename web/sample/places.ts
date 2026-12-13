@@ -14,8 +14,7 @@ export type TreePlace = {
 
 export type BranchesPlace = {
   screen: "branches";
-  /** The pages by branch, which open as the list of the person, or the fan of ancestors. */
-  as: "list" | "fan";
+  as: "overview" | "list" | "fan" | "members";
   /** The chosen person. */
   person: string | null;
   /** The page to open the pages by branch on. */
@@ -42,7 +41,7 @@ export const treePlace = (person: string | null): TreePlace => ({
 
 export const branchesPlace = (place: Partial<BranchesPlace> = {}): BranchesPlace => ({
   screen: "branches",
-  as: "list",
+  as: "overview",
   person: null,
   branch: null,
   partner: null,
@@ -53,7 +52,7 @@ const id = /^[\w-]{1,64}$/;
 
 /**
  * What an address means. Anything it does not understand in the query is left out: an address of
- * the old map or canvas, with its level or place, opens the pages by branch on the same person.
+ * the old map with a level or branch still opens the pages on the same person.
  */
 export function readPlace(path: string, search: string): Place | null {
   const found = parseSamplePath(path) ?? parseFamilyPath(path);
@@ -72,8 +71,13 @@ export function readPlace(path: string, search: string): Place | null {
     };
   }
   if (found.screen !== "branches") return found;
+  const mode = query.get("as");
+  const legacy =
+    idOf("branch") !== null ||
+    ["near", "far", "middle"].includes(query.get("level") ?? "") ||
+    /^[\w-]{1,64}\.-?\d+\.-?\d+$/u.test(query.get("at") ?? "");
   return branchesPlace({
-    as: query.get("as") === "fan" ? "fan" : "list",
+    as: mode === "fan" || mode === "members" ? mode : legacy ? "list" : "overview",
     partner: idOf("with"),
     person: idOf("person"),
     branch: idOf("branch"),
@@ -96,6 +100,7 @@ export function hrefOf(place: Place): string {
     if (place.person !== null) query.set("person", place.person);
     if (place.partner !== null) query.set("with", place.partner);
   } else if (place.screen === "branches") {
+    if (place.as === "members") query.set("as", "members");
     if (place.person !== null) query.set("person", place.person);
     if (place.branch !== null) query.set("branch", place.branch);
   }

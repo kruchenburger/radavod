@@ -4,9 +4,9 @@ import { Link } from "../app/router";
 import { kinOf } from "../tree/layout/kin";
 import { useData } from "./data";
 import classes from "./foot.module.css";
-import { hrefOf } from "./places";
+import { branchesPlace, hrefOf } from "./places";
 
-/** The running foot: every branch in its ink. It opens the pages by branch. */
+/** The running foot: every branch in its ink. The first link opens the overview. */
 export function Foot({ person }: { person: string }) {
   const { t } = useLanguage();
   const { snapshot, words } = useData();
@@ -21,7 +21,7 @@ export function Foot({ person }: { person: string }) {
       <nav aria-label={t("list.branches")}>
         <ul>
           <li>
-            <Link className={classes.all} href={hrefOf({ screen: "list", person })}>
+            <Link className={classes.all} href={hrefOf(branchesPlace({ person }))}>
               {t("view.branches")}
             </Link>
           </li>

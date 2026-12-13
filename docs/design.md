@@ -115,7 +115,7 @@ A single row: the name of the family in Alegreya italic, the three views (the pe
 
 ### Phone
 
-The same entries as an indented outline, ancestors above and descendants below. One step of indent is 19 px. The years and the branch stand at the right end of the line and drop to a second line when they do not fit. The page opens with the chosen person in the middle. The map opens as a sheet over the tree.
+The same entries as an indented outline, ancestors above and descendants below. One step of indent is 19 px. The years and the branch stand at the right end of the line and drop to a second line when they do not fit. The page opens with the chosen person in the middle. The fan opens as a sheet over the tree.
 
 ```
       ┌ Given Surname          1822–1891  Branch
@@ -158,7 +158,17 @@ The family as a relative draws it with a pencil: older generations above, each i
 
 ## All branches
 
-Two ways to see all branches: the branches page by page, which opens first, and the fan of ancestors. They stand under the heading as words on a line, the current one marked. An address of the old map or of the canvas, with a level, a place or a branch, opens the pages by branch on the same person, at the page of that branch.
+The overview opens first. By branch keeps the complete family outlines, and Fan shows ancestors. All three keep the chosen person. Older links with a map level, position or branch still open the detailed pages.
+
+### Branch index
+
+- One row per branch, in family order. The name is in the branch ink, the count is right aligned. Each person counts once, in their own branch even when they stand beside a partner on another page. People with no branch have a final row of their own.
+- A dot marks each generation present. The numbered columns use the rows of the family map, starting at one for the oldest row of each connected family. They do not compare dates across separate families. Beyond ten columns, list the generation numbers to keep the page narrow.
+- The person above the index links to their card. Their row has a dark rule and their generation stands in reverse type. A screen reader gets the count, occupied generations, chosen name and generation, and branches joined by unions.
+- The last column names each other branch joined by a recorded union once. On phones the chosen row shows those names below it. Open any branch to follow links to its related branches and read the members by generation, with the direct line in bold. A name opens the person card.
+- Arrows move between rows, Enter follows the link and Backspace goes back. Each row on a phone is at least 44 px high. The overview keeps the frame on the phone. Only the fan uses the full-window sheet.
+
+[Compare the invented family at two widths in both themes](branches/README.md).
 
 ### Keyboard and reading aloud
 
@@ -166,7 +176,7 @@ The person in the centre takes the focus when the tree opens and after every mov
 
 ## The fan of ancestors
 
-The second way of all branches: the ancestors of one person, or of a couple, as rings of generations around the centre. Without a choice it shows the couple of the person the direct line begins with, where the branches meet. The two of a couple share the half circle, the first on the left; on the phone one of them has a quarter, the corner of the window.
+The ancestors of one person, or of a couple, as rings of generations around the centre. Without a choice it shows the couple of the person the direct line begins with, where the branches meet. The two of a couple share the half circle, the first on the left; on the phone one of them has a quarter, the corner of the window.
 
 ```
                  Myatliks │          │ Lazdutises
