@@ -13,11 +13,21 @@ registerHooks({
 
 // The snapshot is made by the code that makes the snapshot of a real tree.
 const { generateFamily } = await import("./generate.ts");
-const { sampleOf } = await import("./snapshot.ts");
+const { sampleOf, sampleHead, stateOf } = await import("./snapshot.ts");
+const { placesResponse } = await import("../src/shared/place-view.ts");
+// Load the Worker scenario at runtime to keep Workers globals out of the Node project.
+const scenario = new URL("../src/scenarios/places-at-events.ts", import.meta.url);
+const { placesAtEvents }: { placesAtEvents: (state: ReturnType<typeof stateOf>) => object } =
+  await import(scenario.href);
 
-// The built app fetches the example from /sample/tree.json, so it never imports this folder.
+// The built app fetches the tree and its places separately, so it never imports this folder.
 const [target] = process.argv.slice(2);
 if (target === undefined) throw new Error("name the folder of the built app");
 const folder = join(target, "sample");
 mkdirSync(folder, { recursive: true });
-writeFileSync(join(folder, "tree.json"), JSON.stringify(sampleOf(generateFamily(1, 300))));
+const family = generateFamily(1, 300);
+writeFileSync(join(folder, "tree.json"), JSON.stringify(sampleOf(family)));
+writeFileSync(
+  join(folder, "places.json"),
+  JSON.stringify(placesResponse.parse({ ...sampleHead, ...placesAtEvents(stateOf(family)) })),
+);

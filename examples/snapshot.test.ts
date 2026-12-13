@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { placesResponse } from "../src/shared/place-view.ts";
 import { treeSampleSchema, treeSnapshotSchema } from "../src/shared/tree.ts";
 import type { FuzzyDate } from "./family.ts";
 import { generateFamily } from "./generate.ts";
@@ -163,6 +164,18 @@ it("is written where the app fetches it from", () => {
     const last = family.unions.find(({ id }) => id === family.lastCouple);
     expect(last?.partners).toContain(sample.line);
     expect(sample).toEqual(sampleOf(family));
+    const places = placesResponse.parse(
+      JSON.parse(readFileSync(join(folder, "sample/places.json"), "utf8")),
+    );
+    expect(places.epoch).toBe(snapshot.epoch);
+    expect(places.version).toBe(snapshot.version);
+    expect(places.places.map(({ id }) => id)).toEqual(family.places.map(({ id }) => id));
+    expect(places.events.map(({ id }) => id).sort()).toEqual(
+      family.events
+        .filter(({ place }) => place !== null)
+        .map(({ id }) => id)
+        .sort(),
+    );
   } finally {
     rmSync(folder, { recursive: true, force: true });
   }
