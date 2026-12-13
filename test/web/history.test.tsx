@@ -6,6 +6,7 @@ it("previews a version before asking to restore it and sends the head seen", asy
   localStorage.setItem("radavod.language", "en");
   window.history.replaceState(null, "", "/history");
   const restored: unknown[] = [];
+  const erased: unknown[] = [];
   vi.stubGlobal("fetch", async (url: string, init: RequestInit = {}) => {
     if (url === "/api/session")
       return Response.json({
@@ -20,6 +21,16 @@ it("previews a version before asking to restore it and sends the head seen", asy
         mayReadHistory: true,
         role: "keeper",
       });
+    if (url === "/api/trash")
+      return Response.json({
+        epoch: "current",
+        version: 2,
+        people: [{ id: "person_Ann1111111111111111111", name: "Fern", at: 1234 }],
+      });
+    if (url === "/api/trash/erase") {
+      erased.push(JSON.parse(String(init.body)));
+      return Response.json({ mentions: 1 });
+    }
     if (url === "/api/history")
       return Response.json({
         version: 2,
@@ -48,5 +59,13 @@ it("previews a version before asking to restore it and sends the head seen", asy
   expect(restored).toEqual([]);
   fireEvent.click(screen.getByRole("button", { name: "Confirm restoration" }));
   await screen.findByText("Version 1 restored.");
+  fireEvent.click(screen.getByRole("button", { name: "Trash" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Erase permanently" }));
+  expect(erased).toEqual([]);
+  fireEvent.click(screen.getByRole("button", { name: "Confirm permanent erasure" }));
+  await screen.findByText(/Check other records/u);
+  expect(erased).toEqual([
+    { epoch: "current", version: 2, person: "person_Ann1111111111111111111" },
+  ]);
   expect(restored).toEqual([{ target: 1, epoch: "current", version: 2 }]);
 });

@@ -6,6 +6,7 @@ import { treeSnapshotSchema } from "../../src/shared/tree";
 import { useLanguage } from "../app/language";
 import { wordsOf } from "../tree/words";
 import { asRefusal, textOf } from "./errors";
+import { Trash } from "./trash";
 import { SignedIn } from "./frame";
 import { Title, Section, Problem, dateOf } from "./members";
 import { read, call, type Refusal } from "./session";
@@ -30,6 +31,9 @@ const labels = {
   "person-child": "history.added",
   "person-partner": "history.added",
   "person-name": "history.name",
+  "trash-move": "trash.moved",
+  "trash-restore": "trash.restored",
+  erase: "trash.erased",
   undo: "history.reversed",
   restore: "history.returned",
 } as const;
@@ -54,6 +58,13 @@ function Journal({ keeper }: { keeper: boolean }) {
   return (
     <>
       <Title>{t("history.title")}</Title>
+      <Trash
+        keeper={keeper}
+        onChange={() => {
+          show();
+          setNotice("");
+        }}
+      />
       {notice && <p role="status">{notice}</p>}
       {page.isPending && <p role="status">{t("page.loading")}</p>}
       {page.isError ? (
@@ -71,7 +82,10 @@ function Journal({ keeper }: { keeper: boolean }) {
               const key = Object.hasOwn(labels, entry.scenario)
                 ? labels[entry.scenario as keyof typeof labels]
                 : undefined;
-              const open = entry.number === selected?.target;
+              const open =
+                entry.number === selected?.target &&
+                selected.epoch === data.epoch &&
+                selected.version === data.version;
               return (
                 <Section key={entry.number}>
                   <Group>

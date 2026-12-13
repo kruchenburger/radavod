@@ -2,6 +2,7 @@ import { Button } from "@mantine/core";
 import { useMemo } from "react";
 import type { TreeNameForm, TreePerson } from "../../src/shared/tree";
 import { useArrival } from "../app/arrival";
+import { MoveToTrash } from "../access/trash";
 import { BackIcon } from "../app/icons";
 import { useLanguage } from "../app/language";
 import { Link } from "../app/router";
@@ -71,6 +72,13 @@ export function PersonScreen({ person: id }: { person: string }) {
         </section>
         <Names person={person} />
       </div>
+      {mayEdit && (
+        <MoveToTrash
+          key={id}
+          name={[given, surname].filter(Boolean).join(" ")}
+          input={{ person: id, epoch: snapshot.epoch, version: snapshot.version }}
+        />
+      )}
     </article>
   );
 }
