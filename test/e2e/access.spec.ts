@@ -136,7 +136,10 @@ test.describe("a family from its first keeper", () => {
     await expect(relative.locator('a[href^="/sample"]')).toHaveCount(0);
     await late.goto(relative.url());
     await expect(late).toHaveURL(/\/sign-in$/u);
-    await relative.getByRole("link", { name: "Pedigree" }).click();
+    await relative
+      .getByRole("navigation", { name: "Views of the tree" })
+      .getByRole("link", { name: "Pedigree" })
+      .click();
     await relative.getByRole("link", { name: "About this person" }).click();
     await relative.getByRole("button", { name: "Add a child" }).click();
     await relative.getByLabel("Given name").fill("Fern");
