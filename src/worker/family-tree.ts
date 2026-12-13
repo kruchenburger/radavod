@@ -1,3 +1,5 @@
+import { recordFinding } from "../scenarios/finding";
+import type { Finding } from "../shared/finding";
 import { researchDetails } from "../scenarios/research";
 import type { ResearchQuery, ResearchPolicy } from "../shared/research";
 import { researchSearch } from "./research-search";
@@ -121,6 +123,17 @@ export class FamilyTree extends DurableObject<Env> {
 
   records(person: PersonId) {
     return this.unitOfWork.read((c) => recordsOf(c, person));
+  }
+
+  finding(input: Finding, policy: ResearchPolicy, actor: MemberId, now: number) {
+    if (this.versions.epoch() !== input.epoch) return { error: "stale-version" };
+    const scenario = input.kind === "note" ? "claude-note" : "claude-finding";
+    const result = this.unitOfWork.run({ actor, now, scenario, expected: {} }, (c) =>
+      recordFinding(c, policy, input, newId),
+    );
+    return result.ok
+      ? { version: input.version + 1, certainty: "hypothesis" }
+      : { error: result.error.code };
   }
 
   record(input: RecordInput, actor: MemberId, now: number) {

@@ -155,8 +155,21 @@ function inTexts(
   if (typeof value === "string") return change(value, key);
   if (Array.isArray(value)) return value.map((one) => inTexts(one, change));
   if (typeof value !== "object" || value === null) return value;
+  // A citation of an erased parent is discarded on replay. Its locator and
+  // quote must not survive in the raw entry, even in the erasure itself.
+  if (
+    "fact" in value &&
+    typeof value.fact === "object" &&
+    value.fact !== null &&
+    "fact" in value.fact &&
+    typeof value.fact.fact === "string" &&
+    change(value.fact.fact).includes(ERASED_IN_WORDS) &&
+    "source" in value
+  ) {
+    value = { ...value, source: erased, page: "", quote: "" };
+  }
   return Object.fromEntries(
-    Object.entries(value).map(([field, one]) => [field, inTexts(one, change, field)]),
+    Object.entries(value as object).map(([field, one]) => [field, inTexts(one, change, field)]),
   );
 }
 

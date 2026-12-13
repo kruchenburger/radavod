@@ -26,6 +26,8 @@ export function HistoryScreen() {
   );
 }
 const labels = {
+  "claude-note": "history.claudeNote",
+  "claude-finding": "history.claudeFinding",
   "import-gedcom": "history.gedcom",
   "import-table": "history.imported",
   "person-first": "history.added",

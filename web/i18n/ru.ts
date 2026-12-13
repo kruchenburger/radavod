@@ -384,6 +384,8 @@ export const ru = {
   "trash.final": "Подтвердить удаление навсегда",
   "trash.erased": "Запись стёрта.",
   "trash.check": "Запись стёрта. Проверьте, где ещё в древе встречается это имя.",
+  "history.claudeNote": "Заметка через Claude",
+  "history.claudeFinding": "Гипотеза через Claude",
   "history.title": "Журнал правок",
   "history.version": "Версия {number}",
   "history.reader": "Читателям журнал недоступен. Попросите хранителя дать вам права редактора.",

@@ -89,7 +89,7 @@ function addParent(
 }
 
 /** The identifier of a link within the child: the parent's, and a number when that is taken. */
-function linkId(links: readonly Parentage[], parent: PersonId | "unknown"): string {
+export function linkId(links: readonly Parentage[], parent: PersonId | "unknown"): string {
   const taken = new Set(links.map(({ id }) => id));
   let id: string = parent;
   for (let n = 2; taken.has(id); n++) id = `${parent}-${n}`;

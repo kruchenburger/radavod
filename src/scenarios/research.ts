@@ -50,7 +50,7 @@ export function researchDetails(
         const source = c.evidence.source(one.source);
         if (!source) return [];
         const { title, repository, accessed } = source;
-        return [{ title, repository, accessed, page: one.page }];
+        return [{ title, repository, accessed, note: source.note.slice(0, 2200), page: one.page }];
       });
   if ("person" in query) {
     const id = query.person;
@@ -81,7 +81,15 @@ export function researchDetails(
     }
     for (const event of eventsOf(id)) {
       const { kind, date, place, certainty, main } = event;
-      items.push({ event: event.id, kind, date: date?.text, place, certainty, main });
+      items.push({
+        event: event.id,
+        ...(kind === "other" ? { note: event.note } : {}),
+        kind,
+        date: date?.text,
+        place,
+        certainty,
+        main,
+      });
       const fact = factOf(event);
       if (isId("person", fact.subject))
         items.push(

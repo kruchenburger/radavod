@@ -1,3 +1,4 @@
+import { recordFinding } from "../../src/scenarios/finding";
 import { env, runInDurableObject } from "cloudflare:test";
 import { describe, expect, it } from "vitest";
 import type { LifeEvent } from "../../src/contexts/life";
@@ -1093,3 +1094,77 @@ describe("the ledger of erasures", () => {
     });
   });
 });
+
+it("records sourced hypotheses as one undoable edit and keeps note text out of erased history", () =>
+  inTree(async (tree) => {
+    tree.do((c) => {
+      addPerson(c, "ada");
+      addPerson(c, "bob");
+    });
+    const policy = { year: 2026, includeLiving: true };
+    const base = { person: person("ada"), epoch: "tree", version: 1 };
+    const evidence = {
+      source: "Invented source",
+      repository: "Archive XYZ",
+      page: "12/45/78",
+      accessed: "2025-03-07",
+      note: "margin",
+      assessment: "corroborated" as const,
+    };
+    accepted(
+      tree.run((c) =>
+        recordFinding(
+          c,
+          policy,
+          { ...base, ...evidence, kind: "birth", date: "1890", place: "Rose Valley" },
+          (k) => idOf(k, "one"),
+        ),
+      ),
+    );
+    expect(tree.read((c) => recordsOf(c, base.person))[0]?.certainty).toBe("hypothesis");
+    accepted(tree.run((c) => undo(c, 2)));
+    expect(tree.read((c) => recordsOf(c, base.person))).toEqual([]);
+    accepted(
+      tree.run((c) =>
+        recordFinding(
+          c,
+          policy,
+          { ...base, version: 3, kind: "note", note: "Invented marginalia" },
+          (k) => idOf(k, "two"),
+        ),
+      ),
+    );
+    accepted(
+      tree.run((c) =>
+        recordFinding(
+          c,
+          policy,
+          {
+            ...base,
+            ...evidence,
+            version: 4,
+            person: person("bob"),
+            kind: "parent",
+            parent: person("ada"),
+            source: "Parent register",
+          },
+          (k) => idOf(k, "three"),
+        ),
+      ),
+    );
+    expect(tree.read((c) => c.kinship.get(person("bob"))?.parents[0])).toMatchObject({
+      parent: base.person,
+      certainty: "hypothesis",
+      main: false,
+    });
+    accepted(await erase(tree, "ada"));
+    expect(
+      found(tree.rows(), [
+        "Invented marginalia",
+        "Parent register",
+        "Rose Valley",
+        source("one"),
+        source("three"),
+      ]),
+    ).toEqual([]);
+  }));

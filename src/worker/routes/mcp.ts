@@ -1,3 +1,4 @@
+import { findingInput, noteInput, type Finding } from "../../shared/finding";
 import { personQuery, gapsQuery, placeQuery, type ResearchQuery } from "../../shared/research";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
@@ -97,6 +98,36 @@ export function mcpRoutes(app: Hono<Api>) {
       },
       details,
     );
+    if (permission.write) {
+      const save = async (input: Finding) => {
+        const answer = await tree.finding(input, policy, permission.member, now);
+        return {
+          content: [{ type: "text" as const, text: JSON.stringify(answer) }],
+          isError: "error" in answer,
+        };
+      };
+      const annotations = { readOnlyHint: false, destructiveHint: false, openWorldHint: false };
+      server.registerTool(
+        "record_finding",
+        {
+          description:
+            "Add one sourced event or proposed parent as a hypothesis. Use person, version and epoch from get_person. For parent, person is the child and parent is an existing person ID. Use relationship only if documented. Give the repository, fond/opis/delo or URL in page, access date and evidence assessment. Never confirms a claim. Only write with the member's approval.",
+          annotations,
+          inputSchema: findingInput,
+        },
+        save,
+      );
+      server.registerTool(
+        "add_note",
+        {
+          description:
+            "Append a research note to a visible person with approval. Use person, version and epoch from get_person.",
+          annotations,
+          inputSchema: noteInput,
+        },
+        (args) => save({ ...args, kind: "note" }),
+      );
+    }
     server.registerPrompt(
       "research_this_person",
       {
