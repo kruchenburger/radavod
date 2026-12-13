@@ -532,12 +532,13 @@ export const en = {
   "import.title": "Tree files",
   "ged.title": "GEDCOM files",
   "ged.about":
-    "Import UTF-8 files from GEDCOM 5.5.1 or 7. A GEDCOM 7 download includes names, sex, couples, main blood relationships and birth and death dates. Other programs may show parents as a couple. Sources, places, notes and history stay behind.",
+    "Import UTF-8 files from GEDCOM 5.5.1 or 7. A GEDCOM 7 download includes names, sex, couples, main blood relationships and birth and death dates. The file includes living people. Other programs may show parents as a couple. Sources, places, notes and history stay behind.",
   "ged.file": "GEDCOM file",
   "ged.download": "Download GEDCOM",
   "ged.skipped": { one: "{count} line skipped", other: "{count} lines skipped" },
   "ged.everyone": "People in the file",
   "ged.confirm": "Everyone will see these people. You can only import again into an empty tree.",
+  "error.empty-gedcom": "There’s nobody in the tree yet. Add a person first.",
   "error.large-gedcom":
     "This GEDCOM file is too large. The limits are 5,000 people, 100,000 lines and 2 million characters.",
   "error.invalid-gedcom":

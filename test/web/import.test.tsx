@@ -192,3 +192,14 @@ it("reports omitted GEDCOM details and confirms through its own route", async ()
     expect(asked.some((one) => one.key === "POST /api/import/gedcom")).toBe(true),
   );
 });
+
+it("explains an empty GEDCOM download without navigating away", async () => {
+  serve({
+    "GET /api/session": { body: keeper },
+    "POST /api/export/gedcom": { status: 400, body: { error: "empty-gedcom" } },
+  });
+  render(<App />);
+  fireEvent.click(await screen.findByRole("button", { name: "Скачать GEDCOM" }));
+  expect((await screen.findByRole("alert")).textContent).toContain("В древе пока никого нет");
+  expect(screen.getByLabelText("Файл GEDCOM")).toBeTruthy();
+});

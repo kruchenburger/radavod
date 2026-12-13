@@ -72,6 +72,33 @@ function Choose({
   const { t } = useLanguage();
   const id = useId();
   const gedId = useId();
+  const [downloading, setDownloading] = useState(false);
+  async function download() {
+    setDownloading(true);
+    try {
+      const response = await fetch("/api/export/gedcom", {
+        method: "POST",
+        signal: AbortSignal.timeout(20000),
+      });
+      if (!response.ok) {
+        const problem = (await response.json()) as { error?: string };
+        onState({ step: "choose", refusal: { code: problem.error ?? "unknown" } });
+        return;
+      }
+      if (!response.headers.get("content-type")?.startsWith("text/vnd.familysearch.gedcom"))
+        throw new Error("invalid-gedcom");
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(await response.blob());
+      link.download = "family.ged";
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+      onState({ step: "choose" });
+    } catch {
+      onState({ step: "choose", refusal: { code: "unknown" } });
+    } finally {
+      setDownloading(false);
+    }
+  }
   const read = async (event: ChangeEvent<HTMLInputElement>, ged = false) => {
     const file = event.target.files?.[0];
     if (file === undefined) return;
@@ -106,6 +133,7 @@ function Choose({
         <input
           id={id}
           type="file"
+          disabled={downloading}
           accept=".csv,text/csv"
           aria-describedby={refusal === undefined ? undefined : `${id}-problem`}
           onChange={(event) => void read(event)}
@@ -118,14 +146,13 @@ function Choose({
           <input
             id={gedId}
             type="file"
+            disabled={downloading}
             accept=".ged,.gedcom"
             onChange={(event) => void read(event, true)}
           />
-          <form method="post" action="/api/export/gedcom">
-            <Button type="submit" variant="outline">
-              {t("ged.download")}
-            </Button>
-          </form>
+          <Button loading={downloading} onClick={() => void download()} variant="outline">
+            {t("ged.download")}
+          </Button>
         </div>
       </Section>
       {refusal !== undefined && (
