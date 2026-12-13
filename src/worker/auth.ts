@@ -137,6 +137,7 @@ export async function sessionAnswerOf(c: ApiContext, signed: Signed): Promise<Se
     via,
     mayReadHistory: can(role, "read-journal"),
     mayImport: can(role, "exchange"),
+    mayEdit: can(role, "edit-tree"),
   };
 }
 

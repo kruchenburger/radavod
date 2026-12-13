@@ -100,6 +100,7 @@ export const sessionAnswer = z.strictObject({
   mayReadHistory: z.boolean().default(false),
   /** Whether the rights let this member import into the tree. */
   mayImport: z.boolean(),
+  mayEdit: z.boolean(),
 });
 
 /** What an invitation is, and nothing more. */

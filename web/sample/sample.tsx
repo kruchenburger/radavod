@@ -13,6 +13,7 @@ import { FanScreen } from "./fan-screen";
 import { Frame } from "./frame";
 import { GenerationsScreen } from "./generations-screen";
 import { PagesScreen } from "./pages-screen";
+import { PersonForm } from "./person-form";
 import { PersonScreen } from "./person-screen";
 import { inFamily, hrefOf, type Place, treePlace } from "./places";
 import { TreeScreen } from "./tree-screen";
@@ -58,6 +59,7 @@ export function FamilyTree({ place }: { place: Place }) {
   if (!start)
     return (
       <Frame place={place} sample={null}>
+        {session.data.mayEdit && <PersonForm snapshot={snapshot} person={null} />}
         <Message
           text={t("tree.empty")}
           {...(session.data.mayImport
@@ -66,7 +68,13 @@ export function FamilyTree({ place }: { place: Place }) {
         />
       </Frame>
     );
-  return <Screens place={place} sample={{ snapshot, start, line: start }} />;
+  return (
+    <Screens
+      place={place}
+      mayEdit={session.data.mayEdit}
+      sample={{ snapshot, start, line: start }}
+    />
+  );
 }
 
 /** The invented family: every screen of the tree, read only. */
@@ -93,11 +101,22 @@ export function Sample({ place }: { place: Place }) {
   return <Screens place={place} sample={data} />;
 }
 
-function Screens({ place, sample }: { place: Place; sample: TreeSample }) {
+function Screens({
+  place,
+  sample,
+  mayEdit = false,
+}: {
+  place: Place;
+  sample: TreeSample;
+  mayEdit?: boolean;
+}) {
   const { t, locale } = useLanguage();
   const { snapshot, start, line } = sample;
   const words = useMemo(() => wordsOf(snapshot, locale), [snapshot, locale]);
-  const data = useMemo(() => ({ snapshot, start, line, words }), [snapshot, start, line, words]);
+  const data = useMemo(
+    () => ({ snapshot, start, line, words, mayEdit }),
+    [snapshot, start, line, words, mayEdit],
+  );
   const person = "person" in place ? place.person : null;
   const one = person === null ? undefined : kinOf(snapshot).person(person);
   const isUnknown = person !== null && one === undefined;
