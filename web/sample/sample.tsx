@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useMemo, useState } from "react";
+import { lazy, useEffect, useMemo, useState } from "react";
 import { read, sessionQuery } from "../access/session";
 import { treeSnapshotSchema, type TreeSample, type TreeSnapshot } from "../../src/shared/tree";
 import { useLanguage } from "../app/language";
@@ -14,10 +14,15 @@ import { FanScreen } from "./fan-screen";
 import { Frame } from "./frame";
 import { GenerationsScreen } from "./generations-screen";
 import { PagesScreen } from "./pages-screen";
-import { PersonForm } from "./person-form";
-import { PersonScreen } from "./person-screen";
 import { inFamily, hrefOf, type Place, treePlace } from "./places";
 import { TreeScreen } from "./tree-screen";
+
+// The person page also brings in archive search, editing and trash controls.
+// The empty private tree needs the form without a person page.
+const PersonScreen = lazy(async () => ({
+  default: (await import("./person-screen")).PersonScreen,
+}));
+const PersonForm = lazy(async () => ({ default: (await import("./person-form")).PersonForm }));
 
 /** Private records live only while a signed-in member has a tree screen open. */
 export function FamilyTree({ place }: { place: Place }) {
