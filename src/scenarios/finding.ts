@@ -30,7 +30,7 @@ export function recordFinding(
       parentage: {
         id,
         parent: input.parent,
-        kind: "blood",
+        kind: input.relationship ?? "unknown",
         union: null,
         main: false,
         certainty: "hypothesis",

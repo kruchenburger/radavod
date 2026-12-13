@@ -19,6 +19,7 @@ export const findingInput = target
       "service",
       "repression",
     ]),
+    relationship: z.enum(["unknown", "blood", "adoption", "guardianship"]).optional(),
     parent: z.string().pipe(personIdSchema).optional(),
     date: z.string().trim().min(1).max(120).optional(),
     place: z.string().trim().min(1).max(200).optional(),
@@ -36,5 +37,9 @@ export const findingInput = target
       "unresolved",
     ]),
   })
-  .refine((value) => (value.kind === "parent") === (value.parent !== undefined));
+  .refine((value) =>
+    value.kind === "parent"
+      ? value.parent !== undefined
+      : value.parent === undefined && value.relationship === undefined,
+  );
 export type Finding = z.infer<typeof findingInput> | (z.infer<typeof noteInput> & { kind: "note" });

@@ -111,7 +111,7 @@ export function mcpRoutes(app: Hono<Api>) {
         "record_finding",
         {
           description:
-            "Add one sourced event or proposed blood parent as a hypothesis. Use person, version and epoch from get_person. For parent, person is the child and parent is an existing person ID. Give the repository, fond/opis/delo or URL in page, access date and evidence assessment. Never confirms a claim. Only write with the member's approval.",
+            "Add one sourced event or proposed parent as a hypothesis. Use person, version and epoch from get_person. For parent, person is the child and parent is an existing person ID. Use relationship only if documented. Give the repository, fond/opis/delo or URL in page, access date and evidence assessment. Never confirms a claim. Only write with the member's approval.",
           annotations,
           inputSchema: findingInput,
         },

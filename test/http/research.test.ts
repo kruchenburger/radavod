@@ -94,5 +94,14 @@ it("offers writes only to editors and keepers, guards versions and attributes ea
   ]);
   const details = await write("get_person", { person });
   expect(JSON.stringify(details)).toContain(note.note);
+  expect(JSON.stringify(details)).toContain("corroborated");
+  const place = /place_[A-Za-z0-9]+/.exec(JSON.stringify(details))?.[0];
+  expect(place).toBeTruthy();
+  expect(JSON.stringify(await write("get_place_history", { place }))).toContain("Rose Valley");
+  const keeperTools = await client("keeper");
+  expect(JSON.stringify(await keeperTools.rpc("tools/list"))).toContain("record_finding");
+  expect(
+    JSON.stringify(await reader.rpc("tools/call", { name: "add_note", arguments: note })),
+  ).toContain("error");
   expect((await readTree(keeper)).version).toBe(version + 4);
 });
