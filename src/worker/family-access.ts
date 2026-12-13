@@ -39,6 +39,8 @@ import type { Env } from "./env";
 
 const day = 86_400_000;
 
+type EntrySession = { hash: string; country: unknown };
+
 type Done<T = null> = Result<T, AccessError | StaleVersion | UnknownAggregate>;
 
 /** Members and sign-in, kept apart so that rolling the tree back never revives a revoked role. */
@@ -154,14 +156,21 @@ export class FamilyAccess extends DurableObject<Env> {
     return this.ctx.storage.transactionSync(() => this.#access().takeChallenge(hash, purpose, now));
   }
 
-  setUp(input: {
-    member: NewMember;
-    credential: NewCredential;
-    now: number;
-    code: string;
-    family?: string;
-  }): Promise<Done> {
-    return this.#change({}, (access) => access.setUp(input));
+  setUp(input: Parameters<Access["setUp"]>[0], session?: EntrySession): Promise<Done> {
+    return this.#change({}, (access) => this.#enter(access, input, session, access.setUp(input)));
+  }
+
+  #enter<T>(
+    access: Access,
+    input: { credential: NewCredential; now: number },
+    session: EntrySession | undefined,
+    done: Done<T>,
+  ): Done<T> {
+    if (!done.ok || !session) return done;
+    const started = access.signIn({ ...session, now: input.now, credential: input.credential.id });
+    // A fresh credential must work. Throw to roll the whole transaction back on failure.
+    if (!started.ok) throw new Error("session-start-failed");
+    return done;
   }
 
   invite(
@@ -195,13 +204,8 @@ export class FamilyAccess extends DurableObject<Env> {
     return this.#change({}, (access) => access.revokeInvitation(by, id));
   }
 
-  redeem(input: {
-    hash: string;
-    now: number;
-    member?: NewMember;
-    credential: NewCredential;
-  }): Promise<Done<MemberId>> {
-    return this.#run({}, (access) => access.redeem(input));
+  redeem(input: Parameters<Access["redeem"]>[0], session?: EntrySession): Promise<Done<MemberId>> {
+    return this.#run({}, (access) => this.#enter(access, input, session, access.redeem(input)));
   }
 
   addPasskey(

@@ -14,16 +14,43 @@ import {
   type ApiContext,
   badRequest,
   bodyOf,
+  countryOf,
   refused,
 } from "../auth";
 import { hashOf, newId, newSecret } from "../secrets";
-import { authentication, madePasskey, registration, signedBy, signedIn, taken } from "./passkeys";
+import {
+  authentication,
+  madePasskey,
+  registration,
+  signedBy,
+  signedIn,
+  taken,
+  withCookie,
+} from "./passkeys";
 
 /** A setup code shorter than this is no secret: setting up stays closed. */
 const shortestCode = 20;
 
 /** Setting a family up, invitations, passkeys and bound devices: the routes open without a session. */
 export function signInRoutes(app: Hono<Api>): void {
+  app.post("/api/setup", async (c) => {
+    const input = await bodyOf(c, setupInput);
+    if (input === null) return badRequest(c);
+    const limited = await limit(c, "setup");
+    if (limited !== null) return limited;
+    const code = await hashOf(input.code);
+    if (!(await matchesSetup(c, code))) return setupRefused(c);
+    const member = { id: newId("member"), name: input.name };
+    const now = Date.now();
+    const { token, session } = await entry(c);
+    const done = await accessOf(c).setUp(
+      { member, credential: browser(""), now, code, family: input.family },
+      session,
+    );
+    if (!done.ok) return done.error.code === "set-up" ? setupRefused(c) : refused(c, done.error);
+    return withCookie(c, token, now);
+  });
+
   // The first keeper, or one more with a new setup code. A wrong code, a used one and none look alike.
   app.post("/api/setup/options", async (c) => {
     const input = await bodyOf(c, setupInput);
@@ -31,7 +58,7 @@ export function signInRoutes(app: Hono<Api>): void {
     const limited = await limit(c, "setup");
     if (limited !== null) return limited;
     const code = await hashOf(input.code);
-    if (code !== (await setupCodeOf(c)) || !(await accessOf(c).maySetUp(code))) {
+    if (!(await matchesSetup(c, code)) || !(await accessOf(c).maySetUp(code))) {
       return setupRefused(c);
     }
     const member = { id: newId("member"), name: input.name };
@@ -53,13 +80,17 @@ export function signInRoutes(app: Hono<Api>): void {
     if (step.value.purpose !== "setup") return badRequest(c);
     const { challenge, code, family, member } = step.value;
     // A code changed while the passkey was made is no longer the code.
-    if (code !== (await setupCodeOf(c))) return setupRefused(c);
+    if (!(await matchesSetup(c, code))) return setupRefused(c);
     const passkey = await madePasskey(c, challenge, input.response, input.label ?? "");
     if (passkey === null) return c.json({ error: "passkey-refused" }, 400);
     const now = Date.now();
-    const done = await accessOf(c).setUp({ member, credential: passkey, now, code, family });
+    const { token, session } = await entry(c);
+    const done = await accessOf(c).setUp(
+      { member, credential: passkey, now, code, family },
+      session,
+    );
     if (!done.ok) return done.error.code === "set-up" ? setupRefused(c) : refused(c, done.error);
-    return signedIn(c, passkey.id);
+    return withCookie(c, token, now);
   });
 
   // What an invitation is: its role and the family, nothing more. Opening it spends nothing.
@@ -108,14 +139,19 @@ export function signInRoutes(app: Hono<Api>): void {
     const { challenge, invitation, member } = step.value;
     const passkey = await madePasskey(c, challenge, input.response, input.label ?? "");
     if (passkey === null) return c.json({ error: "passkey-refused" }, 400);
-    const done = await accessOf(c).redeem({
-      hash: invitation,
-      now: Date.now(),
-      member,
-      credential: passkey,
-    });
+    const { token, session } = await entry(c);
+    const now = Date.now();
+    const done = await accessOf(c).redeem(
+      {
+        hash: invitation,
+        now,
+        member,
+        credential: passkey,
+      },
+      session,
+    );
     if (!done.ok) return refused(c, done.error);
-    return signedIn(c, passkey.id);
+    return withCookie(c, token, now);
   });
 
   app.post("/api/passkey/login/options", async (c) => {
@@ -143,7 +179,7 @@ export function signInRoutes(app: Hono<Api>): void {
     return isRefused ? signInRefused(c) : done;
   });
 
-  // A reader whose passkey does not work binds this browser instead, once.
+  // An invitation signs this browser in directly.
   app.post("/api/device/bind", async (c) => {
     const input = await bodyOf(c, bindInput);
     if (input === null) return badRequest(c);
@@ -154,11 +190,33 @@ export function signInRoutes(app: Hono<Api>): void {
     const now = Date.now();
     const member = await access.newcomer(hash, now, { id: newId("member"), name: input.name });
     if (!member.ok) return nobody(c, member.error);
-    const device = { id: `device_${newSecret()}`, kind: "device" as const, label: input.label };
-    const done = await access.redeem({ hash, now, member: member.value, credential: device });
+    const { token, session } = await entry(c);
+    const device = browser(input.label);
+    const done = await access.redeem(
+      { hash, now, member: member.value, credential: device },
+      session,
+    );
     if (!done.ok) return refused(c, done.error);
-    return signedIn(c, device.id);
+    return withCookie(c, token, now);
   });
+}
+
+function browser(label: string) {
+  return { id: `device_${newSecret()}`, kind: "device" as const, label };
+}
+
+async function entry(c: ApiContext) {
+  const token = newSecret();
+  return { token, session: { hash: await hashOf(token), country: countryOf(c) } };
+}
+
+async function matchesSetup(c: ApiContext, hash: string) {
+  const expected = await setupCodeOf(c);
+  const encoder = new TextEncoder();
+  return (
+    expected !== null &&
+    crypto.subtle.timingSafeEqual(encoder.encode(hash), encoder.encode(expected))
+  );
 }
 
 /** The hash of the setup code of the installation, null when it has none worth the name. */

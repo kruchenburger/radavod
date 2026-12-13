@@ -186,6 +186,11 @@ export async function signedIn(
     ...(counter === undefined ? {} : { counter }),
   });
   if (!started.ok) return refused(c, started.error);
+  return withCookie(c, token, now);
+}
+
+export async function withCookie(c: ApiContext, token: string, now: number): Promise<Response> {
+  const access = accessOf(c);
   const signed = await access.session(await hashOf(token), now);
   if (signed === null) return c.json({ error: "unauthorized" }, 401);
   // The cookie lasts as long as the session the rules gave.

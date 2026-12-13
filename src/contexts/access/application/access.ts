@@ -4,7 +4,6 @@ import type { Result } from "../../../kernel/result";
 import {
   addCredential,
   addPasskey,
-  mayLinkBrowser,
   provers,
   type Credential,
   type CredentialError,
@@ -39,6 +38,7 @@ import {
   changeRole,
   deleteAccount,
   type Forbidden,
+  type PasskeyRequired,
   isSetUp,
   keepsAKeeper,
   type LastKeeper,
@@ -73,6 +73,7 @@ export type UnknownAggregate = { code: "unknown-aggregate"; aggregate: string };
 export type AccessError =
   | RateLimited
   | Forbidden
+  | PasskeyRequired
   | LastKeeper
   | SetUp
   | Missing
@@ -293,7 +294,7 @@ export function accessOver(store: AccessStore): Access {
             ok: true,
             value: {
               ...live.value,
-              canLink: mayLinkBrowser(live.value.role),
+              canLink: true,
               nameOptional: isNameOptional(store, live.value),
             },
           }
@@ -338,7 +339,7 @@ export function accessOver(store: AccessStore): Access {
     addPasskey: (id, credential, now, proof) =>
       saved(addPasskey(store, id, credential, now, proof)),
     revokeCredential: (by, id, now) => saved(revokeCredential(store, by, id, now)),
-    changeRole: (by, id, role, now) => saved(changeRole(store, by, id, role, now)),
+    changeRole: (by, id, role) => saved(changeRole(store, by, id, role)),
     revoke: (by, id, now) => saved(revokeMember(store, by, id, now)),
     deleteAccount: (id) => saved(deleteAccount(store, id)),
     signIn(input) {

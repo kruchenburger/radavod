@@ -253,11 +253,15 @@ export function sqliteAccess(sql: SqlStorage): AccessStore {
       return row === undefined ? null : invitationOf(row);
     },
     invitationByHash(hash) {
-      const [row] = rows<Row & { id: string }>(
-        "SELECT id, data FROM access_invitation WHERE hash = ?",
-        hash,
-      );
-      return row === undefined ? null : invitationOf(row);
+      const encoder = new TextEncoder();
+      const sought = encoder.encode(hash);
+      let found: Invitation | null = null;
+      for (const link of invitations()) {
+        const stored = encoder.encode(link.hash);
+        if (stored.length === sought.length && crypto.subtle.timingSafeEqual(stored, sought))
+          found = link;
+      }
+      return found;
     },
     invitations,
     recoveriesOf: (member) =>

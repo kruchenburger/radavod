@@ -16,6 +16,7 @@ export const SESSION_COOKIE = "__Host-session";
 
 /** Routes anybody may call: they let somebody in, or tell what an invitation is. */
 const open = new Set([
+  "POST /api/setup",
   "POST /api/setup/options",
   "POST /api/setup/verify",
   "POST /api/invitation",
@@ -164,7 +165,6 @@ const statuses: Record<string, 400 | 401 | 403 | 404 | 409 | 410 | 413 | 429> = 
   "unknown-aggregate": 400,
   duplicate: 409,
   "passkey-required": 409,
-  "one-device": 409,
   "rate-limited": 429,
   "step-over": 410,
   "tree-not-empty": 409,

@@ -11,6 +11,18 @@ const signedIn = async (browser: Browser): Promise<boolean> => {
 };
 
 describe("setting a family up", () => {
+  it("opens setup once without a passkey", async () => {
+    const family = new Family();
+    const browser = family.browser();
+    const body = { code: SETUP_CODE, family: "Oaks", name: "Ann" };
+    expect(await browser.json("POST", "/api/setup", { body })).toMatchObject({
+      status: 200,
+      body: { role: "keeper", via: "device" },
+    });
+    expect(await signedIn(browser)).toBe(true);
+    expect((await family.browser().call("POST", "/api/setup", { body })).status).toBe(403);
+  });
+
   it("makes the first keeper with a passkey, and signs them in with the cookie of the spec", async () => {
     const ann = new Family().browser();
     const done = await ann.setUp("Ann", "Oaks");
@@ -267,7 +279,7 @@ describe("an invitation", () => {
           kind: "join",
           role: "editor",
           family: "Oaks",
-          canLink: false,
+          canLink: true,
           name: null,
           nameOptional: true,
         },
@@ -297,7 +309,7 @@ describe("an invitation", () => {
     expect((await eve.join(secret, "Eve")).status).toBe(200);
   });
 
-  it("binds one device of a reader, for 180 days, and no device of an editor", async () => {
+  it("signs readers and editors in directly", async () => {
     const { family, keeper } = await Family.withRoles();
     const reader = family.browser();
     const bound = await reader.json("POST", "/api/device/bind", {
@@ -308,7 +320,7 @@ describe("an invitation", () => {
     const editor = await family.browser().json("POST", "/api/device/bind", {
       body: { secret: await keeper.invite("editor"), name: "Ed", label: "tablet" },
     });
-    expect(editor).toEqual({ status: 409, body: { error: "passkey-required" } });
+    expect(editor).toMatchObject({ status: 200, body: { role: "editor", via: "device" } });
   });
 
   it("lets a keeper see a lost device in the log and revoke it, touching nothing else", async () => {

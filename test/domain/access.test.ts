@@ -134,9 +134,7 @@ describe("setting up", () => {
       now: start,
       code: "code 1",
     };
-    expect(access.setUp(device1)).toEqual(refused("passkey-required"));
-    // A code that let nobody in is not used up.
-    expect(access.setUp({ ...device1, credential: passkey("p") }).ok).toBe(true);
+    expect(access.setUp(device1).ok).toBe(true);
   });
 });
 
@@ -166,7 +164,7 @@ describe("the last keeper", () => {
     );
   });
 
-  it("needs a live passkey: a keeper without one does not count", () => {
+  it("needs a live credential: a keeper without one does not count", () => {
     const { access } = family();
     joined(access, "bob", "keeper");
     expect(
@@ -253,9 +251,7 @@ describe("an invitation", () => {
     };
     expect(access.invite(member("ann"), input).ok).toBe(true);
     const redeem = { hash: "h", now: start, member: { id: member("bob"), name: "Bob" } };
-    expect(access.redeem({ ...redeem, credential: device("d") })).toEqual(
-      refused("passkey-required"),
-    );
+    expect(access.redeem({ ...redeem, credential: device("ann-1") })).toEqual(refused("duplicate"));
     expect(access.redeem({ ...redeem, credential: passkey("p") }).ok).toBe(true);
   });
 });
@@ -334,30 +330,13 @@ describe("recovery", () => {
 });
 
 describe("a bound device", () => {
-  it("is for a reader, one at a time", () => {
+  it("keeps a browser after promotion and allows another", () => {
     const { access } = family();
     joined(access, "eve", "reader", device("eve-d1"));
-    expect(access.addCredential(member("eve"), device("eve-d2"), start)).toEqual(
-      refused("one-device"),
-    );
-    expect(access.revokeCredential(member("ann"), "eve-d1", start).ok).toBe(true);
-    expect(access.addCredential(member("eve"), device("eve-d2"), start).ok).toBe(true);
-    joined(access, "bob", "editor");
-    expect(access.addCredential(member("bob"), device("bob-d"), start)).toEqual(
-      refused("passkey-required"),
-    );
-  });
-
-  it("stays with a reader raised to editor only with a passkey, and goes then", () => {
-    const { access } = family();
-    joined(access, "eve", "reader", device("eve-d1"));
-    expect(access.changeRole(member("ann"), member("eve"), "editor", start)).toEqual(
-      refused("passkey-required"),
-    );
-    expect(access.addCredential(member("eve"), passkey("eve-p"), start).ok).toBe(true);
+    expect(access.signIn({ hash: "s", credential: "eve-d1", now: start }).ok).toBe(true);
     expect(access.changeRole(member("ann"), member("eve"), "editor", start).ok).toBe(true);
-    const live = access.credentialsOf(member("eve")).filter(({ revokedAt }) => revokedAt === null);
-    expect(live.map(({ id }) => id)).toEqual(["eve-p"]);
+    expect(access.session("s", start)?.role).toBe("editor");
+    expect(access.addCredential(member("eve"), device("eve-d2"), start).ok).toBe(true);
   });
 });
 
