@@ -479,16 +479,27 @@ describe("one's own account", () => {
     expect((await second.signIn()).body).toMatchObject({ name: "editor", via: "passkey" });
   });
 
-  it("makes no passkey for a browser a reader linked", async () => {
+  it("lets a member add the first passkey from a link session", async () => {
     const { family, keeper } = await Family.withRoles();
     const gran = family.browser();
     await gran.call("POST", "/api/device/bind", {
       body: { secret: await keeper.invite("reader"), name: "Gran", label: "tablet" },
     });
-    expect(await gran.json("POST", "/api/passkey/add/options")).toEqual({
-      status: 409,
-      body: { error: "passkey-required" },
-    });
+    const options = await gran.json<{ flow: string; options: never }>(
+      "POST",
+      "/api/passkey/add/options",
+    );
+    expect(options.body).not.toHaveProperty("proof");
+    const response = await gran.passkey.register(options.body.options);
+    expect(
+      (
+        await gran.call("POST", "/api/passkey/add/verify", {
+          body: { flow: options.body.flow, response },
+        })
+      ).status,
+    ).toBe(201);
+    Object.assign(gran, { cookie: null });
+    expect((await gran.signIn()).body).toMatchObject({ name: "Gran", via: "passkey" });
   });
 
   it("does not let another member finish a step begun by somebody else", async () => {

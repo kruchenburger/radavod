@@ -83,36 +83,30 @@ beforeEach(() => {
 });
 
 describe("the first run", () => {
-  it("makes a passkey with the code, the family and the name, and opens the members", async () => {
+  it("uses the code, the family and the name, and opens the members", async () => {
     const asked = serve({
-      "POST /api/setup/options": { body: { flow: "f", options: { challenge: "c" } } },
-      "POST /api/setup/verify": { body: ann },
+      "POST /api/setup": { body: ann },
       "GET /api/members": { body: { members: [], invitations: [] } },
       "GET /api/members/log": { body: { log: [] } },
     });
     open("/setup");
-    const button = await screen.findByRole("button", { name: "Создать ключ доступа" });
+    const button = await screen.findByRole("button", { name: "Войти" });
     expect(button).toHaveProperty("disabled", true);
     type(/Код установки/u, "a code of the installation");
     type(/Название семьи/u, "Oaks");
     type(/Ваше имя/u, "Ann");
-    type(/Название устройства/u, "phone");
-    press("Создать ключ доступа");
+    press("Войти");
     await waitFor(() => expect(window.location.pathname).toBe("/family"));
-    expect(asked.find(({ key }) => key === "POST /api/setup/options")?.body).toEqual({
+    expect(asked.find(({ key }) => key === "POST /api/setup")?.body).toEqual({
       code: "a code of the installation",
       family: "Oaks",
       name: "Ann",
     });
-    expect(asked.find(({ key }) => key === "POST /api/setup/verify")?.body).toEqual({
-      flow: "f",
-      response: { id: "made" },
-      label: "phone",
-    });
+    expect(webauthn.startRegistration).not.toHaveBeenCalled();
   });
 
   it("says why a code is refused, and that a closed window is no failure", async () => {
-    serve({ "POST /api/setup/options": { status: 403, body: { error: "setup-refused" } } });
+    serve({ "POST /api/setup": { status: 403, body: { error: "setup-refused" } } });
     open("/setup");
     type(
       await screen.findByRole("textbox", { name: /Код установки/u }).then(() => /Код установки/u),
@@ -120,7 +114,7 @@ describe("the first run", () => {
     );
     type(/Название семьи/u, "Oaks");
     type(/Ваше имя/u, "Ann");
-    press("Создать ключ доступа");
+    press("Войти");
     expect((await alert()).textContent).toBe(
       "Код не подошёл. Проверьте его у того, кто установил сайт.",
     );
@@ -136,11 +130,6 @@ describe("the first run", () => {
 });
 
 describe("an invitation", () => {
-  // What the server says of a link: a join link without a name or a nickname is an old one.
-  const invitation = (body: object) => ({
-    "POST /api/invitation": { body: { name: null, nickname: null, nameOptional: false, ...body } },
-  });
-
   it("needs its secret, and says when a link is cut off", async () => {
     serve({});
     open("/join");
@@ -150,194 +139,45 @@ describe("an invitation", () => {
   });
 
   it("says why a used link does not work", async () => {
-    serve({ "POST /api/invitation": { status: 410, body: { error: "spent" } } });
+    serve({ "POST /api/device/bind": { status: 410, body: { error: "spent" } } });
     open("/join", `#${secret}`);
     expect((await alert()).textContent).toBe(
-      "Эта ссылка уже использована. Попросите хранителя прислать новую.",
+      "Ссылка уже использована. Попросите новую у хранителя.",
     );
   });
 
-  it("names the family and the role, and lets a reader link this browser", async () => {
-    const asked = serve({
-      ...invitation({ kind: "join", role: "reader", family: "Oaks", canLink: true }),
-      "POST /api/device/bind": { body: { ...ann, role: "reader", via: "device" } },
-      "GET /api/members": { body: { members: [] } },
-    });
-    open("/join", `#${secret}`);
-    expect(
-      await screen.findByRole("heading", { level: 1, name: "Приглашение в семью «Oaks»" }),
-    ).toBeTruthy();
-    expect(screen.getByText("Вас приглашают читателем.")).toBeTruthy();
-    expect(screen.getByText("Видит древо, но не меняет его.")).toBeTruthy();
-    type(/Ваше имя/u, "Gran");
-    type(/Название браузера/u, "tablet");
-    press("Привязать этот браузер");
-    await waitFor(() => expect(window.location.pathname).toBe("/family"));
-    expect(asked.find(({ key }) => key === "POST /api/device/bind")?.body).toEqual({
-      secret,
-      label: "tablet",
-      name: "Gran",
-    });
-  });
-
-  it("offers no browser to link to an editor, and no name to a recovery link", async () => {
-    serve(invitation({ kind: "join", role: "editor", family: "Oaks", canLink: false }));
-    open("/join", `#${secret}`);
-    await screen.findByText("Вас приглашают редактором.");
-    expect(screen.queryByRole("button", { name: "Привязать этот браузер" })).toBeNull();
-  });
-
-  it("brings an account back without asking a name", async () => {
-    const asked = serve({
-      ...invitation({
-        kind: "recovery",
-        role: "editor",
-        family: "Oaks",
-        canLink: false,
-        nameOptional: true,
-      }),
-      "POST /api/passkey/register/options": { body: { flow: "f", options: {} } },
-      "POST /api/passkey/register/verify": { body: ann },
-      "GET /api/members": { body: { members: [] } },
-    });
-    open("/join", `#${secret}`);
-    await screen.findByText(
-      "Это ссылка для восстановления. Создайте новый ключ доступа: прежние уже отключены.",
-    );
-    expect(screen.queryByRole("textbox", { name: /Ваше имя/u })).toBeNull();
-    press("Создать ключ доступа");
-    await waitFor(() => expect(window.location.pathname).toBe("/family"));
-    expect(asked.find(({ key }) => key === "POST /api/passkey/register/options")?.body).toEqual({
-      secret,
-    });
-  });
-
-  it("puts the name the keeper wrote in the field, and sends the one written", async () => {
-    const asked = serve({
-      ...invitation({
-        kind: "join",
-        role: "editor",
-        family: "Oaks",
-        canLink: false,
-        name: "Dina",
-        nickname: null,
-        nameOptional: true,
-      }),
-      "POST /api/passkey/register/options": { body: { flow: "f", options: {} } },
-      "POST /api/passkey/register/verify": { body: ann },
-      "GET /api/members": { body: { members: [] } },
-    });
-    open("/join", `#${secret}`);
-    const name = await screen.findByRole("textbox", { name: /Ваше имя/u });
-    expect((name as HTMLInputElement).value).toBe("Dina");
-    expect(
-      screen.getByText("Это имя написал тот, кто вас пригласил. Его можно изменить."),
-    ).toBeTruthy();
-    fireEvent.blur(name);
-    expect(screen.queryByText("Напишите ваше имя.")).toBeNull();
-    // Emptied, the field says what stays; written again, who wrote the name.
-    type(/Ваше имя/u, " ");
-    expect(screen.getByText("Если оставить поле пустым, останется «Dina».")).toBeTruthy();
-    expect(
-      screen.queryByText("Это имя написал тот, кто вас пригласил. Его можно изменить."),
-    ).toBeNull();
-    type(/Ваше имя/u, "Dina Oak");
-    expect(
-      screen.getByText("Это имя написал тот, кто вас пригласил. Его можно изменить."),
-    ).toBeTruthy();
-    press("Создать ключ доступа");
-    await waitFor(() => expect(window.location.pathname).toBe("/family"));
-    expect(asked.find(({ key }) => key === "POST /api/passkey/register/options")?.body).toEqual({
-      secret,
-      name: "Dina Oak",
-    });
-  });
-
-  it("asks a name of an old link that has neither a name nor a nickname", async () => {
-    serve(invitation({ kind: "join", role: "editor", family: "Oaks", canLink: false }));
-    open("/join", `#${secret}`);
-    const button = await screen.findByRole("button", { name: "Создать ключ доступа" });
-    expect(button).toHaveProperty("disabled", true);
-    type(/Ваше имя/u, "Dina");
-    expect(button).toHaveProperty("disabled", false);
-  });
-
-  it("says which nickname waits for whom writes no name, and lets them leave it empty", async () => {
-    const asked = serve({
-      ...invitation({
-        kind: "join",
-        role: "editor",
-        family: "Oaks",
-        canLink: false,
-        name: null,
-        nickname: { adjective: "wild", creature: "owl" },
-        nameOptional: true,
-      }),
-      "POST /api/passkey/register/options": { body: { flow: "f", options: {} } },
-      "POST /api/passkey/register/verify": { body: ann },
-      "GET /api/members": { body: { members: [] } },
-    });
-    open("/join", `#${secret}`);
-    expect(
-      await screen.findByText(
-        "Если оставить поле пустым, родные увидят вас как «Бешеная Сова». Имя можно написать позже в учётной записи.",
-      ),
-    ).toBeTruthy();
-    fireEvent.blur(field(/Ваше имя/u));
-    expect(screen.queryByText("Напишите ваше имя.")).toBeNull();
-    press("Создать ключ доступа");
-    await waitFor(() => expect(window.location.pathname).toBe("/family"));
-    expect(asked.find(({ key }) => key === "POST /api/passkey/register/options")?.body).toEqual({
-      secret,
-    });
-  });
-
-  it("in a messenger, sends to a real browser and keeps the reader's other way in", async () => {
+  it("opens once in a messenger without WebAuthn and removes the fragment", async () => {
     webauthn.supports = false;
-    vi.spyOn(navigator, "userAgent", "get").mockReturnValue("Mozilla/5.0 Telegram-Android/11");
-    const asked = serve(
-      invitation({ kind: "join", role: "reader", family: "Oaks", canLink: true }),
-    );
-    open("/join", `#${secret}`);
-    expect((await alert()).textContent).toBe(
-      "Внутри мессенджера ключ доступа не создать. Откройте ссылку в браузере: в меню «Открыть в браузере» или скопируйте её.",
-    );
-    expect(screen.getByRole("button", { name: "Скопировать ссылку" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Привязать этот браузер" })).toBeTruthy();
-    // Opening it spends nothing.
-    expect(asked.map(({ key }) => key)).not.toContain("POST /api/device/bind");
+    vi.spyOn(navigator, "userAgent", "get").mockReturnValue("WhatsApp");
+    const asked = serve({ "POST /api/device/bind": { body: { ...ann, via: "device" } } });
+    open("/join", "#" + secret);
+    await waitFor(() => expect(window.location.pathname).toBe("/family"));
+    expect(window.location.hash).toBe("");
+    expect(asked.filter(({ key }) => key === "POST /api/device/bind")).toEqual([
+      { key: "POST /api/device/bind", body: { secret, label: "" } },
+    ]);
+    expect(webauthn.startRegistration).not.toHaveBeenCalled();
   });
-});
 
-describe("a messenger's own browser", () => {
-  it("is sent to a real one even when it says it can make passkeys, and shows the link when it cannot copy", async () => {
-    webauthn.supports = true;
-    vi.spyOn(navigator, "userAgent", "get").mockReturnValue("Mozilla/5.0 WhatsApp/2.24");
-    vi.stubGlobal(
-      "navigator",
-      Object.assign(Object.create(navigator), {
-        clipboard: { writeText: () => Promise.reject(new Error("closed")) },
-      }),
-    );
+  it("asks for a name only for a legacy invitation without a nickname", async () => {
     serve({
-      "POST /api/invitation": {
-        body: {
-          kind: "join",
-          role: "editor",
-          family: "Oaks",
-          canLink: false,
-          name: null,
-          nickname: null,
-          nameOptional: false,
-        },
-      },
+      "POST /api/device/bind": (body) =>
+        (body as { name?: string }).name === "Gran"
+          ? { body: ann }
+          : { status: 400, body: { error: "bad-request" } },
     });
-    open("/join", `#${secret}`);
-    await screen.findByText(/Внутри мессенджера ключ доступа не создать/u);
-    expect(screen.queryByRole("button", { name: "Создать ключ доступа" })).toBeNull();
-    press("Скопировать ссылку");
-    const field = await screen.findByRole("textbox", { name: "Ссылка" });
-    expect((field as HTMLInputElement).value).toContain(`/join#${secret}`);
+    open("/join", "#" + secret);
+    await screen.findByRole("textbox", { name: /Ваше имя/u });
+    type(/Ваше имя/u, "Gran");
+    press("Войти");
+    await waitFor(() => expect(window.location.pathname).toBe("/family"));
+  });
+
+  it("explains an expired link without leaving it in history", async () => {
+    serve({ "POST /api/device/bind": { status: 410, body: { error: "expired" } } });
+    open("/join", "#" + secret);
+    expect((await alert()).textContent).toContain("истёк");
+    expect(window.location.hash).toBe("");
   });
 });
 

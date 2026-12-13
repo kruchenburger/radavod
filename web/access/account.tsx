@@ -83,7 +83,7 @@ function Details({ account, session }: { account: AccountAnswer; session: Sessio
           {t("account.download")}
         </Button>
       </Section>
-      <Leave session={session} />
+      <Leave session={session} hasKey={passkeys.length > 0} />
     </>
   );
 }
@@ -111,6 +111,7 @@ function AddPasskey() {
   };
   return (
     <div className={classes.add}>
+      <p className={classes.meta}>{t("account.quick")}</p>
       <LabelInput value={label} onChange={setLabel} />
       <Button
         size="md"
@@ -164,12 +165,12 @@ function Rename({ onDone }: { onDone: (name: string) => void }) {
 }
 
 /** Signing out and deleting the account: each with what it costs beside its button, asked once more. */
-function Leave({ session }: { session: SessionAnswer }) {
+function Leave({ session, hasKey }: { session: SessionAnswer; hasKey: boolean }) {
   const { t } = useLanguage();
   const client = useQueryClient();
   const [asked, setAsked] = useState<"out" | "delete" | null>(null);
   const [refusal, setRefusal] = useState<Refusal | null>(null);
-  const isLinked = session.via === "device";
+  const isLinked = session.via === "device" && !hasKey;
   /** Only once the server says so: a page that only looks signed out leaves the session behind. */
   const leave = async (method: "POST" | "DELETE", path: string) => {
     setAsked(null);

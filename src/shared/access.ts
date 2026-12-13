@@ -51,7 +51,7 @@ export const answerInput = z.strictObject({
 });
 
 /** One more passkey: what the browser made, and the proof by a passkey of the account. */
-export const addInput = answerInput.extend({ proof: passkeyAnswerSchema });
+export const addInput = answerInput.extend({ proof: passkeyAnswerSchema.optional() });
 
 export const setupInput = z.strictObject({
   code: z.string().min(1).max(500),
