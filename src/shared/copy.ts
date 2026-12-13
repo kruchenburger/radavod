@@ -11,12 +11,16 @@ export const copySchema = z.strictObject({
         author: z.int().positive(),
         scenario: z.string().min(1).max(100),
         title: z.string().nullable(),
-        changes: z.array(
-          z.strictObject({
-            aggregate: z.string().regex(/^[a-z-]+\/[A-Za-z0-9_]+$/u),
-            value: z.json(),
-          }),
-        ),
+        changes: z
+          .array(
+            z.strictObject({
+              aggregate: z.string().regex(/^[a-z-]+\/[A-Za-z0-9_]+$/u),
+              value: z.json(),
+            }),
+          )
+          .refine(
+            (changes) => new Set(changes.map((item) => item.aggregate)).size === changes.length,
+          ),
       }),
     )
     .min(1),

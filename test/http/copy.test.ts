@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import type { TreeCopy } from "../../src/shared/copy";
 import table from "../exchange/family-table.csv?raw";
 import { Family } from "./family";
 
@@ -20,11 +21,15 @@ it("moves history between fresh installations without transferring membership or
   const response = await keeper.call("POST", path);
   expect(response.status).toBe(200);
   expect(response.headers.get("cache-control")).toContain("no-store");
-  const copy = await response.json<{ entries: object[] }>();
+  const copy = await response.json<TreeCopy>();
   expect(JSON.stringify(copy)).not.toContain(member);
   expect(copy.entries).toHaveLength(3);
   const restore = path + "/restore";
   expect((await second.editor.call("POST", restore, { body: copy })).status).toBe(403);
+  const duplicate = structuredClone(copy);
+  const changes = duplicate.entries[0]!.changes;
+  changes.push(changes[0]!);
+  expect((await second.keeper.call("POST", restore, { body: duplicate })).status).toBe(400);
   const broken = {
     ...copy,
     entries: [
