@@ -112,11 +112,11 @@ function Screens({
   mayEdit?: boolean;
 }) {
   const { t, locale } = useLanguage();
-  const { snapshot, start, line } = sample;
+  const { snapshot, start, line, citations } = sample;
   const words = useMemo(() => wordsOf(snapshot, locale), [snapshot, locale]);
   const data = useMemo(
-    () => ({ snapshot, start, line, words, mayEdit }),
-    [snapshot, start, line, words, mayEdit],
+    () => ({ snapshot, start, line, words, mayEdit, citations }),
+    [snapshot, start, line, words, mayEdit, citations],
   );
   const person = "person" in place ? place.person : null;
   const one = person === null ? undefined : kinOf(snapshot).person(person);

@@ -135,7 +135,25 @@ export function sampleOf(family: ExampleFamily): TreeSample {
   const last = family.unions.find(({ id }) => id === family.lastCouple);
   if (last === undefined) throw new Error("no last couple");
   const [line] = last.partners;
-  return { snapshot: snapshotOf(family), start: fullestOfLine(family, line) ?? line, line };
+  const sources = new Map(
+    family.sources
+      .filter((s) => s.kind === "register" || s.kind === "document" || s.kind === "census")
+      .map((s) => [s.id, s.title]),
+  );
+  const events = new Map(
+    family.events.filter((e) => e.place !== null).map((e) => [e.id, e.participants[0]?.person]),
+  );
+  const citations = family.citations.flatMap(({ fact, source, detail }) => {
+    const person = events.get(fact);
+    const title = sources.get(source);
+    return person && title ? [{ event: fact, person, title, detail }] : [];
+  });
+  return {
+    citations,
+    snapshot: snapshotOf(family),
+    start: fullestOfLine(family, line) ?? line,
+    line,
+  };
 }
 
 /** A date of the family as the kernel keeps it. */

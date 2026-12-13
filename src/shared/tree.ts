@@ -102,6 +102,9 @@ export const treeSnapshotSchema = z.object({
 /** A tree to look at without a sign-in: the invented family as the app fetches it. */
 export const treeSampleSchema = z.object({
   snapshot: treeSnapshotSchema,
+  citations: z
+    .array(z.object({ event: id, person: id, title: z.string(), detail: z.string() }))
+    .exactOptional(),
   /** Who stands in the centre first. */
   start: id,
   /** Whose ancestors are the direct line. */

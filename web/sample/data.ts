@@ -27,6 +27,7 @@ async function fetchSample(): Promise<TreeSample | null> {
 
 export type Data = {
   mayEdit?: boolean;
+  citations?: TreeSample["citations"];
   snapshot: TreeSnapshot;
   start: string;
   line: string;
