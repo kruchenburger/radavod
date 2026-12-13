@@ -529,6 +529,16 @@ export const en = {
   "copy.empty": "There’s nothing to copy yet. Add the first person.",
   "copy.used": "This tree already has edits. Restore the copy on a new installation.",
   "import.title": "Import a table",
+  "ged.title": "GEDCOM files",
+  "ged.about":
+    "Import UTF-8 files from GEDCOM 5.5.1 or 7. A GEDCOM 7 download includes names, sex, couples, main blood relationships and birth and death dates. Sources, notes and history stay behind.",
+  "ged.file": "GEDCOM file",
+  "ged.download": "Download GEDCOM",
+  "ged.skipped": { one: "{count} line skipped", other: "{count} lines skipped" },
+  "ged.everyone": "People in the file",
+  "ged.confirm": "Everyone will see these people. You can only import again into an empty tree.",
+  "error.invalid-gedcom":
+    "Check the GEDCOM version, UTF-8 encoding and family links. Files with adoptions aren’t supported yet.",
   "import.about":
     "A CSV file in UTF-8, comma-separated, with no header row. Columns: generation (0 for the youngest), surname, given name, patronymic, sex, day, month and year of birth, death, questionnaire, spouse's initials, notes, link, father's row number, mother's row number.",
   "import.file": "Table file",

@@ -3,7 +3,12 @@ import { useQueryClient } from "@tanstack/react-query";
 import { type ChangeEvent, useId, useState } from "react";
 import { LONGEST_TEXT } from "../../src/contexts/exchange";
 import type { SessionAnswer } from "../../src/shared/access";
-import { tableImported, type TablePreview, tablePreview } from "../../src/shared/exchange";
+import {
+  gedcomPreview,
+  tableImported,
+  type TablePreview,
+  tablePreview,
+} from "../../src/shared/exchange";
 import { useLanguage } from "../app/language";
 import { call, type Refusal } from "../access/api";
 import { SignedIn } from "../access/frame";
@@ -15,7 +20,14 @@ import classes from "./import-table.module.css";
 type State =
   | { step: "choose"; refusal?: Refusal }
   | { step: "reading" }
-  | { step: "seen"; text: string; preview: TablePreview; isAdding?: boolean; refusal?: Refusal }
+  | {
+      step: "seen";
+      text: string;
+      preview: TablePreview;
+      skipped?: number;
+      isAdding?: boolean;
+      refusal?: Refusal;
+    }
   | { step: "done"; people: number };
 
 /** A keeper reads a family table into a tree without people: first what it will add, then adds it. */
@@ -59,15 +71,25 @@ function Choose({
 }) {
   const { t } = useLanguage();
   const id = useId();
-  const read = async (event: ChangeEvent<HTMLInputElement>) => {
+  const gedId = useId();
+  const read = async (event: ChangeEvent<HTMLInputElement>, ged = false) => {
     const file = event.target.files?.[0];
     if (file === undefined) return;
     onState({ step: "reading" });
     const text = await textOf(file);
+    if (ged && typeof text !== "string")
+      return onState({ step: "choose", refusal: { code: "invalid-gedcom" } });
     if (typeof text !== "string") return onState({ step: "choose", refusal: text });
-    const answer = await call("POST", "/api/import/table/preview", { text });
+    const answer = await call(
+      "POST",
+      ged ? "/api/import/gedcom/preview" : "/api/import/table/preview",
+      { text },
+    );
     if (!answer.ok) return onState({ step: "choose", refusal: answer.error });
-    onState({ step: "seen", text, preview: tablePreview.parse(answer.value) });
+    if (ged) {
+      const { skipped, ...preview } = gedcomPreview.parse(answer.value);
+      onState({ step: "seen", text, preview, skipped });
+    } else onState({ step: "seen", text, preview: tablePreview.parse(answer.value) });
   };
   return (
     <>
@@ -82,6 +104,23 @@ function Choose({
           onChange={(event) => void read(event)}
         />
       </div>
+      <Section title={t("ged.title")}>
+        <p className={classes.about}>{t("ged.about")}</p>
+        <div className={classes.file}>
+          <label htmlFor={gedId}>{t("ged.file")}</label>
+          <input
+            id={gedId}
+            type="file"
+            accept=".ged,.gedcom"
+            onChange={(event) => void read(event, true)}
+          />
+          <form method="post" action="/api/export/gedcom">
+            <Button type="submit" variant="outline">
+              {t("ged.download")}
+            </Button>
+          </form>
+        </div>
+      </Section>
       {refusal !== undefined && (
         <div id={`${id}-problem`}>
           <Problem refusal={refusal} />
@@ -113,8 +152,12 @@ function Seen({
   const client = useQueryClient();
   const { preview, text } = state;
   const add = async () => {
-    onState({ step: "seen", text, preview, isAdding: true });
-    const answer = await call("POST", "/api/import/table", { text });
+    onState({ ...state, isAdding: true });
+    const answer = await call(
+      "POST",
+      state.skipped === undefined ? "/api/import/table" : "/api/import/gedcom",
+      { text },
+    );
     if (!answer.ok) return onState({ ...state, isAdding: false, refusal: answer.error });
     onState({ step: "done", people: tableImported.parse(answer.value).people });
     await client.invalidateQueries();
@@ -138,7 +181,9 @@ function Seen({
         </ul>
         {hasLeft && <p className={members.meta}>{t("import.skipped")}</p>}
         <details className={classes.everyone}>
-          <summary>{t("import.everyone")}</summary>
+          <summary>
+            {state.skipped === undefined ? t("import.everyone") : t("ged.everyone")}
+          </summary>
           <ul className={members.list}>
             {preview.people.map((one) => (
               <li key={one.row} className={members.row}>
@@ -157,8 +202,11 @@ function Seen({
         </details>
       </Section>
       <Section title={t("import.check")}>
+        {state.skipped !== undefined && <p>{t("ged.skipped", { count: state.skipped })}</p>}
         {preview.problems.length === 0 ? (
-          <p>{t("import.clean")}</p>
+          state.skipped !== undefined ? null : (
+            <p>{t("import.clean")}</p>
+          )
         ) : (
           <ul className={classes.problems}>
             {preview.problems.map((problem, i) => (
@@ -176,7 +224,7 @@ function Seen({
       </Section>
       <Section>
         <div className={classes.confirm}>
-          <p>{t("import.confirmNote")}</p>
+          <p>{state.skipped === undefined ? t("import.confirmNote") : t("ged.confirm")}</p>
           <div className={members.buttons}>
             <Button size="md" loading={state.isAdding === true} onClick={() => void add()}>
               {t("import.confirm")}

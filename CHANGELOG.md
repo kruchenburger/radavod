@@ -51,6 +51,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - Keepers can preview GEDCOM files and import into an empty tree or export the supported records over HTTP.
 
+- Keepers can choose a GEDCOM file on the import page, see skipped lines and download the supported family records.
+
 ### Changed
 
 - The language is chosen with RU and EN, the same in either language. A first visit takes the first language of the browser that the site speaks; Belarusian and Ukrainian get Russian, anything else English. The theme follows the browser too until the visitor picks one.
