@@ -4,6 +4,7 @@ import { readGedcom } from "../../src/contexts/exchange";
 
 it("previews a portable family, applies once and gives the keeper a readable file", async () => {
   const { keeper, editor } = await Family.withRoles();
+  expect((await keeper.json("POST", "/api/export/gedcom")).body).toEqual({ error: "empty-gedcom" });
   const text = [
     ["0", "HEAD"],
     ["1", "GEDC"],

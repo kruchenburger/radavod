@@ -35,6 +35,7 @@ export function exchangeRoutes(app: Hono<Api>): void {
 
   app.post("/api/export/gedcom", allow("exchange"), async (c) => {
     const text = await treeOf(c).gedcom();
+    if (text === null) return refused(c, { code: "empty-gedcom" });
     return new Response(text, {
       headers: {
         "cache-control": "private, no-store",
