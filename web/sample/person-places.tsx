@@ -10,6 +10,7 @@ import type { Key } from "../i18n/t";
 import { useData } from "./data";
 import classes from "./person-screen.module.css";
 import { inFamily } from "./places";
+import { PlaceEditor } from "./place-editor";
 
 const kinds = new Map<string, Key>([
   ["birth", "record.birth"],
@@ -26,7 +27,7 @@ const kinds = new Map<string, Key>([
 ]);
 
 export function PersonPlaces({ person }: { person: string }) {
-  const { snapshot } = useData();
+  const { snapshot, mayEdit } = useData();
   const { locale, t } = useLanguage();
   const heading = useId();
   const path = inFamily() ? "/api/places" : SAMPLE_PLACES;
@@ -45,12 +46,12 @@ export function PersonPlaces({ person }: { person: string }) {
   const stops = events
     .filter((event) => event.people.includes(person))
     .sort((a, b) => day(a) - day(b));
-  if (!stops.length) return null;
+  if (!stops.length && !mayEdit) return null;
   return (
     <section className={classes.places} aria-labelledby={heading}>
       <h2 id={heading}>{t("card.places")}</h2>
       <ol>
-        {stops.map(({ id, date, kind, main, name, affiliation }) => (
+        {stops.map(({ id, date, kind, main, name, affiliation, place, people }) => (
           <li key={id}>
             <span className={classes.kind}>{date?.text || t("place.undated")}</span>
             <span>
@@ -61,9 +62,18 @@ export function PersonPlaces({ person }: { person: string }) {
               {name[locale] || t("place.unnamed")}
               {affiliation && <span className={classes.kind}>, {affiliation}</span>}
             </span>
+            {mayEdit && (
+              <PlaceEditor
+                person={people[0] ?? person}
+                event={id}
+                place={place}
+                view={query.data}
+              />
+            )}
           </li>
         ))}
       </ol>
+      {mayEdit && <PlaceEditor key={person} person={person} view={query.data} />}
     </section>
   );
 }
