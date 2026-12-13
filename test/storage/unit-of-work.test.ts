@@ -872,6 +872,7 @@ describe("the object", () => {
       "places",
       "changePlace",
       "records",
+      "finding",
       "record",
       "previewTable",
       "importTable",
