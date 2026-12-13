@@ -3,3 +3,7 @@ allowBuilds:
   "@swc/core": false
   esbuild: false
   workerd: false
+
+# Miniflare pins ws. Remove this when its own pin includes the fix for GHSA-37g9-w4hg-h9qr.
+overrides:
+  "miniflare>ws@8.21.0": "8.23.0"
