@@ -4,6 +4,7 @@ const archives = [
   { id: "openList", url: "https://ru.openlist.wiki/index.php", field: "search" },
   { id: "nara", url: "https://catalog.archives.gov/search", field: "q" },
   { id: "barak", url: "https://bessmertnybarak.com/search/", field: "query" },
+  { id: "ushmm", url: "https://collections.ushmm.org/search/", field: "q" },
 ] as const;
 
 export function archiveLinks(query: string) {

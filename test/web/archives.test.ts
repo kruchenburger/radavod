@@ -11,6 +11,7 @@ it("keeps every query inside a single search field on the chosen host", () => {
         "https://ru.openlist.wiki",
         "https://catalog.archives.gov",
         "https://bessmertnybarak.com",
+        "https://collections.ushmm.org",
       ]);
       for (const { id, href } of links) {
         const url = new URL(href);
