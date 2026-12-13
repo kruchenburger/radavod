@@ -1,4 +1,4 @@
-import type { PersonId } from "../../../kernel/id";
+import type { PersonId, PlaceId } from "../../../kernel/id";
 import type { NameForm } from "../../../kernel/name-form";
 import { takeBack } from "../../../shared/reverse";
 import { BadWrite, CorruptRow, jsonOf } from "../../../shared/rows";
@@ -6,6 +6,19 @@ import { namesOverTime, scrubbed, wholeNames, withoutPerson, wordsOf } from "../
 import { sqliteCheckpoints } from "./sqlite-checkpoints";
 import { sqliteSnapshots } from "./sqlite-snapshot";
 import { entrySchema } from "./sqlite-journal";
+
+/** Stream matching parts so a long journal need not fit in memory. */
+export function* patchesMentioning(sql: SqlStorage, text: string) {
+  const rows = sql.exec<{ number: number; data: string }>(
+    "SELECT number, data FROM history_entry WHERE instr(data, ?) > 0",
+    text,
+  );
+  for (const { number, data } of rows) {
+    const parsed = entrySchema.safeParse(jsonOf(data));
+    if (!parsed.success) throw new CorruptRow(`entry/${number}`);
+    yield* parsed.data.patches;
+  }
+}
 
 /**
  * Takes a person out of the whole history: journal, names of versions, checkpoints. It looks at every
@@ -20,12 +33,13 @@ export function purge(
   others: readonly Parts[],
   /** The mark of links named by them, of this erasure. */
   link: string,
+  places: ReadonlySet<PlaceId>,
 ): void {
   // Packed, so nobody can look into it. A new one is made when the tree is opened.
   sqliteSnapshots(sql).clear();
   const own = partsWith(sql, [id]);
   // Who was erased before is in no entry, and nothing is written again.
-  if (own.length === 0 && forms.length === 0) return;
+  if (own.length === 0 && forms.length === 0 && places.size === 0) return;
   // Packed too. New ones are made when it is time.
   sqliteCheckpoints(sql).clear();
   const entries = Map.groupBy(own, ({ number }) => number);
@@ -36,13 +50,16 @@ export function purge(
   );
   const names = wholeNames([...forms, ...known], others);
   const words = wordsOf(names);
-  for (const { number, part, entry } of partsWith(sql, [id, ...names])) {
-    const left = withoutPerson(entry.patches, id, words, link);
+  const removed = new Set([...places].map((place) => `place/${place}`));
+  for (const { number, part, entry } of partsWith(sql, [id, ...names, ...removed])) {
+    const kept = entry.patches.filter(({ aggregate }) => !removed.has(aggregate));
+    const left = withoutPerson(kept, id, words, link);
     const data = JSON.stringify({ ...entry, patches: left });
     if (!entrySchema.safeParse(jsonOf(data)).success) throw new BadWrite(`entry/${number}`);
     sql.exec("UPDATE history_entry SET data = ? WHERE number = ? AND part = ?", data, number, part);
   }
   sql.exec("DELETE FROM history_subject WHERE id = ?", id);
+  for (const place of places) sql.exec("DELETE FROM history_subject WHERE id = ?", place);
   const titles = sql.exec<{ number: number; title: string }>(
     "SELECT number, title FROM history_name",
   );
