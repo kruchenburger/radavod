@@ -1,12 +1,13 @@
-import { Button, Stack, useComputedColorScheme } from "@mantine/core";
+import { Button, useComputedColorScheme } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import { lazy, Suspense, useState } from "react";
 import { publicStyle } from "../../src/shared/config";
+import classes from "./tiles.module.css";
 import { configQuery } from "../app/config";
 import { useLanguage } from "../app/language";
 
 export type Point = { lat: number; lon: number };
-export type Stop = Point & { branch?: number; previous?: Point };
+export type Stop = Point & { branch?: number; previous?: Point; share?: number };
 export type MapProps = { points: Stop[]; pick?: (point: Point) => void };
 
 const Tiles = lazy(() => import("./tiles").catch(() => ({ default: Failed })));
@@ -32,11 +33,12 @@ export function MapPanel(props: MapProps) {
   const host = new URL(style).host;
   const open = accepted === host;
   return (
-    <Stack gap="sm" style={{ overflowWrap: "anywhere" }}>
-      <p>{t("tiles.info", { host })}</p>
+    <div className={classes.panel}>
+      {!open && <p>{t("tiles.info", { host })}</p>}
       <Button
+        className={classes.toggle}
         type="button"
-        variant="outline"
+        variant={open ? "subtle" : "filled"}
         aria-expanded={open}
         onClick={() => setAccepted(open ? "" : host)}
       >
@@ -47,6 +49,6 @@ export function MapPanel(props: MapProps) {
           <Tiles {...props} style={style} scheme={scheme} />
         </Suspense>
       )}
-    </Stack>
+    </div>
   );
 }

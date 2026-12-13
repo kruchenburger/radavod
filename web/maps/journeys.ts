@@ -31,7 +31,7 @@ export function journeys<E extends Event>(
   filter: Filters,
 ) {
   const people = new Map(tree.people.map((p) => [p.id, p.branch]));
-  const inks = new Map(tree.branches.map((b) => [b.id, b.color]));
+  const branch = tree.branches.find((b) => b.id === filter.branch)?.color;
   const places = new Map(view.places.map((p) => [p.id, p.coordinates]));
   const rows: Row<E>[] = [];
   let min = Infinity,
@@ -79,9 +79,11 @@ export function journeys<E extends Event>(
   const points: Stop[] = [];
   const uncertain = new Set<Row<E>>();
   const previous = new Map<string, Row<E>>();
+  const counts = new Map<string, number>();
   // Mark both ends of each overlap, including spans containing several shorter dates.
   for (const row of rows) {
     if (!row.event.main || row.year === null) continue;
+    if (row.point) counts.set(row.person, (counts.get(row.person) ?? 0) + 1);
     const prior = previous.get(row.person);
     if (prior && prior.last >= row.first) {
       uncertain.add(prior);
@@ -95,8 +97,9 @@ export function journeys<E extends Event>(
     const prior = previous.get(row.person);
     previous.set(row.person, row);
     if (!row.point) continue;
-    const branch = inks.get(people.get(row.person) ?? "") ?? -1;
-    const point: Stop = { ...row.point, branch };
+    const point: Stop = branch === undefined ? { ...row.point } : { ...row.point, branch };
+    const count = counts.get(row.person) ?? 1;
+    if (count > 1) point.share = 1 / count;
     if (prior?.point && !uncertain.has(prior) && !uncertain.has(row)) point.previous = prior.point;
     points.push(point);
   }

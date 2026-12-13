@@ -3,7 +3,7 @@
   min-width: 0;
 }
 .map {
-  height: clamp(16rem, 48dvh, 36rem);
+  height: var(--map-height, clamp(16rem, 48dvh, 36rem));
   border: 1px solid var(--rule);
 }
 .map canvas:focus-visible {
@@ -21,4 +21,50 @@
   box-shadow: 0 0 0 2px var(--paper);
   border-radius: 50%;
   pointer-events: none;
+}
+.panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  overflow-wrap: anywhere;
+}
+.panel p {
+  max-width: 60ch;
+  color: var(--muted);
+}
+.panel .frame {
+  width: 100%;
+  order: -1;
+}
+.map :global(.maplibregl-ctrl-bottom-right) {
+  max-width: 100%;
+}
+.map :global(.maplibregl-ctrl-attrib-inner) {
+  white-space: normal;
+  text-align: right;
+}
+.caption {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem;
+  color: var(--muted);
+  flex: 1 1 16rem;
+}
+.toggle.toggle {
+  flex: none;
+}
+@media (max-width: 35rem) {
+  .caption {
+    display: contents;
+  }
+  .caption span {
+    order: 1;
+    width: 100%;
+  }
+  .panel button {
+    padding-inline: 0.5rem;
+  }
 }

@@ -2,10 +2,11 @@ import { Button } from "@mantine/core";
 import { GeoJSONSource, LngLatBounds, Map as TileMap, setWorkerUrl } from "maplibre-gl";
 import worker from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useLanguage } from "../app/language";
-import { tokens, type Tokens } from "../app/tokens";
-import type { MapProps, Point, Stop } from "./map-panel";
+import { tokens } from "../app/tokens";
+import type { MapProps, Point } from "./map-panel";
+import { overlay } from "./overlay";
 import classes from "./tiles.module.css";
 
 setWorkerUrl(worker);
@@ -13,33 +14,35 @@ setWorkerUrl(worker);
 const pair = ({ lon, lat }: Point): [number, number] => [lon, lat];
 
 /** Only the local GeoJSON source sees the family's coordinates. */
-function draw(map: TileMap, points: Stop[], palette: Tokens) {
+function fit(map: TileMap, points: Point[]) {
+  const bounds = new LngLatBounds();
+  for (const point of points) bounds.extend(pair(point));
+  if (!bounds.isEmpty()) map.fitBounds(bounds, { padding: 40, maxZoom: 10, duration: 0 });
+}
+
+function draw(map: TileMap, { dots, lines, focus }: ReturnType<typeof overlay>, ink: string) {
   const source = map.getSource("journeys");
   if (!(source instanceof GeoJSONSource)) return;
-  const bounds = new LngLatBounds();
-  const features = points.flatMap((point) => {
-    bounds.extend(pair(point));
-    const ink =
-      point.branch === undefined
-        ? palette.action
-        : (palette.branches[point.branch] ?? palette.noBranch);
-    const common = { type: "Feature" as const, properties: { ink } };
-    const dot = { ...common, geometry: { type: "Point" as const, coordinates: pair(point) } };
-    return point.previous
-      ? [
-          dot,
-          {
-            ...common,
-            geometry: {
-              type: "LineString" as const,
-              coordinates: [pair(point.previous), pair(point)],
-            },
-          },
-        ]
-      : [dot];
+  void source.setData({
+    type: "FeatureCollection",
+    features: [
+      ...dots.map((p) => ({
+        type: "Feature" as const,
+        properties: { ink },
+        geometry: { type: "Point" as const, coordinates: pair(p) },
+      })),
+      ...lines.map(({ start, end, count }) => ({
+        type: "Feature" as const,
+        properties: {
+          ink,
+          weight: Math.min(4, 1.2 + Math.log2(count) * 0.55),
+          opacity: lines.length > 20 ? 0.36 : 0.65,
+        },
+        geometry: { type: "LineString" as const, coordinates: [pair(start), pair(end)] },
+      })),
+    ],
   });
-  void source.setData({ type: "FeatureCollection", features });
-  if (!bounds.isEmpty()) map.fitBounds(bounds, { padding: 40, maxZoom: 10, duration: 0 });
+  fit(map, focus);
 }
 
 function picked({ lng, lat }: { lng: number; lat: number }): Point {
@@ -57,6 +60,8 @@ export default function Tiles({
   const [map, setMap] = useState<TileMap>();
   const [failed, setFailed] = useState(false);
   const palette = tokens[scheme];
+  const view = useMemo(() => overlay(points), [points]);
+  const ink = palette.branches[points[0]?.branch ?? -1] ?? palette.action;
   useEffect(() => {
     if (!container.current) return;
     let instance: TileMap;
@@ -95,7 +100,11 @@ export default function Tiles({
         type: "line",
         source: "journeys",
         filter: ["==", ["geometry-type"], "LineString"],
-        paint: { "line-color": ["get", "ink"], "line-width": 3, "line-dasharray": [2, 1.5] },
+        paint: {
+          "line-color": ["get", "ink"],
+          "line-width": ["get", "weight"],
+          "line-opacity": ["get", "opacity"],
+        },
       });
       instance.addLayer({
         id: "stops",
@@ -117,8 +126,8 @@ export default function Tiles({
     };
   }, [style, palette, t]);
   useEffect(() => {
-    if (map) draw(map, points, palette);
-  }, [map, points, palette]);
+    if (map) draw(map, view, ink);
+  }, [map, view, ink]);
   useEffect(() => {
     if (!map || !pick) return;
     const click = map.on("click", ({ lngLat }) => pick(picked(lngLat.wrap())));
@@ -126,10 +135,22 @@ export default function Tiles({
   }, [map, pick]);
   return (
     <>
-      <p>{t(pick ? "tiles.pickHint" : "tiles.move")}</p>
       <div className={classes.frame}>
         <div className={classes.map} ref={container} />
         {pick && <span className={classes.cross} aria-hidden="true" />}
+      </div>
+      <div className={classes.caption}>
+        <span>{t(pick ? "tiles.pickHint" : "tiles.move")}</span>
+        {!pick && view.focus.length < view.dots.length && (
+          <Button
+            type="button"
+            variant="subtle"
+            disabled={!map}
+            onClick={() => map && fit(map, view.dots)}
+          >
+            {t("tiles.all")}
+          </Button>
+        )}
       </div>
       {failed && <p role="alert">{t("tiles.failed")}</p>}
       {pick && (

@@ -550,9 +550,11 @@ describe("the card of a person", () => {
       const dialog = within(await screen.findByRole("dialog"));
       await dialog.findByText("Открыть карту");
       expect(dialog.getAllByRole("listitem")).toHaveLength(3);
-      fireEvent.change(dialog.getByRole("slider", { name: /По год/ }), {
-        target: { value: "1885" },
-      });
+      expect(dialog.getAllByRole("slider")).toHaveLength(2);
+      const end = dialog.getByRole("slider", { name: /По год/ });
+      fireEvent.focus(end);
+      fireEvent.keyDown(end, { key: "ArrowLeft" });
+      expect(end.getAttribute("aria-valuenow")).toBe("1889");
       expect(dialog.getAllByRole("listitem")).toHaveLength(2);
       press(dialog.getByLabelText("Только места проживания"));
       expect(dialog.getAllByRole("listitem")).toHaveLength(1);
