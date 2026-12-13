@@ -63,6 +63,7 @@ export const ru = {
   "language.ru.mark": "RU",
   "language.en.mark": "EN",
   "theme.light": "Светлая",
+  "theme.darkMode": "Тёмная тема",
   "theme.dark": "Тёмная",
   "health.checking": "Проверяем связь с сервером",
   "health.version": "Версия {version}",
@@ -317,6 +318,8 @@ export const ru = {
   "signIn.lost":
     "Потеряли телефон или компьютер? Попросите хранителя прислать ссылку для восстановления.",
   "signIn.none": "Нет ключа доступа? Попросите хранителя прислать приглашение.",
+  "signIn.installing": "Устанавливаете сайт?",
+  "signIn.setup": "Заведите семью по коду установки",
   "signIn.noBrowser":
     "Этот браузер не умеет входить с ключом доступа. Скопируйте ссылку и откройте её в Safari или Chrome.",
   "nav.pages": "Разделы",
@@ -324,6 +327,7 @@ export const ru = {
   "archive.living": "Возможно, человек жив. Перед поиском спросите его согласия.",
   "archive.allow": "Показать ссылки",
   "archive.notice": "Когда вы откроете ссылку, архив получит имя и всё, что вы указали в запросе.",
+  "archive.custom": "Свой вариант",
   "archive.variant": "Варианты имени",
   "archive.name": "Имя для поиска",
   "archive.years": "Годы",

@@ -1,7 +1,7 @@
 import { kinds, usePlaces } from "./use-places";
 import { JourneyButton } from "./journey-button";
 import { useId } from "react";
-import { sortKey } from "../../src/kernel/fuzzy-date";
+import { placeOrder } from "../maps/journeys";
 import { asRefusal, textOf } from "../access/errors";
 import { useLanguage } from "../app/language";
 import { useData } from "./data";
@@ -18,10 +18,9 @@ export function PersonPlaces({ person }: { person: string }) {
   const { epoch, version, events } = query.data;
   if (epoch !== snapshot.epoch || version !== snapshot.version)
     return <p role="alert">{t("place.stale")}</p>;
-  const day = ({ date }: (typeof events)[number]) => (date && sortKey(date)) ?? Infinity;
   const stops = events
     .filter((event) => event.people.includes(person))
-    .sort((a, b) => day(a) - day(b));
+    .sort((a, b) => placeOrder(a) - placeOrder(b));
   if (!stops.length && !mayEdit) return null;
   return (
     <section className={classes.places} aria-labelledby={heading}>

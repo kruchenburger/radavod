@@ -5,7 +5,7 @@ import type { InvitationAnswer, SessionAnswer } from "../../src/shared/access";
 import { useArrival } from "../app/arrival";
 import { Halves } from "../app/halves";
 import { useLanguage } from "../app/language";
-import { go } from "../app/router";
+import { go, Link } from "../app/router";
 import {
   type Answer,
   call,
@@ -245,6 +245,11 @@ export function SignIn({ onSigned }: { onSigned?: (session: SessionAnswer) => vo
       )}
       <p className={classes.note}>{t("signIn.lost")}</p>
       <p className={classes.note}>{t("signIn.none")}</p>
+      {!onSigned && (
+        <p className={classes.note}>
+          {t("signIn.installing")} <Link href="/setup">{t("signIn.setup")}</Link>
+        </p>
+      )}
     </Halves>
   );
 }

@@ -62,7 +62,11 @@ function Search({ person }: Props) {
           {variants.length > 1 && (
             <NativeSelect
               label={t("archive.variant")}
-              data={["", ...variants]}
+              data={
+                variants.includes(name)
+                  ? variants
+                  : [{ value: "", label: t("archive.custom"), disabled: true }, ...variants]
+              }
               value={variants.includes(name) ? name : ""}
               onChange={(event) => setName(event.currentTarget.value)}
             />
