@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { seenTree } from "./people";
 import { placeSchema } from "./place";
 import { read } from "./read-state";
 import type { State } from "./reverse";
@@ -27,6 +28,15 @@ export const placeViewSchema = z.strictObject({
 });
 
 export type PlaceView = z.infer<typeof placeViewSchema>;
+export const placesResponse = seenTree.extend({
+  places: placeViewSchema.shape.places,
+  events: z.array(
+    placeViewSchema.shape.events.element.extend({
+      name: z.strictObject({ ru: z.string().nullable(), en: z.string().nullable() }),
+      affiliation: z.string().nullable(),
+    }),
+  ),
+});
 
 /** Read separately so opening the tree does not load the family's journeys. */
 export function placeViewOf(state: State): PlaceView {
