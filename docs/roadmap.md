@@ -65,10 +65,17 @@ These searches need another check before they can appear on the card.
 
 ## Stage 4: your own Claude
 
-Ask Claude to investigate a gap in the tree and bring back a record the family can check. The relative installs the [ex-USSR research skill](https://github.com/DenisSergeevitch/ex-ussr-kinship-research) and chooses any archive tools in their own Claude account. Radavod serves only the tree.
+Ask Claude to investigate a gap in the tree and bring back a record the family can check. The relative installs the [ex-USSR research skill](https://github.com/DenisSergeevitch/ex-ussr-kinship-research) in their own Claude account. The skill guides the research. The first tools read the tree and record findings.
 
 1. **Choose what to share.** Keep access off until a keeper enables it. Explain that information Claude reads goes to Anthropic. By default omit people who may be alive by the archive search rule, including details in related records. Give the keeper a separate choice to include them.
 2. **Connect one account.** Serve Streamable HTTP at `/mcp`. Support OAuth 2.1 discovery, dynamic client registration and PKCE. Ask each relative to sign in by passkey and approve the permissions shown. List connections with last use and revocation on their account. Check current permissions, limit calls per token and log each call in the sign-in log.
 3. **Research a person.** Give readers small, paginated results for name, year and place searches, relatives, events, sources, research gaps and place history. Offer a prompt to compare spellings, distinguish namesakes and check whether records are independent.
 4. **Bring back evidence.** Editors and keepers can add notes and cite events or relationships with an archive reference or URL, access date and evidence assessment. Keep each finding a hypothesis until a person confirms it. Use existing scenarios for one undoable journal entry per write, credited to the member via Claude. Test permanent erasure. Offer no deletion tools.
 5. **Try the invented family.** Test the protocol, consent, revocation, roles, privacy and limits against the local Worker. Walk through Claude on the web, Claude Code and a sample investigation in both guides.
+
+### Stage 4 follow-up: search archives from Claude
+
+1. **Check the sources.** Start with Russian and Belarusian records. Document each endpoint, terms, limits and result fields. Use documented public APIs or explicitly permitted searches. Leave sign-in and challenges to a person. Keep the US National Archives optional and off without a key.
+2. **Give the keeper a separate switch.** Leave archive tools off by default. Check permission on every call. Turning them off leaves tree access alone. Warn against searching for living people in both the tool description and the research prompt.
+3. **Search on request.** List available sources with `list_archive_sources`. Only `search_archives` may send the requested words, years and place to selected archives. Offer Cyrillic, Belarusian Latin and Polish spellings. Never attach a tree record. Log member, source and time for each outbound request. Keep query text only for the call.
+4. **Return leads to check.** Identify Radavod to each archive. Limit requests per token and source, time, response size and cache lifetime. Return short plain text and record links by page. Treat results as untrusted evidence. Test with invented offline responses and the MCP client. Explain the controls and recipients in both guides.
