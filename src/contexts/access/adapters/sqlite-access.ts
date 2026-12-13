@@ -61,6 +61,18 @@ export const accessSteps: Migration[] = [
       );
     },
   },
+  {
+    number: 3,
+    up(sql) {
+      sql.exec(
+        "CREATE TABLE access_sharing (id INTEGER PRIMARY KEY CHECK(id=1), data TEXT NOT NULL)",
+      );
+      sql.exec(`CREATE TABLE access_grant (
+        id TEXT PRIMARY KEY, member TEXT NOT NULL, code TEXT UNIQUE, token TEXT UNIQUE, refresh TEXT UNIQUE,
+        expires_at INTEGER NOT NULL, data TEXT NOT NULL
+      ) WITHOUT ROWID`);
+    },
+  },
 ];
 
 /** Brings the database of the access of a family to the last step. */
@@ -386,6 +398,7 @@ export function sqliteAccess(sql: SqlStorage): AccessStore {
         ({ data }) => parsed(logSchema, "log", data),
       ),
     clean(now, triesBefore) {
+      sql.exec("DELETE FROM access_grant WHERE expires_at <= ?", now);
       sql.exec("DELETE FROM access_session WHERE expires_at <= ?", now);
       sql.exec("DELETE FROM access_invitation WHERE expires_at <= ?", now);
       sql.exec("DELETE FROM access_attempt WHERE at <= ?", triesBefore);
@@ -396,7 +409,7 @@ export function sqliteAccess(sql: SqlStorage): AccessStore {
         .exec<{ waiting: number }>(
           `SELECT EXISTS (SELECT 1 FROM access_session) OR EXISTS (SELECT 1 FROM access_invitation)
             OR EXISTS (SELECT 1 FROM access_attempt) OR EXISTS (SELECT 1 FROM access_challenge)
-            AS waiting`,
+            OR EXISTS (SELECT 1 FROM access_grant) AS waiting`,
         )
         .one().waiting === 1,
   };
@@ -404,6 +417,7 @@ export function sqliteAccess(sql: SqlStorage): AccessStore {
   /** A member counts its own versions: each write is one more. */
   function saveMember(id: MemberId, after: Member | null): void {
     if (after === null) {
+      sql.exec("DELETE FROM access_grant WHERE member = ?", id);
       sql.exec("DELETE FROM access_member WHERE id = ?", id);
       return;
     }

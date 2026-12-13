@@ -1,5 +1,11 @@
 import { DurableObject } from "cloudflare:workers";
 import {
+  type Approval,
+  type Sharing,
+  type Pair,
+  type Exchange,
+  researchOver,
+  sqliteGrants,
   type Access,
   type AccessError,
   type Challenge,
@@ -43,6 +49,33 @@ export class FamilyAccess extends DurableObject<Env> {
     super(ctx, env);
     migrateAccess(ctx.storage);
     this.#ledger = sqliteLedger(ctx.storage.sql);
+  }
+
+  #research() {
+    const { sql } = this.ctx.storage;
+    return researchOver(sqliteAccess(sql), sqliteGrants(sql));
+  }
+
+  sharing(): Sharing {
+    return sqliteGrants(this.ctx.storage.sql).sharing();
+  }
+  configureSharing(member: MemberId, settings: Sharing) {
+    return this.ctx.storage.transactionSync(() => this.#research().configure(member, settings));
+  }
+  approveResearch(request: Approval, now: number) {
+    return this.ctx.storage.transactionSync(() => this.#research().approve(request, now));
+  }
+  exchangeResearch(input: Exchange, pair: Pair, now: number) {
+    return this.ctx.storage.transactionSync(() => this.#research().exchange(input, pair, now));
+  }
+  useResearch(token: string, now: number) {
+    return this.ctx.storage.transactionSync(() => this.#research().use(token, now));
+  }
+  connections(member: MemberId, now: number) {
+    return this.#research().connections(member, now);
+  }
+  disconnect(member: MemberId, id: string) {
+    sqliteGrants(this.ctx.storage.sql).remove(member, id);
   }
 
   ping(): "ok" {
