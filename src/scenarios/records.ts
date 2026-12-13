@@ -15,7 +15,12 @@ export function recordsOf(c: Reading, person: PersonId): Records {
     if (fact.subject !== person) continue;
     const sources = citations
       .filter((one) => one.fact.fact === fact.fact)
-      .flatMap((one) => c.evidence.source(one.source)?.title ?? []);
+      .flatMap<Records[number]["sources"][number]>((one) => {
+        const source = c.evidence.source(one.source);
+        if (!source) return [];
+        const { title, repository, accessed, note } = source;
+        return accessed ? [{ title, repository, accessed, note, page: one.page }] : [title];
+      });
     records.push({
       kind: event.kind,
       main: event.main,
@@ -52,7 +57,19 @@ export function recordDate(
   return citeFact(c, {
     fact: factOf(event),
     citation: newId("citation"),
-    source: { id: newId("source"), kind: "other", title: input.source, repository: "", note: "" },
+    source: {
+      id: newId("source"),
+      title: input.source,
+      ...(input.archive
+        ? {
+            kind: "document" as const,
+            repository: input.archive.repository,
+            accessed: input.archive.accessed,
+            note: input.archive.note,
+          }
+        : { kind: "other" as const, repository: "", note: "" }),
+    },
+    page: input.archive?.page ?? "",
     certainty: "one-source",
   });
 }

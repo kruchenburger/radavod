@@ -11,6 +11,7 @@ export type Source = {
   title: string;
   /** Who keeps it, and where. */
   repository: string;
+  accessed?: string;
   note: string;
 };
 

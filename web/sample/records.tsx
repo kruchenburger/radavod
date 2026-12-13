@@ -37,7 +37,11 @@ export function Records({ person }: { person: string }) {
               <CertaintyMark of={record.certainty} />
               {record.sources.map((title, j) => (
                 <span key={j} className={classes.form}>
-                  {title}
+                  {typeof title === "string"
+                    ? title
+                    : [title.title, title.repository, title.page, title.accessed, title.note]
+                        .filter(Boolean)
+                        .join(" · ")}
                 </span>
               ))}
             </li>

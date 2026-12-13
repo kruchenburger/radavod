@@ -67,6 +67,7 @@ export const newSourceInput = z.strictObject({
   kind: z.enum(["document", "book", "story", "site", "import", "other"]),
   title: z.string(),
   repository: z.string(),
+  accessed: z.iso.date().exactOptional(),
   note: z.string(),
 });
 

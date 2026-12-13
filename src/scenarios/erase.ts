@@ -14,9 +14,11 @@ import { factOf, type LifeEvent } from "../contexts/life";
 import {
   isId,
   type EventId,
+  type Id,
   type MemberId,
   type PersonId,
   type PlaceId,
+  type SourceId,
   type UnionId,
 } from "../kernel/id";
 import type { NameForm } from "../kernel/name-form";
@@ -79,6 +81,7 @@ export function eraseHere(
   let forms: NameForm[] = [];
   let others: NameForm[] = [];
   let removed = new Set<PlaceId>();
+  let sources = new Set<SourceId>();
   const done = unit.run(
     { ...act, scenario: erasing, expected: {} },
     (c): Result<Erased, EraseError> => {
@@ -117,46 +120,87 @@ export function eraseHere(
       const cited = c.evidence.putBack([{ kind: "cited", id, value: null }]);
       if (!cited.ok) return cited;
       const remaining = c.history.state();
-      removed = privatePlaces(c, id, state, remaining);
+      removed = privateReferences(c, id, state, remaining, "place", "life");
+      sources = privateReferences(c, id, state, remaining, "source", "cited");
+      // Only archive finds carry an access date. A book may exist independently of a citation.
+      const finds = new Set<string>();
+      for (const patch of c.history.patchesMentioning("accessed")) {
+        if (
+          !patch.aggregate.startsWith("source/") ||
+          !sources.has(patch.aggregate.slice(7) as SourceId)
+        )
+          continue;
+        if (
+          [patch.before, patch.after].some(
+            (v) => typeof v === "object" && v !== null && "accessed" in v,
+          )
+        )
+          finds.add(patch.aggregate);
+      }
+      for (const source of sources) {
+        const current = c.evidence.source(source);
+        if (!current?.accessed && !finds.has(`source/${source}`)) {
+          sources.delete(source);
+          continue;
+        }
+        if (current) {
+          const result = c.evidence.removeSource(source);
+          if (!result.ok) throw new Error("archive-source-in-use");
+        }
+      }
       for (const place of removed) {
         if (c.places.get(place)) c.places.remove(place);
       }
       const gone = new Set([...removed].map((place) => `place/${place}`));
+      for (const source of sources) gone.add(`source/${source}`);
       const mentions = mentionsIn(remaining, id, words).filter((key) => !gone.has(key));
       return { ok: true, value: { mentions } };
     },
     {
       tell: (written) =>
         written
-          .filter((one) => one.id !== id && !(isId("place", one.id) && removed.has(one.id)))
+          .filter(
+            (one) =>
+              one.id !== id &&
+              !(isId("place", one.id) && removed.has(one.id)) &&
+              !(isId("source", one.id) && sources.has(one.id)),
+          )
           .map((one) => ({
             ...one,
             before: scrubbed(one.before, id, wordsOf(wholeNames(forms, others)), link),
             after: scrubbed(one.after, id, wordsOf(wholeNames(forms, others)), link),
           })),
-      last: (sql) => purge(sql, id, forms, others, link, removed),
+      last: (sql) => purge(sql, id, forms, others, link, removed, sources),
     },
   );
   return done.ok ? { ok: true, value: done.value.value } : done;
 }
 
-/** A place in anybody else's past must survive a rollback. Include events just handed over. */
-function privatePlaces(c: Reading, id: PersonId, before: State, after: State) {
-  const own = new Set<PlaceId>();
-  const shared = new Set<PlaceId>();
-  function collect(target: Set<PlaceId>, value: unknown, field: string) {
-    if (field === "place" && isId("place", value)) target.add(value);
+/** A place or source in anybody else's past must survive a rollback. Include events just handed over. */
+function privateReferences<K extends "place" | "source">(
+  c: Reading,
+  id: PersonId,
+  before: State,
+  after: State,
+  kind: K,
+  owner: "life" | "cited",
+) {
+  type Ref = Id<K>;
+  const own = new Set<Ref>();
+  const shared = new Set<Ref>();
+  function collect(target: Set<Ref>, value: unknown, field: string) {
+    if (field === kind && isId(kind, value)) target.add(value);
     if (typeof value !== "object" || value === null) return;
     for (const [key, child] of Object.entries(value)) collect(target, child, key);
   }
-  const isLife = (key: string) => key.startsWith("life/") || key.startsWith("trash/");
+  const holdsReferences = (key: string) => key.startsWith(owner + "/") || key.startsWith("trash/");
   const mine = (key: string) => key.endsWith(`/${id}`);
-  for (const key of [`life/${id}`, `trash/${id}`]) collect(own, before[key], "");
+  for (const key of [`${owner}/${id}`, `trash/${id}`]) collect(own, before[key], "");
   for (const [key, value] of Object.entries(after)) {
-    if (isLife(key) && !mine(key)) collect(shared, value, "");
+    if (holdsReferences(key) && !mine(key)) collect(shared, value, "");
   }
-  for (const patch of c.history.patchesMentioning("place_")) {
-    if (!isLife(patch.aggregate)) continue;
+  for (const patch of c.history.patchesMentioning(kind + "_")) {
+    if (!holdsReferences(patch.aggregate)) continue;
     const target = mine(patch.aggregate) ? own : shared;
     const field = patch.path.split("/").at(-1) ?? "";
     collect(target, patch.before, field);
