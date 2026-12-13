@@ -190,6 +190,7 @@ export const archiveSources = [
   "openArchives",
   "internetArchive",
   "chroniclingAmerica",
+  "nara",
 ] as const;
 export const logKind = z.enum(["sign-in", "recovery", "mcp", ...archiveSources]);
 export const logAnswer = z.strictObject({

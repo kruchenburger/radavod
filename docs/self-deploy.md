@@ -157,6 +157,8 @@ Ask Claude to call `list_archive_sources` locally, then approve `search_archives
 
 You can choose several sources in one call. `openArchives` sends the name, event years and place to Open Archives. For book metadata at the Internet Archive (`internetArchive`) and US newspapers at the Library of Congress (`chroniclingAmerica`), years refer to publication and the place is a search term. If a site asks for a human check, use its website. A failed source is listed in `errors`. Check the [source details](archive-sources.md) before choosing.
 
+**US National Archives (optional).** Without a Worker secret named `NARA_API_KEY`, the catalog is absent from both tools. Request a read-only key under the [catalog terms](https://www.archives.gov/research/catalog/help/api) and add it as a secret in the Worker settings. Never paste it into Claude, a file in this repository or a regular variable. Select `nara` to send search terms, place and optional record years to the catalog. Only that endpoint receives the key. Remove the secret to stop these searches. The default allowance is 10,000 calls per month per key. Monitor usage across all installations.
+
 Radavod sends no tree record. The sign-in log shows the member, source and time of each outgoing search, without the words. The archive may keep them. Radavod reuses results for up to 30 seconds per connection. Check the original before citing a result.
 
 1. A keeper opens **Account → Claude access** and chooses **Allow connections**. Copy the connector URL ending in `/mcp`. Anyone who may be alive by the archive search rule stays hidden unless the keeper includes them. Ask permission first. Reconnect to grant wider access.

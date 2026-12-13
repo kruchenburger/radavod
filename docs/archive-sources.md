@@ -21,6 +21,10 @@ The [genealogy-mcp adapters](https://github.com/igormel81/genealogy-mcp/blob/mai
 
 Requests run sequentially. The Worker stops on a failure for that source. On HTTP 429 or 503, the current Worker instance backs off for at least a minute and observes a longer Retry-After. Shared egress addresses can hit upstream limits even when a family stays below its own.
 
+## Optional US National Archives
+
+`nara` uses [GET https://catalog.archives.gov/api/v2/records/search](https://www.archives.gov/research/catalog/help/api-getting-started). The [terms](https://www.archives.gov/research/catalog/help/api) require an API key on each request. The default quota is 10,000 queries per key per month. Only this endpoint receives the read-only `NARA_API_KEY` header value. Results include the title, scope note and production date where present and a link by National Archives Identifier. Tests use an invented response. No authenticated live search was made.
+
 ## Sources left out
 
 - [Geneteka](https://geneteka.genealodzy.pl/), [Immortal Barrack](https://bessmertnybarak.com/terms/), [JewishGen Belarus](https://www.jewishgen.org/databases/Belarus/) and [Archives of Belarus](https://archives.gov.by/?page_id=12) have no verified public person-search API or permission for automated form searches in this review. A link from a person’s card grants no permission to automate a form. [Memory of the People](https://pamyat-naroda.ru/how-to-search/) presented a human check.

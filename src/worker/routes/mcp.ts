@@ -47,7 +47,7 @@ export function mcpRoutes(app: Hono<Api>) {
       includeLiving: permission.includeLiving,
     };
     const server = new McpServer({ name: "radavod", version: c.env.APP_VERSION || "dev" });
-    if (permission.archives) registerArchives(server, access, hash);
+    if (permission.archives) registerArchives(server, access, hash, c.env.NARA_API_KEY?.trim());
     server.registerTool(
       "search_people",
       {
