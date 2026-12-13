@@ -1,3 +1,5 @@
+import { researchDetails } from "../scenarios/research";
+import type { ResearchQuery, ResearchPolicy } from "../shared/research";
 import { researchSearch } from "./research-search";
 import { DurableObject } from "cloudflare:workers";
 import { migrate } from "../contexts/history";
@@ -54,6 +56,11 @@ export class FamilyTree extends DurableObject<Env> {
     this.snapshots = snapshotsOf(ctx.storage, this.unitOfWork);
     const access = () => stubFor(env.ACCESS, FAMILY_ID, env);
     this.ledger = { remember: (ids) => access().remember(ids), all: () => access().erased() };
+  }
+
+  research(policy: ResearchPolicy, query: ResearchQuery) {
+    const epoch = this.versions.epoch();
+    return this.unitOfWork.read((c) => researchDetails(c, policy, epoch, query));
   }
 
   searchResearch(policy: { year: number; includeLiving: boolean }, input: unknown) {
