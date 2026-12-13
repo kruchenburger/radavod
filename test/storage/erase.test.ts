@@ -5,6 +5,7 @@ import { parseFuzzyDate } from "../../src/kernel/fuzzy-date";
 import type { EventId, PersonId } from "../../src/kernel/id";
 import type { NameForm } from "../../src/kernel/name-form";
 import { eraseForever, type Ledger, mentionsOf, reapplyErasures } from "../../src/scenarios/erase";
+import { recordDate, recordsOf } from "../../src/scenarios/records";
 import { restoreTo } from "../../src/scenarios/restore-to";
 import { restore, trash } from "../../src/scenarios/trash";
 import { undo } from "../../src/scenarios/undo";
@@ -161,6 +162,76 @@ function found(rows: Record<string, unknown[]>, texts: readonly string[]): strin
 }
 
 describe("an erased person", () => {
+  it("undoes an archive find and erases its details even from the undone entry", () =>
+    inTree(async (tree) => {
+      tree.do((c) => addPerson(c, "ada"));
+      const archive = {
+        repository: "Invented holdings",
+        page: "Invented reference",
+        accessed: "2025-03-07",
+        note: "Invented margin",
+      };
+      const input = {
+        person: person("ada"),
+        epoch: "tree",
+        version: 1,
+        kind: "birth" as const,
+        date: "1890",
+        source: "Invented register",
+        archive,
+      };
+      accepted(tree.run((c) => recordDate(c, input, (k) => idOf(k, "find"))));
+      expect(tree.read((c) => recordsOf(c, input.person))[0]?.sources).toEqual([
+        { title: input.source, ...archive },
+      ]);
+      accepted(tree.run((c) => undo(c, 2)));
+      expect(tree.read((c) => recordsOf(c, input.person))).toEqual([]);
+      accepted(tree.run((c) => recordDate(c, { ...input, version: 3 }, (k) => idOf(k, "other"))));
+      accepted(tree.run((c) => trash(c, input.person, act)));
+      accepted(await erase(tree, "ada"));
+      expect(
+        found(tree.rows(), [
+          input.source,
+          ...Object.values(archive),
+          source("find"),
+          source("other"),
+        ]),
+      ).toEqual([]);
+    }));
+  it("keeps an archive used by another person in the trash", () =>
+    inTree(async (tree) => {
+      tree.do((c) => {
+        for (const who of ["ada", "eve"]) addPerson(c, who);
+        accepted(
+          c.evidence.addSource({
+            id: source("shared"),
+            kind: "document",
+            title: "Shared register",
+            repository: "Archive",
+            note: "",
+            accessed: "2025-03-07",
+          }),
+        );
+        for (const who of ["ada", "eve"]) {
+          accepted(c.life.add(told(who, "birth", [who, "principal"])));
+          accepted(
+            c.evidence.cite({
+              id: citation(who),
+              source: source("shared"),
+              fact: { subject: person(who), fact: `event:${event(who)}` },
+              page: "1",
+              quote: "",
+            }),
+          );
+        }
+      });
+      accepted(tree.run((c) => trash(c, person("eve"), act)));
+      accepted(await erase(tree, "ada"));
+      accepted(tree.run((c) => restore(c, person("eve"))));
+      expect(tree.read((c) => recordsOf(c, person("eve")))[0]?.sources).toMatchObject([
+        { title: "Shared register" },
+      ]);
+    }));
   it("erases private places through renames and moves but keeps shared history", () =>
     inTree(async (tree) => {
       const residence = (who: string, where: string) => ({

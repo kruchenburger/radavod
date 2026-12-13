@@ -1,4 +1,4 @@
-import type { PersonId, PlaceId } from "../../../kernel/id";
+import type { PersonId, PlaceId, SourceId } from "../../../kernel/id";
 import type { NameForm } from "../../../kernel/name-form";
 import { takeBack } from "../../../shared/reverse";
 import { BadWrite, CorruptRow, jsonOf } from "../../../shared/rows";
@@ -34,12 +34,13 @@ export function purge(
   /** The mark of links named by them, of this erasure. */
   link: string,
   places: ReadonlySet<PlaceId>,
+  sources: ReadonlySet<SourceId>,
 ): void {
   // Packed, so nobody can look into it. A new one is made when the tree is opened.
   sqliteSnapshots(sql).clear();
   const own = partsWith(sql, [id]);
   // Who was erased before is in no entry, and nothing is written again.
-  if (own.length === 0 && forms.length === 0 && places.size === 0) return;
+  if (own.length === 0 && forms.length === 0 && places.size === 0 && sources.size === 0) return;
   // Packed too. New ones are made when it is time.
   sqliteCheckpoints(sql).clear();
   const entries = Map.groupBy(own, ({ number }) => number);
@@ -51,6 +52,7 @@ export function purge(
   const names = wholeNames([...forms, ...known], others);
   const words = wordsOf(names);
   const removed = new Set([...places].map((place) => `place/${place}`));
+  for (const source of sources) removed.add(`source/${source}`);
   for (const { number, part, entry } of partsWith(sql, [id, ...names, ...removed])) {
     const kept = entry.patches.filter(({ aggregate }) => !removed.has(aggregate));
     const left = withoutPerson(kept, id, words, link);
@@ -59,7 +61,8 @@ export function purge(
     sql.exec("UPDATE history_entry SET data = ? WHERE number = ? AND part = ?", data, number, part);
   }
   sql.exec("DELETE FROM history_subject WHERE id = ?", id);
-  for (const place of places) sql.exec("DELETE FROM history_subject WHERE id = ?", place);
+  for (const place of [...places, ...sources])
+    sql.exec("DELETE FROM history_subject WHERE id = ?", place);
   const titles = sql.exec<{ number: number; title: string }>(
     "SELECT number, title FROM history_name",
   );
