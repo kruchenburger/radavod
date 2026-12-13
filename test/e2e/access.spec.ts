@@ -115,7 +115,7 @@ test.describe("a family from its first keeper", () => {
     await expect(relative).toHaveURL(/\/family$/u);
 
     await keeper.getByRole("link", { name: "Pedigree" }).click();
-    await keeper.getByRole("button", { name: "Import a table" }).click();
+    await keeper.getByRole("button", { name: "Tree files" }).click();
     await keeper.getByLabel("Table file").setInputFiles("test/exchange/family-table.csv");
     await keeper.getByRole("button", { name: "Add to the tree" }).click();
     await expect(keeper.getByText("44 people added to the tree")).toBeVisible();

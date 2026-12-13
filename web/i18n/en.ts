@@ -268,6 +268,7 @@ export const en = {
   "history.changed": "These details have changed since then. Check the later edits.",
   "history.erased": "This edit involves someone who was permanently erased. It can’t be undone.",
   "history.same": "The tree already matches this version.",
+  "history.gedcom": "GEDCOM import",
   "history.imported": "Table import",
   "history.added": "Person added",
   "history.name": "Name changed",
@@ -277,7 +278,7 @@ export const en = {
   "history.reversed": "Edit undone",
   "nav.members": "Members",
   "nav.account": "Account",
-  "nav.import": "Import",
+  "nav.import": "Files",
   "role.reader": "reader",
   "role.editor": "editor",
   "role.keeper": "keeper",
@@ -528,15 +529,17 @@ export const en = {
   "copy.exportLarge": "The tree exceeds 16 MB. Downloads this large aren’t supported yet.",
   "copy.empty": "There’s nothing to copy yet. Add the first person.",
   "copy.used": "This tree already has edits. Restore the copy on a new installation.",
-  "import.title": "Import a table",
+  "import.title": "Tree files",
   "ged.title": "GEDCOM files",
   "ged.about":
-    "Import UTF-8 files from GEDCOM 5.5.1 or 7. A GEDCOM 7 download includes names, sex, couples, main blood relationships and birth and death dates. Sources, notes and history stay behind.",
+    "Import UTF-8 files from GEDCOM 5.5.1 or 7. A GEDCOM 7 download includes names, sex, couples, main blood relationships and birth and death dates. Other programs may show parents as a couple. Sources, places, notes and history stay behind.",
   "ged.file": "GEDCOM file",
   "ged.download": "Download GEDCOM",
   "ged.skipped": { one: "{count} line skipped", other: "{count} lines skipped" },
   "ged.everyone": "People in the file",
   "ged.confirm": "Everyone will see these people. You can only import again into an empty tree.",
+  "error.large-gedcom":
+    "This GEDCOM file is too large. The limits are 5,000 people, 100,000 lines and 2 million characters.",
   "error.invalid-gedcom":
     "Check the GEDCOM version, UTF-8 encoding and family links. Files with adoptions aren’t supported yet.",
   "import.about":
@@ -594,10 +597,9 @@ export const en = {
     "Row {row}: the patronymic “{value}” is a man's, but the sex is female. It's kept as in the table.",
   "problem.female-patronymic":
     "Row {row}: the patronymic “{value}” is a woman's, but the sex is male. It's kept as in the table.",
-  "error.tree-not-empty":
-    "The tree already has people in it. A table can only go into a tree with no one in it yet.",
+  "error.tree-not-empty": "The tree already has people in it. Import requires an empty tree.",
   "error.trash-not-empty":
-    "There are still people in the trash, so the tree isn't empty. To add the table, erase them for good.",
+    "There are still people in the trash. Import requires both the tree and the trash to be empty.",
   "error.too-large":
     "The table is too big: up to 5,000 rows and 2 MB. Remove the extra rows and choose the file again.",
   "error.not-utf8": "The file isn't in UTF-8. Save the table as “CSV UTF-8” and choose it again.",

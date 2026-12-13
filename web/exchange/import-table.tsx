@@ -78,14 +78,21 @@ function Choose({
     onState({ step: "reading" });
     const text = await textOf(file);
     if (ged && typeof text !== "string")
-      return onState({ step: "choose", refusal: { code: "invalid-gedcom" } });
+      return onState({
+        step: "choose",
+        refusal: { code: text.code === "too-large" ? "large-gedcom" : "invalid-gedcom" },
+      });
     if (typeof text !== "string") return onState({ step: "choose", refusal: text });
     const answer = await call(
       "POST",
       ged ? "/api/import/gedcom/preview" : "/api/import/table/preview",
       { text },
     );
-    if (!answer.ok) return onState({ step: "choose", refusal: answer.error });
+    if (!answer.ok)
+      return onState({
+        step: "choose",
+        refusal: ged && answer.error.code === "too-large" ? { code: "large-gedcom" } : answer.error,
+      });
     if (ged) {
       const { skipped, ...preview } = gedcomPreview.parse(answer.value);
       onState({ step: "seen", text, preview, skipped });
@@ -133,6 +140,7 @@ function Choose({
 /** The text of a file, or why it is no table: a spreadsheet saves CSV in UTF-8 when asked to. */
 async function textOf(file: File): Promise<string | Refusal> {
   try {
+    if (file.size > 8_000_000) return { code: "too-large" };
     const text = new TextDecoder("utf-8", { fatal: true }).decode(await file.arrayBuffer());
     // The server says so too; a file this long is not sent at all.
     return text.length > LONGEST_TEXT ? { code: "too-large" } : text;

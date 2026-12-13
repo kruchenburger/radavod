@@ -86,7 +86,7 @@ describe("the import of a table", () => {
       "POST /api/import/table": { status: 201, body: { people: 2 } },
     });
     render(<App />);
-    const link = await screen.findByRole("link", { name: "Импорт" });
+    const link = await screen.findByRole("link", { name: "Файлы" });
     expect(link.getAttribute("aria-current")).toBe("page");
     await choose(table);
     expect(await screen.findByText("2 человека")).toBeTruthy();
@@ -120,7 +120,7 @@ describe("the import of a table", () => {
     render(<App />);
     await choose(table);
     expect((await screen.findByRole("alert")).textContent).toContain(
-      "В древе уже есть люди. Таблицу можно добавить только в древо, где ещё никого нет.",
+      "В древе уже есть люди. Импорт доступен только в пустом древе.",
     );
     expect(screen.getByLabelText("Файл таблицы")).toBeTruthy();
   });
@@ -133,7 +133,7 @@ describe("the import of a table", () => {
     render(<App />);
     await choose(table);
     expect((await screen.findByRole("alert")).textContent).toContain(
-      "В корзине ещё есть люди, а с ними древо не пустое. Чтобы добавить таблицу, сотрите их насовсем.",
+      "В корзине ещё есть люди. Для импорта нужны пустое древо и пустая корзина.",
     );
   });
 
@@ -152,7 +152,7 @@ describe("the import of a table", () => {
     expect((await screen.findByRole("alert")).textContent).toContain(
       "Это может сделать только хранитель.",
     );
-    expect(screen.queryByRole("link", { name: "Импорт" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Файлы" })).toBeNull();
     await waitFor(() => expect(screen.queryByLabelText("Файл таблицы")).toBeNull());
   });
 });
