@@ -1,4 +1,4 @@
-import { parseSamplePath, samplePath } from "../../src/shared/sample-path";
+import { parseFamilyPath, parseSamplePath, samplePath } from "../../src/shared/sample-path";
 
 export type Half = "ancestors" | "descendants";
 
@@ -56,7 +56,7 @@ const id = /^[\w-]{1,64}$/;
  * the old map or canvas, with its level or place, opens the pages by branch on the same person.
  */
 export function readPlace(path: string, search: string): Place | null {
-  const found = parseSamplePath(path);
+  const found = parseSamplePath(path) ?? parseFamilyPath(path);
   if (found === null) return null;
   const query = new URLSearchParams(search);
   const idOf = (name: string): string | null => {
@@ -80,6 +80,10 @@ export function readPlace(path: string, search: string): Place | null {
   });
 }
 
+export function inFamily(): boolean {
+  return window.location.pathname.startsWith("/family/");
+}
+
 export function hrefOf(place: Place): string {
   const query = new URLSearchParams();
   if (place.screen === "tree") {
@@ -96,5 +100,11 @@ export function hrefOf(place: Place): string {
     if (place.branch !== null) query.set("branch", place.branch);
   }
   const search = query.toString();
-  return samplePath(place) + (search === "" ? "" : `?${search}`);
+  const path = samplePath(place);
+  const target = !inFamily()
+    ? path
+    : path === "/sample"
+      ? "/family/tree"
+      : path.replace("/sample/", "/family/");
+  return target + (search === "" ? "" : `?${search}`);
 }

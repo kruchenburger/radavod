@@ -12,6 +12,7 @@ import { go } from "./router";
 
 // Most people open the start page only.
 const Sample = lazy(async () => ({ default: (await import("../sample/sample")).Sample }));
+const FamilyTree = lazy(async () => ({ default: (await import("../sample/sample")).FamilyTree }));
 const Access = lazy(async () => ({ default: (await import("../access/screens")).AccessScreen }));
 const Import = lazy(async () => ({
   default: (await import("../exchange/import-table")).ImportTable,
@@ -60,6 +61,15 @@ export function Pages({ path, search }: PagesProps) {
       />
     </main>
   );
+  if (place !== null && path.startsWith("/family/")) {
+    return (
+      <Boundary fallback={problem(t("page.failed"))}>
+        <Suspense fallback={waiting}>
+          <FamilyTree place={place} />
+        </Suspense>
+      </Boundary>
+    );
+  }
   if (place !== null && isError) return problem(t("health.unreachable"));
   if (place !== null && data === null) return problem(t("health.broken"));
   if (place !== null && data === undefined) return waiting;

@@ -91,3 +91,11 @@ it.each(["POST", "PUT", "DELETE"])("takes nothing by %s", async (method) => {
 it("is still closed to data", async () => {
   expect((await app.request("/api/tree", {}, on)).status).toBe(401);
 });
+
+it("serves only the protected shell for family links even when the example is off", async () => {
+  const response = await app.request("/family/person/p1", {}, envWith("off"));
+  expect(response.status).toBe(200);
+  expect(response.headers.get("x-frame-options")).toBe("DENY");
+  expect(await response.text()).toBe(page);
+  expect((await app.request("/family/tree.json", {}, on)).status).toBe(404);
+});

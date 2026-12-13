@@ -5,7 +5,7 @@ import { useLanguage } from "../app/language";
 import { Link } from "../app/router";
 import { Foot } from "./foot";
 import classes from "./frame.module.css";
-import { branchesPlace, hrefOf, type Place, treePlace } from "./places";
+import { branchesPlace, hrefOf, inFamily, type Place, treePlace } from "./places";
 import { SearchBox } from "./search-box";
 
 type FrameProps = {
@@ -26,9 +26,18 @@ export function Frame({ place, sample, isSheet = false, children }: FrameProps) 
   return (
     <div className={classes.frame} data-screen={place.screen} data-sheet={isSheet || undefined}>
       <div className={classes.mark}>
-        <b>{t("sample.mark")}</b>
-        <span>{t("sample.note")}</span>
-        <Link href="/">{t("sample.leave")}</Link>
+        {inFamily() ? (
+          <>
+            <Link href="/family">{t("nav.members")}</Link>
+            <Link href="/account">{t("nav.account")}</Link>
+          </>
+        ) : (
+          <>
+            <b>{t("sample.mark")}</b>
+            <span>{t("sample.note")}</span>
+            <Link href="/">{t("sample.leave")}</Link>
+          </>
+        )}
       </div>
       <header className={classes.top}>
         <Link className={classes.brand} href={hrefOf(treePlace(null))}>

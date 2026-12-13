@@ -16,7 +16,9 @@
       "/join",
       "/sign-in",
       "/family",
-      "/account"
+      "/account",
+      "/family/*",
+      "/import"
     ]
   },
   "durable_objects": {

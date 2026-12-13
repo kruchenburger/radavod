@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
-import type { TreeSample, TreeSnapshot } from "../../src/shared/tree";
+import { read, sessionQuery } from "../access/session";
+import { treeSnapshotSchema, type TreeSample, type TreeSnapshot } from "../../src/shared/tree";
 import { useLanguage } from "../app/language";
 import { Message } from "../app/message";
 import { go } from "../app/router";
@@ -13,8 +14,60 @@ import { Frame } from "./frame";
 import { GenerationsScreen } from "./generations-screen";
 import { PagesScreen } from "./pages-screen";
 import { PersonScreen } from "./person-screen";
-import { hrefOf, type Place, treePlace } from "./places";
+import { inFamily, hrefOf, type Place, treePlace } from "./places";
 import { TreeScreen } from "./tree-screen";
+
+/** Private records live only while a signed-in member has a tree screen open. */
+export function FamilyTree({ place }: { place: Place }) {
+  const { t } = useLanguage();
+  const session = useQuery(sessionQuery);
+  const tree = useQuery({
+    queryKey: ["family-tree", session.data?.member],
+    enabled: !!session.data,
+    queryFn: () => read("/api/tree", treeSnapshotSchema),
+    gcTime: 0,
+    retry: false,
+    networkMode: "always",
+  });
+  const snapshot = tree.data;
+  const ready = useFonts(snapshot);
+  const out =
+    session.data === null || (tree.error as { code?: string } | null)?.code === "unauthorized";
+  useEffect(() => {
+    if (out) go("/sign-in", "replace");
+  }, [out]);
+  if (out) return null;
+  if (session.isError || tree.isError)
+    return (
+      <Frame place={place} sample={null}>
+        <Message
+          text={t("health.unreachable")}
+          action={{ label: t("page.reload"), onClick: () => window.location.reload() }}
+          isProblem
+        />
+      </Frame>
+    );
+  if (!session.data || !snapshot || !ready)
+    return (
+      <Frame place={place} sample={null}>
+        <Message text={t("tree.loading")} />
+      </Frame>
+    );
+  const start =
+    snapshot.people.find((one) => one.id === session.data?.person)?.id ?? snapshot.people[0]?.id;
+  if (!start)
+    return (
+      <Frame place={place} sample={null}>
+        <Message
+          text={t("tree.empty")}
+          {...(session.data.mayImport
+            ? { action: { label: t("import.title"), onClick: () => go("/import") } }
+            : {})}
+        />
+      </Frame>
+    );
+  return <Screens place={place} sample={{ snapshot, start, line: start }} />;
+}
 
 /** The invented family: every screen of the tree, read only. */
 export function Sample({ place }: { place: Place }) {
@@ -56,7 +109,7 @@ function Screens({ place, sample }: { place: Place; sample: TreeSample }) {
   if (place.screen === "list" && name !== null) title = `${name}, ${t("view.list")}`;
   if (place.screen === "generations" && name !== null) title = `${name}, ${t("view.generations")}`;
   useEffect(() => {
-    document.title = t("app.title", { page: title });
+    document.title = t("app.title", { page: inFamily() ? t("view.around") : title });
     return () => {
       document.title = t("app.name");
     };

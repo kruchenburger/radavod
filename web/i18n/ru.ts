@@ -217,6 +217,7 @@ export const ru = {
   "signIn.noBrowser":
     "Этот браузер не умеет входить с ключом доступа. Скопируйте ссылку и откройте её в Safari или Chrome.",
   "nav.pages": "Разделы",
+  "tree.empty": "В древе пока никого нет.",
   "nav.members": "Участники",
   "nav.account": "Учётная запись",
   "nav.import": "Импорт",
