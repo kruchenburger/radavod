@@ -17,7 +17,7 @@ async function reach(target: Locator) {
   await expect(target).toBeEnabled();
   await expectNoSideScroll(page);
   for (let step = 0; step < 100; step++) {
-    if (await target.evaluate("el => el === document.activeElement")) return;
+    if (await target.and(page.locator(":focus")).count()) return;
     await page.keyboard.press("Tab");
   }
   throw new Error("Cannot reach " + target.toString() + " by Tab");
