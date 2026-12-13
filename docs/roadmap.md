@@ -33,5 +33,6 @@ Start on a person's card and come back with a record the family can check.
 
 [Immortal Barrack](https://bessmertnybarak.com/search/) searches records of Soviet repression. Its own search puts the words in the URL fragment. Keep a direct link to the project under its [terms](https://bessmertnybarak.com/terms/).
 The [US Holocaust Memorial Museum collections](https://collections.ushmm.org/search/) accept search terms in `q`. The [Museum’s terms](https://www.ushmm.org/copyright-and-legal-information/terms-of-use) permit links without implying endorsement.
+[ePaveldas](https://www.epaveldas.lt/search) searches Lithuanian heritage collections with `term`. Section 5.1 of its [portal rules](https://www.epaveldas.lt/assets/other/PORTALO%20NAUDOJIMO%20TAISYKLES_LT_final.pdf) includes anonymous search and sharing. Link to the search only. Section 10 restricts redistributing content.
 
 Before adding another site, verify anonymous results, a repeatable query URL and permission to link. FamilySearch and JewishGen have sign-in steps. Geneteka offers surname and year links, but permission remains unverified. The same complete set of checks is still open for Memory of the People, Immortal Barrack, Ellis Island and the national portals of Belarus, Lithuania and Poland. Their catalogues may lead to a register by place without indexing individual names.

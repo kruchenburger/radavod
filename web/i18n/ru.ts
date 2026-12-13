@@ -311,6 +311,7 @@ export const ru = {
   "archive.hint": "Попробуйте фамилию при рождении или имя без отчества. Написание можно менять.",
   "archive.barak": "Бессмертный барак",
   "archive.ushmm": "Музей Холокоста США",
+  "archive.epaveldas": "Литва · ePaveldas",
   "archive.add": "Записать находку",
   "archive.source": "Название источника",
   "archive.repository": "Архив",

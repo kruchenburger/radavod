@@ -5,6 +5,7 @@ const archives = [
   { id: "nara", url: "https://catalog.archives.gov/search", field: "q" },
   { id: "barak", url: "https://bessmertnybarak.com/search/", field: "query" },
   { id: "ushmm", url: "https://collections.ushmm.org/search/", field: "q" },
+  { id: "epaveldas", url: "https://www.epaveldas.lt/search", field: "term" },
 ] as const;
 
 export function archiveLinks(query: string) {
