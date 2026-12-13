@@ -98,6 +98,13 @@ it("records and edits shared places atomically with undo and restoration", async
   const undo = { epoch, version: edited.version, target: edited.version };
   expect((await editor.call("POST", "/api/history/undo", { body: undo })).status).toBe(204);
   expect((await view()).places).toEqual(made.places);
+  const second = await Family.withRoles();
+  const copy = await (await keeper.call("POST", "/api/copy")).json();
+  expect((await second.keeper.call("POST", "/api/copy/restore", { body: copy })).status).toBe(204);
+  const imported = placesResponse.parse((await second.reader.json("GET", path)).body);
+  expect(imported.places).toEqual(made.places);
+  expect(imported.events).toEqual(edited.events);
+  expect(await (await second.keeper.call("POST", "/api/copy")).json()).toEqual(copy);
   const restore = { ...undo, version: edited.version + 1 };
   expect((await keeper.call("POST", "/api/history/restore", { body: restore })).status).toBe(204);
   expect((await view()).places).toEqual(edited.places);
