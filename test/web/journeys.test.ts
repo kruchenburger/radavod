@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 import { parseFuzzyDate } from "../../src/kernel/fuzzy-date";
 import { journeys } from "../../web/maps/journeys";
+import { overlay } from "../../web/maps/overlay";
 
 const people = [
   { id: "a", branch: "oak" },
@@ -32,17 +33,44 @@ it("draws separate journeys within a branch and never connects across the chosen
   ];
   const result = journeys(tree, { places, events }, { branch: "oak" });
   expect(result.points).toEqual([
-    { ...home, branch: 2 },
+    { ...home, branch: 2, share: 0.5 },
     { ...port, branch: 2 },
-    { ...port, branch: 2, previous: home },
+    { ...port, branch: 2, previous: home, share: 0.5 },
   ]);
   expect(result.years).toEqual([1890, 1910]);
-  expect(journeys(tree, { places, events }, { person: "a", from: 1900 }).points).toEqual([
-    { ...port, branch: 2 },
-  ]);
+  expect(journeys(tree, { places, events }, { person: "a", from: 1900 }).points).toEqual([port]);
+  expect(journeys(tree, { places, events }, {}).points.every((p) => p.branch === undefined)).toBe(
+    true,
+  );
   expect(
     journeys(tree, { places, events }, { branch: null }).rows.map((row) => row.person),
   ).toEqual(["c"]);
+});
+
+it("gives one well documented relative the same say in the opening view as everyone else", () => {
+  const far = Array.from({ length: 20 }, () => ({ lat: 45, lon: -66, share: 1 / 20 }));
+  expect(overlay([...far, home, home, port, home, port]).focus).toEqual([home, port]);
+});
+
+it("combines repeated paths in either direction and ignores stationary events", () => {
+  const { dots, lines } = overlay([
+    home,
+    { ...port, previous: home },
+    { ...home, previous: port },
+    { ...home, previous: home },
+  ]);
+  expect(dots).toEqual([home, port]);
+  expect(lines).toEqual([{ start: home, end: port, count: 2 }]);
+});
+
+it("opens on the main cluster while keeping the distant stop and the whole route", () => {
+  const far = { lat: 45, lon: -66, previous: home };
+  const result = overlay([home, home, port, port, home, far]);
+  expect(result.focus).toEqual([home, port]);
+  expect(result.dots).toHaveLength(3);
+  expect(result.lines).toHaveLength(1);
+  expect(overlay([home, far]).focus).toHaveLength(2);
+  expect(overlay([]).focus).toEqual([]);
 });
 
 it("keeps ambiguous order, variants and missing places in the list without inventing a route", () => {

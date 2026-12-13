@@ -1,7 +1,8 @@
-import { Button, Checkbox, Group, NativeSelect, Stack } from "@mantine/core";
+import { Button, Checkbox, NativeSelect, RangeSlider } from "@mantine/core";
 import { useMemo, useState } from "react";
 import { asRefusal, textOf } from "../access/errors";
 import { useLanguage } from "../app/language";
+import classes from "./journey.module.css";
 import { journeys } from "../maps/journeys";
 import { MapPanel } from "../maps/map-panel";
 import { useData } from "./data";
@@ -40,69 +41,81 @@ export default function JourneyScreen({ person, branch }: Selection) {
   };
   const subject = person && people.get(person);
   return (
-    <Stack gap="sm" style={{ maxWidth: "64rem", margin: "auto", overflowWrap: "anywhere" }}>
-      {subject ? (
-        <h2>{words.name(subject)}</h2>
-      ) : (
-        <NativeSelect
-          label={t("journey.branch")}
-          value={chosen === undefined ? "" : (chosen ?? "-")}
-          onChange={(e) => {
-            const key = e.currentTarget.value;
-            setChosen(key === "-" ? null : key || undefined);
-          }}
-        >
-          <option value="">{t("journey.all")}</option>
-          {snapshot.branches.map((b) => (
-            <option key={b.id} value={b.id}>
-              {words.page(b.id)}
-            </option>
-          ))}
-          <option value="-">{words.page(null)}</option>
-        </NativeSelect>
-      )}
-      <Checkbox
-        label={t("journey.home")}
-        checked={residences}
-        onChange={(e) => {
-          setResidences(e.currentTarget.checked);
-        }}
-      />
-      {years && years[0] !== years[1] && (
-        <Group grow>
-          <label>
-            {t("journey.from")} {from ?? years[0]}
-            <input
-              style={{ width: "100%" }}
-              type="range"
-              min={years[0]}
-              max={years[1]}
-              value={from ?? years[0]}
-              onChange={(e) => setFrom(Math.min(e.currentTarget.valueAsNumber, to ?? years[1]))}
-            />
-          </label>
-          <label>
-            {t("journey.to")} {to ?? years[1]}
-            <input
-              style={{ width: "100%" }}
-              type="range"
-              min={years[0]}
-              max={years[1]}
-              value={to ?? years[1]}
-              onChange={(e) => setTo(Math.max(e.currentTarget.valueAsNumber, from ?? years[0]))}
-            />
-          </label>
-          <Button variant="subtle" onClick={reset}>
-            {t("journey.reset")}
-          </Button>
-        </Group>
-      )}
-      <p>{t("journey.about")}</p>
-      {points.length > 0 && <MapPanel points={points} />}
+    <div className={classes.page}>
+      <div className={classes.layout}>
+        <div className={classes.filters}>
+          {subject ? (
+            <h2>{words.name(subject)}</h2>
+          ) : (
+            <NativeSelect
+              label={t("journey.branch")}
+              value={chosen === undefined ? "" : (chosen ?? "-")}
+              onChange={(e) => {
+                const key = e.currentTarget.value;
+                setChosen(key === "-" ? null : key || undefined);
+              }}
+            >
+              <option value="">{t("journey.all")}</option>
+              {snapshot.branches.map((b) => (
+                <option key={b.id} value={b.id}>
+                  {words.page(b.id)}
+                </option>
+              ))}
+              <option value="-">{words.page(null)}</option>
+            </NativeSelect>
+          )}
+          <Checkbox
+            color="var(--action)"
+            iconColor="var(--on-action)"
+            label={t("journey.home")}
+            checked={residences}
+            onChange={(e) => {
+              setResidences(e.currentTarget.checked);
+            }}
+          />
+          {years && years[0] !== years[1] && (
+            <div>
+              <div className={classes.period}>
+                <span>
+                  {from ?? years[0]} – {to ?? years[1]}
+                </span>
+                <Button variant="subtle" onClick={reset}>
+                  {t("journey.reset")}
+                </Button>
+              </div>
+              <RangeSlider
+                className={classes.range}
+                color="var(--action)"
+                label={null}
+                thumbSize={20}
+                min={years[0]}
+                max={years[1]}
+                minRange={0}
+                pushOnOverlap={false}
+                thumbFromLabel={t("journey.from")}
+                thumbToLabel={t("journey.to")}
+                value={[from ?? years[0], to ?? years[1]]}
+                onChange={([a, b]) => {
+                  setFrom(a === years[0] ? undefined : a);
+                  setTo(b === years[1] ? undefined : b);
+                }}
+              />
+            </div>
+          )}
+        </div>
+        <div className={classes.map}>
+          {points.length > 0 ? (
+            <MapPanel points={points} />
+          ) : (
+            rows.length > 0 && <p>{t("journey.list")}</p>
+          )}
+        </div>
+        <p className={classes.about}>{t("journey.about")}</p>
+      </div>
       {rows.length === 0 ? (
         <p>{t("journey.empty")}</p>
       ) : (
-        <ol>
+        <ol className={classes.events}>
           {rows.map((row) => {
             const who = people.get(row.person);
             if (!who) return null;
@@ -116,8 +129,10 @@ export default function JourneyScreen({ person, branch }: Selection) {
                 {event.affiliation && ", " + event.affiliation}
                 <div>
                   {words.name(who)} ·{" "}
-                  <span style={{ color: words.ink(who.branch) }}>{words.page(who.branch)}</span> ·{" "}
-                  {t(kinds.get(event.kind) ?? "place.other")}
+                  <span style={chosen ? { color: words.ink(who.branch) } : undefined}>
+                    {words.page(who.branch)}
+                  </span>{" "}
+                  · {t(kinds.get(event.kind) ?? "place.other")}
                 </div>
                 {!event.main && <span>{t("record.older")} · </span>}
                 {uncertain.has(row) && <span>{t("journey.uncertain")}</span>}
@@ -127,6 +142,6 @@ export default function JourneyScreen({ person, branch }: Selection) {
           })}
         </ol>
       )}
-    </Stack>
+    </div>
   );
 }

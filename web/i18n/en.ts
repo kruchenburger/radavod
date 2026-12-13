@@ -13,7 +13,8 @@ export const en = {
   "journey.empty": "No places are known for this period.",
   "journey.reset": "All years",
   "journey.about":
-    "Branches use their current members. Lines join one person’s places in date order. The actual route is unknown. Events without a year stay in the list for every period.",
+    "Branches show current members. Lines join places in date order. Thicker lines mean more journeys between them. The exact route is unknown. Undated events stay in the list.",
+  "tiles.all": "Show all places",
   "journey.uncertain": "Order unknown",
   "journey.list": "List only",
   "tiles.open": "Open map",
