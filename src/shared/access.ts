@@ -181,7 +181,7 @@ export const logAnswer = z.strictObject({
   log: z.array(
     z.strictObject({
       at: z.int(),
-      kind: z.enum(["sign-in", "recovery"]),
+      kind: z.enum(["sign-in", "recovery", "mcp"]),
       member: memberIdSchema,
       credential: z.string().nullable(),
       by: memberIdSchema.nullable(),

@@ -436,6 +436,7 @@ export const ru = {
   "invite.recoveryWithdrawn": "Ссылка для восстановления отозвана",
   "invite.recoverySpent": "{name}: ссылка для восстановления, использована {date}",
   "invite.none": "Действующих ссылок нет.",
+  "log.claude": "Запрос через Claude ({name})",
   "log.title": "Журнал входов",
   "log.signIn": "Вход: {name}, {country}",
   "log.recovery": "{name}: ссылка для восстановления, хранитель {by}",

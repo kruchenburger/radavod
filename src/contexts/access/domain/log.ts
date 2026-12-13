@@ -6,7 +6,7 @@ import type { MemberId } from "../../../kernel/id";
  */
 export type LogEntry = {
   at: number;
-  kind: "sign-in" | "recovery";
+  kind: "sign-in" | "recovery" | "mcp";
   member: MemberId;
   credential: string | null;
   /** Who gave a recovery link. */

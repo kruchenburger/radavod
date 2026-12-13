@@ -424,6 +424,7 @@ export const en = {
   "invite.recoveryWithdrawn": "Recovery link withdrawn",
   "invite.recoverySpent": "{name}: recovery link, used {date}",
   "invite.none": "No active links.",
+  "log.claude": "Claude request by {name}",
   "log.title": "Sign-in log",
   "log.signIn": "{name} signed in, {country}",
   "log.recovery": "Recovery link for {name}, made by {by}",
