@@ -101,3 +101,14 @@ it("serves only the protected shell for family links even when the example is of
   expect(await response.text()).toBe(page);
   expect((await app.request("/family/tree.json", {}, on)).status).toBe(404);
 });
+
+it.each([
+  ["https://tiles.example/style.json", "https://tiles.example/style.json"],
+  ["off", null],
+  ["http://tiles.example/style.json", null],
+  ["https://tiles.example/style.json?key=example", null],
+  ["https://user@tiles.example/style.json", null],
+])("offers only a public HTTPS map style or disables tiles (%s)", async (value, expected) => {
+  const res = await app.request("/config", {}, { ...envWith("off"), MAP_STYLE: value });
+  expect(await res.json()).toEqual({ sample: false, mapStyle: expected });
+});
