@@ -921,10 +921,11 @@ test("reports first load without the map, person, editing, import or history rou
  return {jsBytes:resources.reduce((sum,e)=>sum+e.decodedBodySize,0), fcpMs:performance.getEntriesByName("first-contentful-paint")[0]?.startTime, treeReadyMs:performance.now()};
  })()`);
   console.log("Sample first load", metrics, [...scripts]);
+  // The kernel name-form module is needed by search on the tree itself.
   expect(scripts.size).toBeGreaterThan(0);
   expect(
     [...scripts].filter((path) =>
-      /\/(tiles|maplibre-gl-worker|journey-screen|person-screen|person-form|history|import-table|trash|members|name-form)-/.test(
+      /\/(tiles|maplibre-gl-worker|journey-screen|person-screen|person-form|history|import-table|trash|members)-/.test(
         path,
       ),
     ),
