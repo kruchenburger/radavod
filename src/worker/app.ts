@@ -7,6 +7,7 @@ import { parseSamplePath, SAMPLE_FILE } from "../shared/sample-path";
 import { type Api, gate } from "./auth";
 import type { Env } from "./env";
 import { exchangeRoutes } from "./routes/exchange";
+import { historyRoutes } from "./routes/history";
 import { memberRoutes } from "./routes/members";
 import { signInRoutes } from "./routes/sign-in";
 import { treeRoutes } from "./routes/tree";
@@ -21,6 +22,7 @@ signInRoutes(app);
 memberRoutes(app);
 exchangeRoutes(app);
 treeRoutes(app);
+historyRoutes(app);
 // Whatever else a member asks of `/api` is not there yet.
 app.all("/api/*", (c) => c.json({ error: "not-found" }, 404));
 

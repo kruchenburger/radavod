@@ -5,6 +5,10 @@ import type { WritePersonInput } from "../shared/people";
 import type { MemberId } from "../kernel/id";
 import type { Result } from "../kernel/result";
 import { type ImportTableError, importTable } from "../scenarios/import-table";
+import { restoreTo } from "../scenarios/restore-to";
+import { undo } from "../scenarios/undo";
+import type { HistoryInput } from "../shared/history";
+import { snapshotOf } from "../shared/snapshot";
 import type { Ledger } from "../scenarios/erase";
 import { type Changes, type Packed, snapshotsOf, type TreeSnapshots } from "../scenarios/snapshot";
 import { type UnitOfWork, unitOfWork } from "../scenarios/unit-of-work";
@@ -80,6 +84,40 @@ export class FamilyTree extends DurableObject<Env> {
     );
     // The aggregates it changed are thousands: the browser asks the tree again.
     return done.ok ? { ok: true, value: done.value.value } : done;
+  }
+
+  historyPage(before: number | undefined) {
+    const version = this.unitOfWork.read((c) => c.history.last());
+    const entries = this.versions
+      .entries({ before: before ?? version + 1, limit: 25 })
+      .map(({ number, at, scenario, title }) => ({ number, at, scenario, title }));
+    return { epoch: this.versions.epoch(), version, entries };
+  }
+
+  async previewVersion(input: HistoryInput) {
+    if (!this.#isCurrent(input)) return null;
+    const state = await this.versions.at(input.target);
+    if (!state || !this.#isCurrent(input)) return null;
+    return snapshotOf(state, { version: input.target, epoch: input.epoch });
+  }
+
+  #isCurrent(input: HistoryInput) {
+    return (
+      this.versions.epoch() === input.epoch &&
+      this.unitOfWork.read((c) => c.history.last()) === input.version
+    );
+  }
+
+  changeHistory(action: "undo" | "restore", input: HistoryInput, actor: MemberId, now: number) {
+    if (!this.#isCurrent(input)) return { ok: false, error: { code: "stale-version" } } as const;
+    const run = action === "undo" ? undo : restoreTo;
+    const result = this.unitOfWork.run<object, { code: string }>(
+      { actor, now, scenario: action, expected: {} },
+      (c) => run(c, input.target),
+    );
+    return result.ok
+      ? ({ ok: true } as const)
+      : ({ ok: false, error: { code: result.error.code } } as const);
   }
 
   /** Makes the snapshot after edits, so that opening the tree only reads it. */
