@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 import type { TreeCopy } from "../../src/shared/copy";
 import table from "../exchange/family-table.csv?raw";
+import { readTree } from "./read-tree";
 import { Family } from "./family";
 
 it("moves history between fresh installations without transferring membership or partially applying a broken copy", async () => {
@@ -42,4 +43,40 @@ it("moves history between fresh installations without transferring membership or
   expect((await second.keeper.call("POST", restore, { body: copy })).status).toBe(409);
   const again = await second.keeper.json("POST", path);
   expect(again.body).toEqual(copy);
+});
+
+it("carries a cited date and a trashed person through restoration", async () => {
+  const { keeper } = await Family.withRoles();
+  const second = await Family.withRoles();
+  await keeper.call("POST", "/api/import/table", { body: { text: table } });
+  const { epoch, people } = await readTree(keeper);
+  const person = people[0]!.id;
+  expect(
+    (
+      await keeper.call("POST", "/api/records", {
+        body: { person, epoch, version: 1, kind: "birth", date: "1891", source: "Family notebook" },
+      })
+    ).status,
+  ).toBe(201);
+  expect(
+    (await keeper.call("POST", "/api/trash/move", { body: { person, epoch, version: 2 } })).status,
+  ).toBe(204);
+  const copy = await (await keeper.call("POST", "/api/copy")).json();
+  expect(JSON.stringify(copy)).not.toContain(
+    (await keeper.json("GET", "/api/session")).body.member,
+  );
+  expect((await second.keeper.call("POST", "/api/copy/restore", { body: copy })).status).toBe(204);
+  expect(await (await second.keeper.call("POST", "/api/copy")).json()).toEqual(copy);
+  const head = await readTree(second.keeper);
+  expect(
+    (
+      await second.keeper.call("POST", "/api/trash/restore", {
+        body: { person, epoch: head.epoch, version: 3 },
+      })
+    ).status,
+  ).toBe(204);
+  const records = await second.keeper.call("GET", "/api/records/" + person);
+  expect(await records.json()).toContainEqual(
+    expect.objectContaining({ date: "1891", sources: ["Family notebook"] }),
+  );
 });
