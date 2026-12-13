@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- Signed-in family members can read the current tree at `GET /api/tree`. The response tells browsers and shared caches not to store it.
 - A Worker with two Durable Objects, one for the tree and one for sign-in, and `/health`, which reports both.
 - A start page in Russian and English, in a light and a dark theme.
 - The look of the site, described in `docs/design.md`.
