@@ -1,0 +1,105 @@
+import { lastDay, sortKey } from "../../src/kernel/fuzzy-date";
+import type { PlaceView } from "../../src/shared/place-view";
+import type { TreeBranch, TreePerson } from "../../src/shared/tree";
+import type { Point, Stop } from "./map-panel";
+
+type Tree = {
+  people: Pick<TreePerson, "id" | "branch">[];
+  branches: Pick<TreeBranch, "id" | "color">[];
+};
+type Event = PlaceView["events"][number];
+type Filters = {
+  branch?: string | null;
+  person?: string;
+  from?: number;
+  to?: number;
+  residences?: boolean;
+};
+type Row<E> = {
+  event: E;
+  person: string;
+  point: Point | null;
+  first: number;
+  last: number;
+  year: number | null;
+};
+
+/** A branch contains individual paths. Nothing links one relative's stops to another's. */
+export function journeys<E extends Event>(
+  tree: Tree,
+  view: { places: Pick<PlaceView["places"][number], "id" | "coordinates">[]; events: E[] },
+  filter: Filters,
+) {
+  const people = new Map(tree.people.map((p) => [p.id, p.branch]));
+  const inks = new Map(tree.branches.map((b) => [b.id, b.color]));
+  const places = new Map(view.places.map((p) => [p.id, p.coordinates]));
+  const rows: Row<E>[] = [];
+  let min = Infinity,
+    max = -Infinity;
+  for (const event of view.events) {
+    if (filter.residences && event.kind !== "residence") continue;
+    const { date } = event;
+    const parsed = date?.parsed;
+    const year = parsed?.from.year ?? null;
+    const end = parsed?.to?.year ?? year;
+    if (year !== null && end !== null) {
+      min = Math.min(min, year);
+      max = Math.max(max, end);
+      const before = parsed?.qualifier === "before";
+      const after = parsed?.qualifier === "after";
+      if (
+        filter.from !== undefined &&
+        !after &&
+        end - Number(before && !parsed?.from.month) < filter.from
+      )
+        continue;
+      if (
+        filter.to !== undefined &&
+        !before &&
+        year + Number(after && !parsed?.from.month) > filter.to
+      )
+        continue;
+    }
+    for (const person of event.people) {
+      const branch = people.get(person);
+      if (branch === undefined || (filter.person !== undefined && person !== filter.person))
+        continue;
+      if (filter.branch !== undefined && branch !== filter.branch) continue;
+      rows.push({
+        event,
+        person,
+        point: places.get(event.place) ?? null,
+        year,
+        first: (date && sortKey(date)) ?? (parsed ? -Infinity : Infinity),
+        last: (date && lastDay(date)) ?? Infinity,
+      });
+    }
+  }
+  rows.sort((a, b) => a.first - b.first || a.last - b.last);
+  const points: Stop[] = [];
+  const uncertain = new Set<Row<E>>();
+  const previous = new Map<string, Row<E>>();
+  // Mark both ends of each overlap, including spans containing several shorter dates.
+  for (const row of rows) {
+    if (!row.event.main || row.year === null) continue;
+    const prior = previous.get(row.person);
+    if (prior && prior.last >= row.first) {
+      uncertain.add(prior);
+      uncertain.add(row);
+    }
+    if (!prior || prior.last < row.last) previous.set(row.person, row);
+  }
+  previous.clear();
+  for (const row of rows) {
+    if (!row.event.main || row.year === null) continue;
+    const prior = previous.get(row.person);
+    previous.set(row.person, row);
+    if (!row.point) continue;
+    const branch = inks.get(people.get(row.person) ?? "") ?? -1;
+    const point: Stop = { ...row.point, branch };
+    if (prior?.point && !uncertain.has(prior) && !uncertain.has(row)) point.previous = prior.point;
+    points.push(point);
+  }
+  const years: [number, number] | null = min <= max ? [min, max] : null;
+  return { rows, points, years, uncertain };
+}
