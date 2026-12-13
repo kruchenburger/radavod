@@ -185,7 +185,7 @@ const familySchema = z.strictObject({ name: z.string() }) satisfies z.ZodType<Fa
 
 const logSchema = z.strictObject({
   at: time,
-  kind: z.enum(["sign-in", "recovery"]),
+  kind: z.enum(["sign-in", "recovery", "mcp"]),
   member: memberIdSchema,
   credential: text.nullable(),
   by: memberIdSchema.nullable(),

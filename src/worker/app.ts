@@ -1,3 +1,4 @@
+import { mcpRoutes } from "./routes/mcp";
 import { oauthRoutes } from "./routes/oauth";
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
@@ -37,6 +38,7 @@ app.use("/api/*", gate);
 signInRoutes(app);
 memberRoutes(app);
 oauthRoutes(app);
+mcpRoutes(app);
 exchangeRoutes(app);
 treeRoutes(app);
 historyRoutes(app);

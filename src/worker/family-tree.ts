@@ -1,3 +1,4 @@
+import { researchSearch } from "./research-search";
 import { DurableObject } from "cloudflare:workers";
 import { migrate } from "../contexts/history";
 import { writePerson } from "../scenarios/write-person";
@@ -53,6 +54,17 @@ export class FamilyTree extends DurableObject<Env> {
     this.snapshots = snapshotsOf(ctx.storage, this.unitOfWork);
     const access = () => stubFor(env.ACCESS, FAMILY_ID, env);
     this.ledger = { remember: (ids) => access().remember(ids), all: () => access().erased() };
+  }
+
+  searchResearch(policy: { year: number; includeLiving: boolean }, input: unknown) {
+    const epoch = this.versions.epoch();
+    return this.unitOfWork.read((c) =>
+      researchSearch(
+        snapshotOf(c.history.state(), { version: c.history.last(), epoch }),
+        policy,
+        input,
+      ),
+    );
   }
 
   ping(): "ok" {

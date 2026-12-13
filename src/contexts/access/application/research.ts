@@ -64,6 +64,14 @@ export function researchOver(store: AccessStore, grants: Grants) {
       const access = permission(store, grants.sharing(), grant, now);
       if (!access) return null;
       grants.save({ ...grant, lastUsed: now });
+      store.log({
+        kind: "mcp",
+        at: now,
+        member: grant.member,
+        credential: grant.credential,
+        country: null,
+        by: null,
+      });
       return access;
     },
     connections(member: MemberId, now: number) {

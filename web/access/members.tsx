@@ -461,9 +461,11 @@ function Log({ whoIs }: { whoIs: (id: string | null) => string }) {
               <li key={`${entry.at} ${i}`} className={classes.row}>
                 <span className={classes.meta}>{dateOf(locale, entry.at)}</span>
                 <span>
-                  {entry.kind === "sign-in"
-                    ? t("log.signIn", { name, country })
-                    : t("log.recovery", { name, by: whoIs(entry.by) })}
+                  {entry.kind === "mcp"
+                    ? t("log.claude", { name })
+                    : entry.kind === "sign-in"
+                      ? t("log.signIn", { name, country })
+                      : t("log.recovery", { name, by: whoIs(entry.by) })}
                 </span>
               </li>
             );
