@@ -24,3 +24,13 @@ export type { LogEntry } from "./domain/log";
 export type { AccessReader, Change, Member, NewMember } from "./domain/member";
 export { type Action, can, type Role } from "./domain/rights";
 export type { Session, Signed } from "./domain/session";
+
+export { researchOver } from "./application/research";
+export { sqliteGrants } from "./adapters/sqlite-grants";
+export {
+  type Approval,
+  type Sharing,
+  type Pair,
+  type Exchange,
+  tokenSeconds,
+} from "./domain/research";

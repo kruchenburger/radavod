@@ -296,6 +296,8 @@ describe("the tables of access", () => {
           "access_credential",
           "access_erased",
           "access_family",
+          "access_sharing",
+          "access_grant",
           "access_invitation",
           "access_log",
           "access_member",
@@ -389,4 +391,112 @@ describe("the tables of access", () => {
       );
     });
   });
+});
+
+describe("delegated research access", () => {
+  it("binds a one-use code to a passkey, consent and PKCE, rotates refresh tokens and revokes", async () => {
+    const stub = objectOf();
+    const now = Date.now();
+    await twoKeepers(stub, now);
+    const ann = member("ann");
+    const bob = member("bob");
+    const off = { enabled: false, includeLiving: false };
+    const on = { ...off, enabled: true };
+    expect(await stub.sharing()).toEqual(off);
+    expect(await stub.configureSharing(ann, on)).toBe(true);
+    await stub.signIn({ hash: "session", credential: "ann-1", now, country: null });
+    const request = {
+      session: "session",
+      id: "grant",
+      client: "client",
+      redirect: "https://example.org",
+      challenge: "proof",
+      code: "one",
+      write: true,
+      includeLiving: false,
+    };
+    const pair = { token: "access", refresh: "refresh" };
+    const exchange = {
+      client: "client",
+      redirect: request.redirect,
+      challenge: "proof",
+      code: "one",
+    };
+    expect(await stub.approveResearch({ ...request, includeLiving: true }, now)).toBe(false);
+    expect(await stub.approveResearch(request, now)).toBe(true);
+    expect(await stub.exchangeResearch({ ...exchange, challenge: "wrong" }, pair, now)).toBe(false);
+    expect(await stub.exchangeResearch(exchange, pair, now)).toBe(true);
+    expect(await stub.exchangeResearch(exchange, pair, now)).toBe(false);
+    expect(await stub.useResearch("access", now)).toEqual({
+      member: ann,
+      write: true,
+      includeLiving: false,
+    });
+    expect(await stub.connections(ann, now)).toEqual([
+      { id: "grant", redirect: request.redirect, lastUsed: now, write: true, includeLiving: false },
+    ]);
+    expect(await stub.connections(bob, now)).toEqual([]);
+    await stub.disconnect(bob, "grant");
+    const refresh = { client: "client", refresh: "refresh" };
+    expect(await stub.exchangeResearch(refresh, { token: "second", refresh: "rotated" }, now)).toBe(
+      true,
+    );
+    expect(await stub.useResearch("access", now)).toBeNull();
+    expect(await stub.exchangeResearch(refresh, pair, now)).toBe(false);
+    expect(await stub.useResearch("second", now)).not.toBeNull();
+    await stub.disconnect(ann, "grant");
+    expect(await stub.useResearch("second", now)).toBeNull();
+    expect(await stub.exchangeResearch({ client: "client", refresh: "rotated" }, pair, now)).toBe(
+      false,
+    );
+  });
+});
+
+it("never expands consent and ends access on recovery or a family opt-out", async () => {
+  const stub = objectOf();
+  const now = Date.now();
+  await twoKeepers(stub, now);
+  const ann = member("ann"),
+    bob = member("bob");
+  const on = { enabled: true, includeLiving: false };
+  const request = {
+    session: "session",
+    id: "grant",
+    client: "client",
+    redirect: "https://example.org",
+    challenge: "proof",
+    code: "one",
+    write: true,
+    includeLiving: false,
+  };
+  const pair = { token: "access", refresh: "refresh" };
+  const input = { client: "client", redirect: request.redirect, challenge: "proof", code: "one" };
+  await stub.signIn({ hash: "session", credential: "ann-1", now, country: null });
+  expect(await stub.approveResearch(request, now)).toBe(false);
+  await stub.configureSharing(bob, on);
+  await stub.approveResearch(request, now);
+  expect(await stub.exchangeResearch(input, pair, now + 300000)).toBe(false);
+  expect(await stub.exchangeResearch(input, pair, now)).toBe(true);
+  await stub.configureSharing(bob, { enabled: true, includeLiving: true });
+  await stub.changeRole(bob, ann, "reader", now);
+  expect(await stub.configureSharing(ann, on)).toBe(false);
+  expect(await stub.useResearch("access", now)).toEqual({
+    member: ann,
+    write: false,
+    includeLiving: false,
+  });
+  expect(await stub.useResearch("access", now + 3600000)).toBeNull();
+  await stub.recover(bob, { id: "recovery", hash: "recovery-hash", member: ann, now });
+  expect(await stub.useResearch("access", now)).toBeNull();
+  expect(await stub.exchangeResearch({ client: "client", refresh: "refresh" }, pair, now)).toBe(
+    false,
+  );
+  await stub.signIn({ hash: "second", credential: "bob-1", now, country: null });
+  await stub.configureSharing(bob, on);
+  expect(
+    await stub.approveResearch({ ...request, session: "second", id: "other", code: "other" }, now),
+  ).toBe(true);
+  await stub.configureSharing(bob, { ...on, enabled: false });
+  await stub.configureSharing(bob, on);
+  expect(await stub.exchangeResearch({ ...input, code: "other" }, pair, now)).toBe(false);
 });
