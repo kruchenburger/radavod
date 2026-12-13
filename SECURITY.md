@@ -12,7 +12,7 @@ When the problem is fixed, we publish an advisory and name you in it, unless you
 
 ## Versions
 
-The first release candidate is `1.0.0-rc.1`. Security fixes go to `main`. Include your commit and the version reported by `/health` when reporting a problem. There is no supported stable release yet.
+The current release candidate is `1.1.0-rc.1`. Security fixes go to `main`. Include your commit and the version reported by `/health` when reporting a problem. There is no supported stable release yet.
 
 ## What counts
 
