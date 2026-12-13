@@ -50,7 +50,7 @@ export function stateOf(family: ExampleFamily, idOf: IdOf = (_kind, id) => id): 
       color: color - 1,
     };
   }
-  for (const { id, names, affiliations } of family.places) {
+  for (const { id, names, affiliations, coordinates } of family.places) {
     state[`place/${idOf("place", id)}`] = {
       names: names.map(({ text, language, from, to }) => ({
         text,
@@ -61,7 +61,7 @@ export function stateOf(family: ExampleFamily, idOf: IdOf = (_kind, id) => id): 
         name: name.ru,
         period: periodOf(from, to),
       })),
-      coordinates: null,
+      coordinates,
     };
   }
   const lives = new Map<string, FamilyEvent[]>();

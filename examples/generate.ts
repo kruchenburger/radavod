@@ -135,11 +135,11 @@ class Chronicle {
       }),
       lastCouple: this.#unionId(lastCouple),
       events: this.#writeEvents(),
-      places: places.map(({ names, affiliations }, i) => ({
+      places: places.map(({ names, affiliations, coordinates }, i) => ({
         id: `l${i + 1}`,
         names: names.map((name) => ({ ...name })),
         affiliations: affiliations.map((period) => ({ ...period, name: { ...period.name } })),
-        coordinates: null,
+        coordinates: coordinates && { ...coordinates },
       })),
       sources: sources.map(({ kind, title }, i) => ({ id: `s${i + 1}`, kind, title })),
       citations: this.#citations,
@@ -233,6 +233,28 @@ class Chronicle {
     for (const union of this.#tree.unions) this.#writeUnion(union);
     this.#addVersions();
     this.#forgetDates();
+    // Append invented moves without changing the random stream or earlier event identifiers.
+    const shown = new Set<number>();
+    for (const person of this.#tree.people) {
+      const { branch, birth } = person;
+      if (branch === null || shown.has(branch) || birth < 1880) continue;
+      const { death, left } = this.#life(person);
+      const move = left ?? birth + 24;
+      if (move + 1 >= (death ?? thisYear)) continue;
+      shown.add(branch);
+      for (const year of [move - 3, move + 1]) {
+        this.#events.push({
+          id: "e" + (this.#events.length + 1),
+          kind: "residence",
+          date: yearDate(year),
+          place: placeId(year < move ? branch : left === null ? town : port),
+          participants: [{ person: this.#id(person), role: "principal" }],
+          union: null,
+          main: true,
+          certainty: "hypothesis",
+        });
+      }
+    }
     return this.#events;
   }
 
