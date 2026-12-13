@@ -7,6 +7,12 @@
   white-space: nowrap;
 }
 
+/* Keep glyphs at the scale of their measured rem positions, including on mobile. */
+.lines {
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
+}
+
 .lines > span {
   position: absolute;
   white-space: pre;
