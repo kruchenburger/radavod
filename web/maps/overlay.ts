@@ -19,7 +19,8 @@ export function overlay(stops: Stop[]) {
   }
   const dots = [...locations.values()];
   const lines = [...segments.values()];
-  return { dots, lines, focus: central(dots, stops) };
+  const focus = stops[0]?.branch === undefined ? central(dots, stops) : dots;
+  return { dots, lines, focus };
 }
 
 /** Keep the full extent unless a small minority is far beyond the main group.
