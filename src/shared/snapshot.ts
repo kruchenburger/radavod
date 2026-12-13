@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { type FuzzyDate, sortKey } from "../kernel/fuzzy-date";
+import { read } from "./read-state";
 import type { Patch, State } from "./reverse";
 import type {
   TreeBranch,
@@ -238,11 +239,4 @@ function unionsIn(value: unknown): unknown[] {
 function split(aggregate: string): [string, string | undefined] {
   const at = aggregate.indexOf("/");
   return at < 0 ? [aggregate, undefined] : [aggregate.slice(0, at), aggregate.slice(at + 1)];
-}
-
-/** A value of the state that is not what was written is the fault of the code. */
-function read<T>(key: string, schema: z.ZodType<T>, value: unknown): T {
-  const parsed = schema.safeParse(value);
-  if (!parsed.success) throw new Error(`corrupt-state ${key}`);
-  return parsed.data;
 }
