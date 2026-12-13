@@ -14,7 +14,8 @@ import { PersonForm } from "./person-form";
 import { KinList } from "./kin-list";
 import { lastTree } from "./last-tree";
 import classes from "./person-screen.module.css";
-import { branchesPlace, hrefOf, treePlace } from "./places";
+import { Records } from "./records";
+import { branchesPlace, hrefOf, treePlace, inFamily } from "./places";
 
 export function PersonScreen({ person: id }: { person: string }) {
   const { t } = useLanguage();
@@ -70,7 +71,10 @@ export function PersonScreen({ person: id }: { person: string }) {
           <h2>{t("card.kin")}</h2>
           <KinList person={id} hrefFor={(person) => ({ screen: "person", person })} />
         </section>
-        <Names person={person} />
+        <div>
+          <Names person={person} />
+          {inFamily() && <Records person={id} />}
+        </div>
       </div>
       {mayEdit && (
         <MoveToTrash

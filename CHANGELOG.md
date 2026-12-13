@@ -39,6 +39,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - Editors and keepers can start with one person, add relatives on a person card and change the name shown while keeping the previous spelling.
 
+- Person cards show dates of birth and death with their sources. A new date becomes the main version and earlier versions stay visible.
+
 ### Changed
 
 - The language is chosen with RU and EN, the same in either language. A first visit takes the first language of the browser that the site speaks; Belarusian and Ukrainian get Russian, anything else English. The theme follows the browser too until the visitor picks one.

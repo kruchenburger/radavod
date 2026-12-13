@@ -30,6 +30,8 @@ const labels = {
   "person-parent": "history.added",
   "person-child": "history.added",
   "person-partner": "history.added",
+  "record-birth": "history.birth",
+  "record-death": "history.death",
   "person-name": "history.name",
   "trash-move": "trash.moved",
   "trash-restore": "trash.restored",

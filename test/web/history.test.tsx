@@ -35,7 +35,7 @@ it("previews a version before asking to restore it and sends the head seen", asy
       return Response.json({
         version: 2,
         epoch: "current",
-        entries: [{ number: 1, scenario: "import-table", at: 1234, title: null }],
+        entries: [{ number: 1, scenario: "record-birth", at: 1234, title: null }],
       });
     if (url === "/api/history/preview")
       return Response.json({
@@ -54,6 +54,7 @@ it("previews a version before asking to restore it and sends the head seen", asy
     return Response.json({ sample: false });
   });
   render(<App />);
+  await screen.findByText("Birth date recorded");
   fireEvent.click(await screen.findByRole("button", { name: "Version 1" }));
   fireEvent.click(await screen.findByRole("button", { name: "Restore this version" }));
   expect(restored).toEqual([]);
