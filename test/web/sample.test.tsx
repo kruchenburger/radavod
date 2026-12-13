@@ -455,14 +455,14 @@ describe("the tree by generations", () => {
   const card = (id: string) => generations().querySelector(`[data-press="p:${id}"]`) as HTMLElement;
   const parent = relativesOf(sample.snapshot, start)?.parents[0]?.person ?? "";
 
-  it("stands between the pedigree and all branches, on the same person", async () => {
+  it("opens from the pedigree, on the same person", async () => {
     await open(`/sample/tree/${parent}`);
     const views = screen.getByRole("navigation", { name: "Виды древа" });
     expect(
       within(views)
         .getAllByRole("link")
         .map((link) => link.textContent),
-    ).toEqual(["Родословная", "Древо", "Все ветви"]);
+    ).toEqual(["Родословная", "Древо"]);
     press(within(views).getByText("Древо"));
     expect(address()).toBe(`/sample/generations/${parent}`);
     expect(within(views).getByText("Древо").getAttribute("aria-current")).toBe("page");
@@ -497,7 +497,7 @@ describe("the tree by generations", () => {
     expect(links.map((link) => [link.textContent, link.getAttribute("href")])).toEqual(
       expect.arrayContaining([
         ["Родословная", `/sample/tree/${parent}`],
-        ["Все ветви", `/sample/branches?person=${parent}`],
+        ["По ветвям", `/sample/list/${parent}`],
       ]),
     );
   });
@@ -572,7 +572,7 @@ describe("the card of a person", () => {
     expect(rows[3]).toContain(language === "ru" ? "Дата неизвестна" : "Date unknown");
   });
 
-  it.each(["/sample/branches", "/sample/person/" + start])(
+  it.each(["/sample/generations", "/sample/person/" + start])(
     "filters the journey without requesting tiles on %s",
     async (path) => {
       setWidth(360);
@@ -624,7 +624,7 @@ describe("the card of a person", () => {
     expect(address()).toBe(`/sample/person/${parent}`);
     const href = (text: string) => screen.getByRole("link", { name: text }).getAttribute("href");
     expect(href("Показать в древе")).toBe(`/sample/tree/${parent}`);
-    expect(href("Показать среди ветвей")).toBe(`/sample/branches?person=${parent}`);
+    expect(href("Показать среди ветвей")).toBe(`/sample/list/${parent}`);
   });
 
   it("leads back to the tree one came from", async () => {
@@ -879,18 +879,10 @@ describe("the search", () => {
 });
 
 describe("all branches", () => {
-  it("shows membership once, the chosen generation and unions across branches", async () => {
-    await open("/sample/branches?person=p9");
-    const rows = screen.getByRole("navigation", { name: "Ветви" });
-    expect(within(rows).getAllByRole("link")).toHaveLength(11);
-    const chosen = within(rows).getByRole("link", { name: /Ольхуничи.*30 человек/ });
-    expect(chosen.textContent).toContain("Вересуничи");
-    expect(chosen.textContent).toContain("Поколение 4");
-    expect(document.activeElement).toBe(chosen);
-    press(chosen);
-    expect(address()).toBe("/sample/branches?as=members&person=p9&branch=b1");
-    expect(document.querySelectorAll("[data-index] a")).toHaveLength(30);
-    expect(document.activeElement?.getAttribute("href")).toBe("/sample/person/p9");
+  it("keeps the person and branch from a former member list", async () => {
+    await open("/sample/branches?as=members&person=p9&branch=b1");
+    await waitFor(() => expect(address()).toBe("/sample/list/p9"));
+    expect(window.location.hash).toBe("#page-b1");
   });
 
   it("open as the pages by branch on the same person, from any old address", async () => {
@@ -903,16 +895,15 @@ describe("all branches", () => {
     expect(window.location.hash).toBe(`#page-${branch}`);
   });
 
-  it("keep the overview, pages and fan together", async () => {
+  it("keep the pages and fan together", async () => {
     await open(`/sample/list/${start}`);
     const ways = screen.getByRole("navigation", { name: "Показать как" });
-    const [overview, pages, fan] = within(ways).getAllByRole("link");
-    expect(overview?.getAttribute("href")).toBe(`/sample/branches?person=${start}`);
+    const [pages, fan] = within(ways).getAllByRole("link");
     expect(pages?.textContent).toBe("По ветвям");
     expect(pages?.getAttribute("aria-current")).toBe("true");
     expect(fan?.getAttribute("href")).toBe(`/sample/branches?as=fan&person=${start}`);
     const views = screen.getByRole("navigation", { name: "Виды древа" });
-    expect(within(views).getByText("Все ветви").getAttribute("aria-current")).toBe("page");
+    expect(within(views).queryByText("Все ветви")).toBeNull();
   });
 
   it("has no sheet to hide the mark behind before there is one", async () => {

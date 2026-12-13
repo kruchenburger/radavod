@@ -63,7 +63,7 @@ export function FanScreen({ place }: { place: BranchesPlace }) {
     <section className={classes.screen}>
       <div className={classes.head}>
         <h1 ref={heading} tabIndex={-1}>
-          {t("view.branches")}
+          {t("fan.open")}
         </h1>
         {!inFamily() && <b className={classes.mark}>{t("sample.mark")}</b>}
         <span className={classes.count}>

@@ -9,7 +9,7 @@ import { kinOf } from "../tree/layout/kin";
 import { loadFonts } from "../tree/type";
 import { wordsOf } from "../tree/words";
 import { DataContext, sampleQuery, useData } from "./data";
-import { BranchIndex } from "./branch-index";
+
 import { FanScreen } from "./fan-screen";
 import { Frame } from "./frame";
 import { GenerationsScreen } from "./generations-screen";
@@ -130,7 +130,8 @@ function Screens({
   const name = one === undefined ? null : words.name(one);
   let title = name ?? t(titles[place.screen]);
   // The map may have a chosen person and is still the map.
-  if (place.screen === "branches" && !isUnknown) title = t("view.branches");
+  if (place.screen === "branches" && !isUnknown)
+    title = t(place.as === "fan" ? "fan.open" : "view.branches");
   if (place.screen === "list" && name !== null) title = `${name}, ${t("view.list")}`;
   if (place.screen === "generations" && name !== null) title = `${name}, ${t("view.generations")}`;
   useEffect(() => {
@@ -178,10 +179,8 @@ function Screen({ place }: { place: Place }) {
     case "branches":
       return place.as === "fan" ? (
         <FanScreen place={place} />
-      ) : place.as === "list" ? (
-        <ToPages person={place.person ?? start} branch={place.branch} />
       ) : (
-        <BranchIndex place={place} />
+        <ToPages person={place.person ?? start} branch={place.branch} />
       );
     case "person":
       return <PersonScreen key={place.person} person={place.person} />;

@@ -5,7 +5,7 @@ import { useLanguage } from "../app/language";
 import { Link } from "../app/router";
 import { Foot } from "./foot";
 import classes from "./frame.module.css";
-import { branchesPlace, hrefOf, inFamily, type Place, treePlace } from "./places";
+import { hrefOf, inFamily, type Place, treePlace } from "./places";
 import { SearchBox } from "./search-box";
 
 type FrameProps = {
@@ -22,7 +22,7 @@ export function Frame({ place, sample, isSheet = false, children }: FrameProps) 
   const person = "person" in place ? place.person : null;
   const tree = hrefOf(treePlace(person));
   const generations = hrefOf({ screen: "generations", person });
-  const branches = hrefOf(branchesPlace({ person }));
+
   return (
     <div className={classes.frame} data-screen={place.screen} data-sheet={isSheet || undefined}>
       <aside className={classes.mark}>
@@ -52,14 +52,6 @@ export function Frame({ place, sample, isSheet = false, children }: FrameProps) 
             aria-current={place.screen === "generations" ? "page" : undefined}
           >
             {t("view.generations")}
-          </Link>
-          <Link
-            href={branches}
-            aria-current={
-              place.screen === "branches" || place.screen === "list" ? "page" : undefined
-            }
-          >
-            {t("view.branches")}
           </Link>
         </nav>
         <div className={classes.tools}>

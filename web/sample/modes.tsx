@@ -13,16 +13,11 @@ export function Modes({ as, person }: { as: BranchesPlace["as"]; person: string 
   return (
     <nav className={classes.modes} aria-label={t("map.modes")}>
       <Link
-        href={hrefOf(branchesPlace({ person }))}
-        aria-current={as === "overview" ? "true" : undefined}
+        href={hrefOf({ screen: "list", person: person ?? start })}
+        aria-current={as === "list" ? "true" : undefined}
       >
-        {t("map.overview")}
+        {t("view.list")}
       </Link>
-      {as === "list" && (
-        <Link href={hrefOf({ screen: "list", person: person ?? start })} aria-current="true">
-          {t("view.list")}
-        </Link>
-      )}
       <Link
         href={hrefOf(branchesPlace({ as: "fan", person }))}
         aria-current={as === "fan" ? "true" : undefined}

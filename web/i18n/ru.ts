@@ -153,12 +153,6 @@ export const ru = {
   "tree.version": "Другая версия",
 
   "map.keyboard": "С клавиатуры.",
-  "map.overview": "Обзор",
-  "map.generations": "Поколения",
-  "map.generation": "Поколение {number}",
-  "map.unions": "Союзы с другими ветвями",
-  "map.keys":
-    "Переходите по списку стрелками. Enter открывает ветвь или карточку, Backspace возвращает назад.",
   "map.modes": "Показать как",
   "map.asFan": "Веер",
   "fan.open": "Веер предков",

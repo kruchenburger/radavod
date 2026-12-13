@@ -36,8 +36,22 @@ try {
       for (const [name, path, colorScheme, width, height, selector] of [
         ["pedigree", "sample", "light", 1440, 960, "[data-focus]"],
         ["fan", "sample/branches?as=fan", "dark", 1440, 960, '[data-screen="branches"] svg path'],
-        ["branches", "sample/branches", "dark", 1280, 800, '[data-screen="branches"]'],
-        ["places", "sample/branches", "light", 1280, 800, '[data-screen="branches"]'],
+        [
+          "branches",
+          "sample/generations",
+          "dark",
+          1280,
+          800,
+          '[data-screen="generations"] [data-focus]',
+        ],
+        [
+          "places",
+          "sample/generations",
+          "light",
+          1280,
+          800,
+          '[data-screen="generations"] [data-focus]',
+        ],
         ["phone", "sample", "dark", 360, 780, "[data-focus]"],
         ["card", "sample/person/" + start, "light", 360, 780, "article h1"],
       ] as const) {

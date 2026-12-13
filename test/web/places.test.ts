@@ -14,10 +14,6 @@ const places: [string, Place][] = [
     "/sample/branches?person=p1&branch=b3",
     branchesPlace({ as: "list", person: "p1", branch: "b3" }),
   ],
-  [
-    "/sample/branches?as=members&person=p9&branch=b1",
-    branchesPlace({ as: "members", person: "p9", branch: "b1" }),
-  ],
   ["/sample/branches?as=fan", branchesPlace({ as: "fan" })],
   [
     "/sample/branches?as=fan&person=p1&with=p2",
