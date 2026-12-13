@@ -109,6 +109,8 @@ it("opens on the main cluster while keeping the distant stop and the whole route
   expect(result.focus).toEqual([home, port]);
   expect(result.dots).toHaveLength(3);
   expect(result.lines).toHaveLength(1);
+  const selected = overlay([home, home, port, port, home, far].map((p) => ({ ...p, branch: 0 })));
+  expect(selected.focus).toEqual(selected.dots);
   expect(overlay([home, far]).focus).toHaveLength(2);
   expect(overlay([]).focus).toEqual([]);
 });
