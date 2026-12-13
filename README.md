@@ -4,9 +4,9 @@
 
 A private family tree site that a family runs on its own Cloudflare account. Radavod is the Belarusian word for a family tree.
 
-Nothing to install yet: the project is at the planning stage. The first version will have the tree, people and their sources, sign-in by invitation, GEDCOM import and export, and a guide for running your own copy. The interface will be in Russian and English.
+Radavod runs on Cloudflare Workers with separate SQLite Durable Objects for the tree and for access. Relatives join by invitation, explore the tree in several views and open earlier versions. The interface is available in English and Russian.
 
-Deploying your own copy: [sign-in settings](docs/self-deploy.md).
+[Set up a trial installation](docs/self-deploy.md) and visit `/sample` there to explore 300 invented people. Try importing the [fictional family table](test/exchange/family-table.csv). Test recovery before entrusting it with family records. Work towards the [first release](docs/roadmap.md) is ongoing.
 
 This repository holds code and invented examples only. A family's data stays in that family's own installation.
 

@@ -1,8 +1,44 @@
-# Running your own copy: sign-in settings
+# Running your own copy
 
 [Русская версия](self-deploy.ru.md)
 
-These notes are for anyone who deploys Radavod to their own Cloudflare account. A full guide comes later; this page covers the three settings sign-in needs. Without them nobody can sign in and nobody can set the family up.
+## Trial installation
+
+Start with invented people. A clean-account rehearsal is still pending. You need Git, Node.js 26, a passkey-capable browser and an unused hostname in an [active Cloudflare zone](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/). Check [Durable Objects pricing and allowances](https://developers.cloudflare.com/durable-objects/platform/pricing/). Each site holds one family.
+
+```sh
+git clone https://github.com/kruchenburger/radavod.git
+cd radavod
+npm install --global corepack@0.36.0
+corepack enable pnpm
+pnpm install --frozen-lockfile
+pnpm build
+pnpm exec wrangler login
+pnpm exec wrangler whoami
+```
+
+Check the account and make sure the Worker name `radavod` is unused. Duplicate `wrangler.jsonc` as `wrangler.install.jsonc` alongside it. Git ignores the copy. In that copy add the top-level `routes` field and replace `vars` as shown. Keep every other field, including both bindings and the migrations.
+
+```json
+{
+  "routes": [{ "pattern": "family.example", "custom_domain": true }],
+  "vars": {
+    "APP_VERSION": "trial",
+    "JURISDICTION": "eu",
+    "SAMPLE": "on",
+    "RP_ID": "family.example",
+    "ORIGIN": "https://family.example"
+  }
+}
+```
+
+Replace all three occurrences of `family.example`. Choose `eu` or `none` before installation. Changing jurisdiction opens different, empty objects. With `SAMPLE` set to `on`, anyone can see the fictional family. Set it to `off` and deploy again to close the example.
+
+```sh
+pnpm exec wrangler deploy --config wrangler.install.jsonc
+```
+
+Allow time for certificate issuance. Visit `/health` on your domain and check the version. Open `/sample` to see the example. Then set the code as described below.
 
 The examples use `family.example` as the address of the site. Use your own.
 
@@ -52,12 +88,32 @@ Keep the code out of files in the repository, `.env` and `.dev.vars` files you c
 ### Putting the code on the Worker
 
 ```sh
-npx wrangler secret put SETUP_CODE
+pnpm exec wrangler secret put SETUP_CODE --config wrangler.install.jsonc
 ```
 
 Wrangler asks for the value without showing it. The secret takes effect at once and stays across deploys. To let one more keeper in, put a new code the same way and give it to that person through a channel only the two of you read.
 
 If you deploy from CI, store the code as a secret of the CI system and pass it to `wrangler deploy --secrets-file` through a temporary file, or to `wrangler secret put` through standard input. Never put it on a command line or print it in the log.
+
+## Check, update and recover
+
+Visit `/setup`, enter the code and create a passkey. At `/import`, preview the [table](../test/exchange/family-table.csv) and confirm. Find someone at `/family/tree` and open `/history`. Invite a reader and verify in a separate browser that they cannot import. Sign out and check that `/api/tree` returns 401.
+
+For a second trial, start with **Add the first person** at `/family/tree` on a fresh site. Open their card, add a relative and choose **Record a date**. Give a source so that someone else can check the date. In **Members**, make a separate invitation for each relative. Readers can see family records and sources. Editors can also change the tree, undo edits and restore people. Keepers can manage members, erase people and move records between sites. Share each invitation privately.
+
+For regular backups, open **Files** and choose **Download a copy**. Record the date and application version next to the file. The file is unencrypted and contains earlier versions, including people in the trash. Keep a second copy away from the device you use to run the site.
+
+Before upgrading, keep a tree copy in encrypted storage and record the revision with `git rev-parse HEAD`. Read the [changelog](../CHANGELOG.md). Run `git pull --ff-only`, repeat dependency installation and build. Reapply your settings to a fresh configuration copy, update `APP_VERSION`, deploy again and repeat the checks. Keep the Worker name, account, domain, jurisdiction and bindings stable. Rolling back code does not reverse database changes.
+
+Rehearse recovery on a separate installation with a distinct Worker name and hostname. Set up a keeper, restore the copy at `/import` before the first edit and compare people and earlier versions. Invite members again. Copies include history, so replace old copies after permanent erasure. If only passkeys were lost, set a new code on the existing site.
+
+## Limits to check before moving
+
+The [storage tests](../test/budgets.test.ts) exercise 5,000 invented people in the Workers runtime. The [copy test](../test/http/copy.test.ts) uses 44 people with undo and restoration. These sizes describe automated checks. Rehearse your own workload before relying on the installation.
+
+- CSV and GEDCOM imports need an empty tree, including the trash. The parser accepts up to 5,000 people and 2,000,000 UTF-16 code units. GEDCOM also has a 100,000-line limit. Use UTF-8. Review skipped details before confirming.
+- GEDCOM 7 downloads cover names, sex, couples, main blood parents and birth and death dates. A pair of parents may appear as a couple in the receiving program. Notes, sources, places, other relationships and history can be lost. Keep the original file.
+- A tree copy is limited to 16,000,000 bytes including history. Authors are numbered. It carries no access settings, passkeys or invitations. Only restore trusted files. Check that you can still download and restore as the journal grows. If a copy exceeds the limit, keep the old installation running. A GEDCOM export cannot recover the history.
 
 ## Local development
 
