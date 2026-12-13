@@ -99,6 +99,10 @@ If you deploy from CI, store the code as a secret of the CI system and pass it t
 
 Visit `/setup`, enter the code and create a passkey. At `/import`, preview the [table](../test/exchange/family-table.csv) and confirm. Find someone at `/family/tree` and open `/history`. Invite a reader and verify in a separate browser that they cannot import. Sign out and check that `/api/tree` returns 401.
 
+For a second trial, start with **Add the first person** at `/family/tree` on a fresh site. Open their card, add a relative and choose **Record a date**. Give a source so that someone else can check the date. In **Members**, make a separate invitation for each relative. Readers can see family records and sources. Editors can also change the tree, undo edits and restore people. Keepers can manage members, erase people and move records between sites. Share each invitation privately.
+
+For regular backups, open **Files** and choose **Download a copy**. Record the date and application version next to the file. The file is unencrypted and contains earlier versions, including people in the trash. Keep a second copy away from the device you use to run the site.
+
 Before upgrading, keep a tree copy in encrypted storage and record the revision with `git rev-parse HEAD`. Read the [changelog](../CHANGELOG.md). Run `git pull --ff-only`, repeat dependency installation and build. Reapply your settings to a fresh configuration copy, update `APP_VERSION`, deploy again and repeat the checks. Keep the Worker name, account, domain, jurisdiction and bindings stable. Rolling back code does not reverse database changes.
 
 Rehearse recovery on a separate installation with a distinct Worker name and hostname. Set up a keeper, restore the copy at `/import` before the first edit and compare people and earlier versions. Invite members again. Copies include history, so replace old copies after permanent erasure. If only passkeys were lost, set a new code on the existing site.
