@@ -872,6 +872,8 @@ describe("the object", () => {
       "historyPage",
       "previewVersion",
       "changeHistory",
+      "trashPage",
+      "changeTrash",
       "alarm",
     ]);
   });

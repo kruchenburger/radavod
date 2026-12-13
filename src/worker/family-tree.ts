@@ -9,7 +9,9 @@ import { restoreTo } from "../scenarios/restore-to";
 import { undo } from "../scenarios/undo";
 import type { HistoryInput } from "../shared/history";
 import { snapshotOf } from "../shared/snapshot";
-import type { Ledger } from "../scenarios/erase";
+import { peopleInTrash, trash, restore, previewRestore } from "../scenarios/trash";
+import type { TrashInput } from "../shared/trash";
+import { eraseForever, type Ledger } from "../scenarios/erase";
 import { type Changes, type Packed, snapshotsOf, type TreeSnapshots } from "../scenarios/snapshot";
 import { type UnitOfWork, unitOfWork } from "../scenarios/unit-of-work";
 import { type Versions, versionsOf } from "../scenarios/versions";
@@ -101,7 +103,7 @@ export class FamilyTree extends DurableObject<Env> {
     return snapshotOf(state, { version: input.target, epoch: input.epoch });
   }
 
-  #isCurrent(input: HistoryInput) {
+  #isCurrent(input: HistoryInput | TrashInput) {
     return (
       this.versions.epoch() === input.epoch &&
       this.unitOfWork.read((c) => c.history.last()) === input.version
@@ -118,6 +120,58 @@ export class FamilyTree extends DurableObject<Env> {
     return result.ok
       ? ({ ok: true } as const)
       : ({ ok: false, error: { code: result.error.code } } as const);
+  }
+
+  trashPage() {
+    return this.unitOfWork.read((c) => ({
+      epoch: this.versions.epoch(),
+      version: c.history.last(),
+      people: peopleInTrash(c),
+    }));
+  }
+
+  async changeTrash(
+    action: "move" | "preview" | "restore" | "erase",
+    input: TrashInput,
+    actor: MemberId,
+    now: number,
+  ) {
+    const stale = { ok: false, error: { code: "stale-version" } } as const;
+    const id = input.person;
+    const unit = this.unitOfWork;
+    if (action === "erase") {
+      // Keep the checked trash entry stable while the access object records the erasure.
+      return this.ctx.blockConcurrencyWhile(async () => {
+        if (!this.#isCurrent(input)) return stale;
+        if (!unit.read((c) => c.history.trash.get(id)))
+          return { ok: false, error: { code: "missing" } } as const;
+        const result = await eraseForever(this.ledger, unit, { actor, now }, id, () =>
+          newId("event"),
+        );
+        return result.ok
+          ? ({ ok: true, value: { mentions: result.value.mentions.length } } as const)
+          : result;
+      });
+    }
+    if (!this.#isCurrent(input)) return stale;
+    if (action === "preview") {
+      const result = previewRestore(unit, id);
+      if (!result.ok) return result;
+      const plan = result.value;
+      return {
+        ok: true,
+        value: {
+          dropped: plan.dropped.length,
+          waiting: plan.waiting.length,
+          variants: plan.becomeVersions.length,
+        },
+      } as const;
+    }
+    const result = unit.run<object, { code: string }>(
+      { actor, now, scenario: "trash-" + action, expected: {} },
+      (c) => (action === "move" ? trash(c, id, { actor, now }) : restore(c, id)),
+    );
+    return result.ok ? ({ ok: true, value: null } as const) : result;
   }
 
   /** Makes the snapshot after edits, so that opening the tree only reads it. */

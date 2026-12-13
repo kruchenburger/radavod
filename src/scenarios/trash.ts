@@ -5,7 +5,7 @@ import type { LifeError, LifeEvent } from "../contexts/life";
 import type { EventId, MemberId, PersonId } from "../kernel/id";
 import { missing } from "../kernel/refusal";
 import type { Result } from "../kernel/result";
-import type { Contexts, UnitOfWork } from "./unit-of-work";
+import type { Contexts, Reading, UnitOfWork } from "./unit-of-work";
 
 export type TrashError = KinshipError | LifeError | EvidenceError;
 
@@ -22,6 +22,18 @@ export type Link = {
   kind: "parentage" | "union" | "event" | "source" | "branch";
   other: string;
 };
+
+export function peopleInTrash(c: Reading) {
+  return c.history.trash.everybody().map(({ id, person, at }) => {
+    const { names, mainName } = person as PersonWritten;
+    const form = names.find((n) => n.id === mainName) ?? names[0];
+    return {
+      id,
+      at,
+      name: form ? [form.given, form.patronymic, form.surname].filter(Boolean).join(" ") : "",
+    };
+  });
+}
 
 /** Puts a person in the trash with every link, so that nobody names them any more. */
 export function trash(
