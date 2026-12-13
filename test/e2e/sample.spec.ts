@@ -55,6 +55,43 @@ for (const locale of ["ru", "en"] as const) {
     const mark = { ru: "Пример", en: "Example" }[locale];
     const leave = { ru: "Закрыть пример", en: "Close example" }[locale];
 
+    test("mobile text inflation keeps tree labels separate", async ({ page, isMobile }) => {
+      test.skip(!isMobile, "Chromium applies text adjustment on mobile");
+      await page.emulateMedia({ colorScheme: "dark" });
+      for (const path of ["/sample", `/sample/generations/${start}`]) {
+        await page.goto(path);
+        await ready(page);
+        // Simulate a phone enlarging text without changing the layout's rem positions.
+        await page.addStyleTag({ content: "[data-screen] { text-size-adjust: 120% }" });
+        const parts = "[data-press] > span[aria-hidden] > span:not(:has(svg))";
+        await expect(centre(page).locator(parts)).toHaveCount(4);
+        expect(await page.locator(`[data-key]:not([data-focus]) ${parts}`).count()).toBeGreaterThan(
+          4,
+        );
+        const collisions = await page.evaluate(`
+          [...document.querySelectorAll("[data-key]")].flatMap(card => {
+            const bounds = card.getBoundingClientRect();
+            const runs = [...card.querySelectorAll("${parts}")].map(span => ({
+              text: span.textContent, ...span.getBoundingClientRect().toJSON()
+            }));
+            return runs.flatMap((a, i) => {
+              const errors = [];
+              if (a.left < bounds.left - 0.5 || a.right > bounds.right + 0.5 ||
+                  a.top < bounds.top - 0.5 || a.bottom > bounds.bottom + 0.5)
+                errors.push(a.text + " outside card");
+              for (const b of runs.slice(i + 1)) {
+                if (a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5 &&
+                    a.left <= b.right && b.left <= a.right)
+                  errors.push(a.text + " touches " + b.text);
+              }
+              return errors;
+            });
+          })
+        `);
+        expect.soft(collisions, path).toEqual([]);
+      }
+    });
+
     test("opens from the start page and is left again", async ({ page }) => {
       await page.goto("/");
       await page
