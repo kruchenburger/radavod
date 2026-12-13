@@ -15,6 +15,7 @@ import { PersonPlaces } from "./person-places";
 import { KinList } from "./kin-list";
 import { lastTree } from "./last-tree";
 import classes from "./person-screen.module.css";
+import { ArchivePanel } from "./archive-panel";
 import { Records } from "./records";
 import { branchesPlace, hrefOf, treePlace, inFamily } from "./places";
 
@@ -69,6 +70,10 @@ export function PersonScreen({ person: id }: { person: string }) {
         </section>
         <div>
           <Names person={person} />
+          <ArchivePanel
+            key={JSON.stringify([id, snapshot.epoch, snapshot.version])}
+            person={person}
+          />
           {inFamily() && <Records person={id} />}
         </div>
       </div>
