@@ -12,6 +12,7 @@ const keeper = {
   family: "Oaks",
   via: "passkey",
   mayImport: true,
+  mayEdit: true,
 };
 
 const preview: TablePreview = {

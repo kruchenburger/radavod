@@ -136,6 +136,22 @@ test.describe("a family from its first keeper", () => {
     await expect(relative.locator('a[href^="/sample"]')).toHaveCount(0);
     await late.goto(relative.url());
     await expect(late).toHaveURL(/\/sign-in$/u);
+    await relative
+      .getByRole("navigation", { name: "Views of the tree" })
+      .getByRole("link", { name: "Pedigree" })
+      .click();
+    await relative.getByRole("link", { name: "About this person" }).click();
+    await relative.getByRole("button", { name: "Add a child" }).click();
+    await relative.getByLabel("Given name").fill("Fern");
+    await relative.getByRole("button", { name: "Save" }).click();
+    await expect(relative.getByRole("heading", { level: 1, name: "Fern" })).toBeVisible();
+    await relative.getByRole("button", { name: "Change name" }).click();
+    await relative.getByLabel("Given name").fill("Leaf");
+    await relative.getByRole("button", { name: "Save" }).click();
+    await expect(relative.getByRole("heading", { level: 1, name: "Leaf" })).toBeVisible();
+    await relative.reload();
+    await expect(relative.getByRole("heading", { level: 1, name: "Leaf" })).toBeVisible();
+    await expectNoSideScroll(relative);
     await relativeContext.close();
   });
 });

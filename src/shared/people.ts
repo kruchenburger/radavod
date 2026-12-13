@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { personIdSchema } from "./values";
+import { personIdSchema, scriptSchema, languageSchema } from "./values";
 
 export const seenTree = z.strictObject({
   epoch: z.string().min(1).max(128),
@@ -7,7 +7,13 @@ export const seenTree = z.strictObject({
 });
 const part = z.string().trim().max(200);
 const name = z
-  .strictObject({ given: part, surname: part, patronymic: part })
+  .strictObject({
+    script: scriptSchema.default("other"),
+    language: languageSchema.default("other"),
+    given: part,
+    surname: part,
+    patronymic: part,
+  })
   .refine((value) => !!(value.given || value.surname));
 
 export const writePersonInput = z.discriminatedUnion("action", [

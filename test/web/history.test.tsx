@@ -16,6 +16,7 @@ it("previews a version before asking to restore it and sends the head seen", asy
         family: "Oaks",
         via: "passkey",
         mayImport: true,
+        mayEdit: true,
         mayReadHistory: true,
         role: "keeper",
       });

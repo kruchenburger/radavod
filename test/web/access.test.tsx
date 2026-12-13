@@ -23,6 +23,7 @@ const ann = {
   family: "Oaks",
   via: "passkey",
   mayImport: true,
+  mayEdit: true,
 };
 
 type Route = { status?: number; body?: unknown; headers?: Record<string, string> };

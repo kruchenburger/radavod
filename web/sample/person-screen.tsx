@@ -9,6 +9,7 @@ import { CertaintyMark } from "../tree/certainty";
 import { kinOf } from "../tree/layout/kin";
 import { LifeStripView } from "../tree/person/life-strip-view";
 import { useData } from "./data";
+import { PersonForm } from "./person-form";
 import { KinList } from "./kin-list";
 import { lastTree } from "./last-tree";
 import classes from "./person-screen.module.css";
@@ -16,7 +17,7 @@ import { branchesPlace, hrefOf, treePlace } from "./places";
 
 export function PersonScreen({ person: id }: { person: string }) {
   const { t } = useLanguage();
-  const { snapshot, line, words } = useData();
+  const { snapshot, line, words, mayEdit } = useData();
   const heading = useArrival<HTMLHeadingElement>();
   const kin = kinOf(snapshot);
   const isDirect = useMemo(() => kinOf(snapshot).lineOf(line).has(id), [snapshot, line, id]);
@@ -61,6 +62,7 @@ export function PersonScreen({ person: id }: { person: string }) {
           </Button>
         </div>
       </div>
+      {mayEdit && <PersonForm snapshot={snapshot} person={person} />}
       <LifeStripView snapshot={snapshot} person={id} words={words} line={line} />
       <div className={classes.columns}>
         <section>
