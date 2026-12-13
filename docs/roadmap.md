@@ -32,7 +32,23 @@ Start on a person's card and come back with a record the family can check.
 4. **Cite a find.** Let an editor record a birth or death with a source title, archive, fond/opis/delo or URL, access date and note. Use the existing evidence source and citation in one journal entry. Test undo and erasure through history. Show invented finds in the example and cover keyboard use at 360 px in both languages and themes. Update both guides and READMEs.
 
 [Immortal Barrack](https://bessmertnybarak.com/search/) searches records of Soviet repression. Its own search puts the words in the URL fragment. Keep a direct link to the project under its [terms](https://bessmertnybarak.com/terms/).
+
 The [US Holocaust Memorial Museum collections](https://collections.ushmm.org/search/) accept search terms in `q`. The [Museum’s terms](https://www.ushmm.org/copyright-and-legal-information/terms-of-use) permit links without implying endorsement.
+
 [ePaveldas](https://www.epaveldas.lt/search) searches Lithuanian heritage collections with `term`. Section 5.1 of its [portal rules](https://www.epaveldas.lt/assets/other/PORTALO%20NAUDOJIMO%20TAISYKLES_LT_final.pdf) includes anonymous search and sharing. Link to the search only. Section 10 restricts redistributing content.
 
-Before adding another site, verify anonymous results, a repeatable query URL and permission to link. FamilySearch and JewishGen have sign-in steps. Geneteka offers surname and year links, but permission remains unverified. The same complete set of checks is still open for Memory of the People, Immortal Barrack, Ellis Island and the national portals of Belarus, Lithuania and Poland. Their catalogues may lead to a register by place without indexing individual names.
+### Checking a new destination
+
+Use only invented terms. Repeat the search in a fresh browser session, check the words that actually arrive and review the site's terms. A link leading to sign-in needs a repeatable query and a warning on the card. Never sign in on a relative's behalf.
+
+These searches need another check before they can appear on the card.
+
+| Site                                                                                        | Result of the trial                                                                                                                                               |
+| ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [FamilySearch](https://developers.familysearch.org/main/docs/linking-to-familysearch-pages) | The linking guide describes unsupported page links. Both record search URLs returned HTTP 403 in Chromium, so query retention through sign-in remains unverified. |
+| [JewishGen Belarus](https://www.jewishgen.org/databases/Belarus/)                           | The form posts to the results page. No repeatable search link verified.                                                                                           |
+| [Geneteka](https://geneteka.genealodzy.pl/index.php?op=se)                                  | The surname and year fields travel in the address. No permission for direct links verified.                                                                       |
+| [Memory of the People](https://pamyat-naroda.ru/how-to-search/)                             | The search led to a human verification challenge.                                                                                                                 |
+| [Ellis Island](https://www.statueofliberty.org/arrival-search/)                             | The address stayed unchanged after searching.                                                                                                                     |
+| [Archives of Belarus](https://archives.gov.by/?page_id=12)                                  | The genealogy page directs readers to archives. The site search did not establish a person index.                                                                 |
+| [Polish State Archives](https://www.szukajwarchiwach.gov.pl/en/wyszukiwarka)                | The search page returned no usable form in the trial browser.                                                                                                     |

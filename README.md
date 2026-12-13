@@ -33,7 +33,9 @@ Editors can choose **Record a place** on a card. Search the family list by any r
 
 **Edit for everyone** changes a shared place wherever it appears. To correct one event, choose another place or **Remove from event**. The edit history lets you undo a mistake.
 
-Search stays in your browser. Opening the map reveals your IP address, the visible area and zoom to the tile provider. The list also works [with tiles switched off](docs/self-deploy.md#optional-map-tiles).
+Place search stays in your browser. Opening the map reveals your IP address, the visible area and zoom to the tile provider. The list also works [with tiles switched off](docs/self-deploy.md#optional-map-tiles).
+
+On a person’s card, [search archives](docs/self-deploy.md#archive-search) and record a find. Opening a link sends your search terms to that archive.
 
 ## Moving records and limits
 
