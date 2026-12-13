@@ -514,6 +514,20 @@ export const en = {
   "nickname.creature.swan": "Swan",
   "nickname.creature.cat": "Cat",
   "nickname.creature.panda": "Panda",
+  "copy.title": "Tree copy",
+  "copy.download": "Download a copy",
+  "copy.about":
+    "The file contains every version of the tree. It isn’t encrypted. Keep it where only your family can read it.",
+  "copy.file": "Copy file",
+  "copy.cost":
+    "Restore only on a fresh installation. You’ll need to invite members again. Choose your own JSON copy, up to 16 MB.",
+  "copy.restore": "Restore from copy",
+  "copy.done": "Tree restored.",
+  "copy.invalid": "Can’t read this copy. Choose the original file without changes.",
+  "copy.large": "This copy exceeds 16 MB. Choose a smaller file.",
+  "copy.exportLarge": "The tree exceeds 16 MB. Downloads this large aren’t supported yet.",
+  "copy.empty": "There’s nothing to copy yet. Add the first person.",
+  "copy.used": "This tree already has edits. Restore the copy on a new installation.",
   "import.title": "Import a table",
   "import.about":
     "A CSV file in UTF-8, comma-separated, with no header row. Columns: generation (0 for the youngest), surname, given name, patronymic, sex, day, month and year of birth, death, questionnaire, spouse's initials, notes, link, father's row number, mother's row number.",

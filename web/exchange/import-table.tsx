@@ -9,6 +9,7 @@ import { call, type Refusal } from "../access/api";
 import { SignedIn } from "../access/frame";
 import { Problem, Section, Title } from "../access/members";
 import members from "../access/members.module.css";
+import { Copy } from "./copy";
 import classes from "./import-table.module.css";
 
 type State =
@@ -37,6 +38,7 @@ function Importing({ session }: { session: SessionAnswer }) {
     <>
       <Title>{t("import.title")}</Title>
       {state.step === "choose" && <Choose refusal={state.refusal} onState={setState} />}
+      {(state.step === "choose" || state.step === "done") && <Copy />}
       {state.step === "reading" && <p role="status">{t("import.reading")}</p>}
       {state.step === "seen" && <Seen state={state} onState={setState} />}
       {state.step === "done" && (
