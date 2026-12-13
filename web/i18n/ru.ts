@@ -285,6 +285,8 @@ export const ru = {
   "history.imported": "Импорт таблицы",
   "history.added": "Добавление человека",
   "history.name": "Изменение имени",
+  "history.birth": "Записана дата рождения",
+  "history.death": "Записана дата смерти",
   "history.returned": "Возврат к версии",
   "history.reversed": "Отмена правки",
   "nav.members": "Участники",

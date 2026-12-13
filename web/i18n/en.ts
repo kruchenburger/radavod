@@ -271,6 +271,8 @@ export const en = {
   "history.imported": "Table import",
   "history.added": "Person added",
   "history.name": "Name changed",
+  "history.birth": "Birth date recorded",
+  "history.death": "Death date recorded",
   "history.returned": "Version restored",
   "history.reversed": "Edit undone",
   "nav.members": "Members",
