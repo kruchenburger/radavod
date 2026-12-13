@@ -871,6 +871,8 @@ describe("the object", () => {
       "record",
       "previewTable",
       "importTable",
+      "gedcom",
+      "loadGedcom",
       "historyPage",
       "previewVersion",
       "changeHistory",
