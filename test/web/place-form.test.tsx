@@ -39,6 +39,10 @@ async function open(mayEdit: boolean) {
         mayEdit,
       });
     if (url === "/api/tree") return Response.json(snapshot);
+    if (url === "/api/records" && init.method === "POST") {
+      posts.push(JSON.parse(String(init.body)));
+      return Response.json({ error: "stale-version" }, { status: 409 });
+    }
     if (url.startsWith("/api/records/")) return Response.json([]);
     if (url === "/api/places") {
       if (init.method === "POST") {
@@ -69,6 +73,30 @@ vi.mock("../../web/maps/tiles", () => ({
     </button>
   ),
 }));
+it("submits an archive find with the date and keeps it after a conflict", async () => {
+  const posts = await open(true);
+  click("Record an archive find");
+  change("Date", "1891");
+  change("Source title", "Register");
+  change("Archive", "Paper archive");
+  change("Call number or link", "12/3/45");
+  change("Date accessed", "2026-03-01");
+  change("Note", "In the margin");
+  click("Save");
+  await waitFor(() => expect(posts).toHaveLength(1));
+  expect(posts[0]).toMatchObject({
+    person: start,
+    date: "1891",
+    source: "Register",
+    archive: {
+      repository: "Paper archive",
+      page: "12/3/45",
+      accessed: "2026-03-01",
+      note: "In the margin",
+    },
+  });
+  expect(screen.getByDisplayValue("12/3/45")).toBeTruthy();
+});
 it("fills both fields from a pick without submitting", async () => {
   const posts = await open(true);
   click("Record a place");

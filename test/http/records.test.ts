@@ -44,4 +44,24 @@ it("keeps earlier dates and their sources when a new main date is recorded", asy
   const now = await readTree(reader);
   expect(now.version).toBe(version + 3);
   expect(now.people[0]?.birth?.text).toBe("1891");
+  const archive = {
+    repository: "Invented holdings",
+    page: "12/3/45",
+    accessed: "2025-03-01",
+    note: "Margin",
+  };
+  const find = { ...body, version: now.version, source: "Invented register", archive };
+  for (const invalid of [
+    { ...find, source: " " },
+    { ...find, archive: { ...archive, accessed: "2025-02-29" } },
+    { ...find, archive: { ...archive, page: " " } },
+  ]) {
+    expect((await editor.call("POST", path, { body: invalid })).status).toBe(400);
+  }
+  expect((await reader.call("POST", path, { body: find })).status).toBe(403);
+  expect((await editor.call("POST", path, { body: find })).status).toBe(201);
+  const updated = await reader.call("GET", path + "/" + String(person));
+  expect(await updated.json()).toContainEqual(
+    expect.objectContaining({ main: true, sources: [{ title: find.source, ...archive }] }),
+  );
 });

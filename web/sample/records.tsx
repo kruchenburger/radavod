@@ -1,4 +1,4 @@
-import { Button, NativeSelect, Stack, TextInput } from "@mantine/core";
+import { Button, NativeSelect, Stack, Textarea, TextInput } from "@mantine/core";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { records } from "../../src/shared/records";
@@ -12,7 +12,7 @@ import classes from "./person-screen.module.css";
 export function Records({ person }: { person: string }) {
   const { snapshot, mayEdit } = useData();
   const { t } = useLanguage();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState<"date" | "archive">();
   const query = useQuery({
     queryKey: ["records", person, snapshot.epoch, snapshot.version],
     queryFn: () => read("/api/records/" + person, records),
@@ -39,7 +39,13 @@ export function Records({ person }: { person: string }) {
                 <span key={j} className={classes.form}>
                   {typeof title === "string"
                     ? title
-                    : [title.title, title.repository, title.page, title.accessed, title.note]
+                    : [
+                        title.title,
+                        title.repository,
+                        title.page,
+                        t("archive.accessed") + " " + title.accessed,
+                        title.note,
+                      ]
                         .filter(Boolean)
                         .join(" · ")}
                 </span>
@@ -50,17 +56,34 @@ export function Records({ person }: { person: string }) {
       )}
       {mayEdit &&
         (open ? (
-          <RecordForm person={person} close={() => setOpen(false)} />
+          <RecordForm
+            archive={open === "archive"}
+            person={person}
+            close={() => setOpen(undefined)}
+          />
         ) : (
-          <Button variant="outline" onClick={() => setOpen(true)}>
-            {t("record.add")}
-          </Button>
+          <>
+            <Button variant="outline" onClick={() => setOpen("date")}>
+              {t("record.add")}
+            </Button>
+            <Button variant="outline" onClick={() => setOpen("archive")}>
+              {t("archive.add")}
+            </Button>
+          </>
         ))}
     </Stack>
   );
 }
 
-function RecordForm({ person, close }: { person: string; close: () => void }) {
+function RecordForm({
+  person,
+  close,
+  archive,
+}: {
+  archive: boolean;
+  person: string;
+  close: () => void;
+}) {
   const { snapshot } = useData();
   const [seen] = useState(() => ({ epoch: snapshot.epoch, version: snapshot.version }));
   const { t } = useLanguage();
@@ -68,13 +91,25 @@ function RecordForm({ person, close }: { person: string; close: () => void }) {
   const [kind, setKind] = useState("birth");
   const [date, setDate] = useState("");
   const [source, setSource] = useState("");
+  const [repository, setRepository] = useState("");
+  const [page, setPage] = useState("");
+  const [accessed, setAccessed] = useState("");
+  const [note, setNote] = useState("");
+  const incomplete = archive && (!source.trim() || !repository.trim() || !page.trim() || !accessed);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   async function save(event: FormEvent) {
     event.preventDefault();
-    if (busy || !date.trim()) return;
+    if (busy || incomplete || !date.trim()) return;
     setBusy(true);
-    const answer = await call("POST", "/api/records", { ...seen, person, kind, date, source });
+    const answer = await call("POST", "/api/records", {
+      ...seen,
+      person,
+      kind,
+      date,
+      source,
+      ...(archive ? { archive: { repository, page, accessed, note } } : {}),
+    });
     if (!answer.ok) {
       setBusy(false);
       setError(answer.error.code === "stale-version" ? t("edit.stale") : textOf(t, answer.error));
@@ -102,15 +137,44 @@ function RecordForm({ person, close }: { person: string; close: () => void }) {
           maxLength={120}
         />
         <TextInput
-          label={t("record.source")}
-          description={t("record.hint")}
+          label={archive ? t("archive.source") : t("record.source")}
+          description={archive ? undefined : t("record.hint")}
           value={source}
           onChange={(event) => setSource(event.currentTarget.value)}
           maxLength={500}
         />
+        {archive && (
+          <>
+            <TextInput
+              label={t("archive.repository")}
+              value={repository}
+              onChange={(e) => setRepository(e.currentTarget.value)}
+              maxLength={500}
+            />
+            <TextInput
+              label={t("archive.page")}
+              value={page}
+              onChange={(e) => setPage(e.currentTarget.value)}
+              maxLength={2048}
+            />
+            <TextInput
+              type="date"
+              label={t("archive.accessed")}
+              value={accessed}
+              onChange={(e) => setAccessed(e.currentTarget.value)}
+            />
+            <Textarea
+              label={t("archive.note")}
+              value={note}
+              onChange={(e) => setNote(e.currentTarget.value)}
+              maxLength={2000}
+            />
+            {(incomplete || !date.trim()) && <p>{t("archive.required")}</p>}
+          </>
+        )}
         <p>{t("record.note")}</p>
         {error && <p role="alert">{error}</p>}
-        <Button type="submit" disabled={!date.trim()} loading={busy}>
+        <Button type="submit" disabled={incomplete || !date.trim()} loading={busy}>
           {t("edit.save")}
         </Button>
         <Button variant="subtle" disabled={busy} onClick={close}>

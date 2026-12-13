@@ -158,6 +158,18 @@ test.describe("a family from its first keeper", () => {
     await relative.reload();
     await expect(relative.getByText("The notebook")).toBeVisible();
     await expectNoSideScroll(relative);
+    await relative.getByRole("button", { name: "Record an archive find" }).press("Enter");
+    await relative.getByLabel("Date", { exact: true }).fill("1901");
+    await relative.getByLabel("Source title").fill("Invented register");
+    await relative.getByLabel("Archive", { exact: true }).fill("Invented archive");
+    await relative.getByLabel("Call number or link").fill("12/3/45");
+    await relative.getByLabel("Date accessed").fill("2026-03-01");
+    await relative.getByLabel("Note", { exact: true }).fill("In the margin");
+    await expectNoSideScroll(relative);
+    await relative.getByRole("button", { name: "Save" }).press("Enter");
+    await expect(relative.getByText(/Invented register.*12.3.45.*In the margin/)).toBeVisible();
+    await relative.reload();
+    await expect(relative.getByText(/Invented register.*12.3.45.*In the margin/)).toBeVisible();
     await relative.getByRole("button", { name: "Move to trash" }).click();
     await relative.getByRole("button", { name: "Confirm move" }).click();
     await expect(relative).toHaveURL(/\/history$/u);

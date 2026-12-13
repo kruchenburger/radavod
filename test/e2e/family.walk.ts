@@ -116,6 +116,13 @@ test("a family by keyboard at 360 px in " + language, async ({ browser, context 
     await person(editor, "edit.first", "Elm");
     await person(editor, "edit.child", "Fern");
     await person(editor, "edit.name", "Leaf");
+    await enter(button(editor, "archive.add"));
+    await write(editor, "archive.source", "Invented register");
+    await write(editor, "archive.repository", "Invented holdings");
+    await write(editor, "archive.page", "1/2/3");
+    await reach(editor.getByLabel(label("archive.accessed"), { exact: true }));
+    await write(editor, "archive.note", "In the margin");
+    await enter(button(editor, "account.cancel"));
     await enter(button(editor, "record.add"));
     await write(editor, "record.date", "1901");
     await write(editor, "record.source", "Green notebook");
@@ -124,6 +131,7 @@ test("a family by keyboard at 360 px in " + language, async ({ browser, context 
     const card = editor.url();
     await reader.goto(card);
     await expect(reader.getByText("Green notebook")).toBeVisible();
+    await expect(button(reader, "archive.add")).toHaveCount(0);
     await expect(button(reader, "edit.name")).toHaveCount(0);
     await expect(button(reader, "trash.move")).toHaveCount(0);
     await expectNoSideScroll(reader);

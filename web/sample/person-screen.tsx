@@ -74,7 +74,7 @@ export function PersonScreen({ person: id }: { person: string }) {
             key={JSON.stringify([id, snapshot.epoch, snapshot.version])}
             person={person}
           />
-          {inFamily() && <Records person={id} />}
+          {inFamily() && <Records key={id} person={id} />}
         </div>
       </div>
       {mayEdit && (
