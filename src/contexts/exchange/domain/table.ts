@@ -129,7 +129,9 @@ export function readTable(text: string): Result<Table, TableError> {
   const problems: Problem[] = [];
   const left = { statuses: 0, notes: 0 };
   const rows: Read[] = [];
-  for (const [index, cells] of readCsv(text).entries()) {
+  const records = readCsv(text, 100000, 1024);
+  if (!records) return { ok: false, error: { code: "too-large" } };
+  for (const [index, cells] of records.entries()) {
     const cell = (at: number) => (cells[at] ?? "").trim();
     if (cells.every((one) => one.trim() === "")) continue;
     if (rows.length === MOST_ROWS) return { ok: false, error: { code: "too-large" } };

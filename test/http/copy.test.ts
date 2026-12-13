@@ -80,3 +80,26 @@ it("carries a cited date and a trashed person through restoration", async () => 
     expect.objectContaining({ date: "1891", sources: ["Family notebook"] }),
   );
 });
+
+it("rejects deeply nested values before recursive validation", async () => {
+  const { keeper } = await Family.withRoles();
+  let value: unknown = null;
+  for (let i = 0; i < 80; i++) value = [value];
+  const body = {
+    format: `radavod-backup`,
+    version: 1,
+    entries: [
+      {
+        at: 0,
+        author: 1,
+        scenario: "test",
+        title: null,
+        changes: [{ aggregate: "person/p1", value }],
+      },
+    ],
+  };
+  expect(await keeper.json("POST", "/api/copy/restore", { body })).toEqual({
+    status: 400,
+    body: { error: "invalid-copy" },
+  });
+});

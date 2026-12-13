@@ -1,3 +1,5 @@
+import { HTTPException } from "hono/http-exception";
+import { jsonOf } from "../shared/rows";
 import type { Context, MiddlewareHandler } from "hono";
 import type { z } from "zod";
 import { type Action, can, type Signed } from "../contexts/access";
@@ -115,7 +117,9 @@ function networkOf(address: string): string {
 
 /** Reads a body by its schema; anything else is a bad request. */
 export async function bodyOf<T>(c: ApiContext, schema: z.ZodType<T>): Promise<T | null> {
-  const parsed = schema.safeParse(await c.req.json().catch(() => undefined));
+  const text = await textOf(c, 256 * 1024);
+  if (text === null) throw new HTTPException(413, { res: refused(c, { code: "too-large" }) });
+  const parsed = schema.safeParse(jsonOf(text));
   return parsed.success ? parsed.data : null;
 }
 
@@ -172,4 +176,28 @@ const statuses: Record<string, 400 | 401 | 403 | 404 | 409 | 410 | 413 | 429> = 
 export function refused(c: ApiContext, error: { code: string; retryAfter?: number }): Response {
   if (error.retryAfter !== undefined) c.header("retry-after", String(error.retryAfter));
   return c.json({ error: error.code }, statuses[error.code] ?? 400);
+}
+
+/** Count streamed bytes as well as the declared length. */
+export async function textOf(c: ApiContext, limit: number): Promise<string | null> {
+  if (Number(c.req.header("content-length") ?? 0) > limit) return null;
+  const reader = c.req.raw.body?.getReader();
+  if (reader === undefined) return "";
+  const parts: Uint8Array[] = [];
+  let size = 0;
+  for (let part = await reader.read(); !part.done; part = await reader.read()) {
+    size += part.value.byteLength;
+    if (size > limit) {
+      await reader.cancel();
+      return null;
+    }
+    parts.push(part.value);
+  }
+  const bytes = new Uint8Array(size);
+  let at = 0;
+  for (const part of parts) {
+    bytes.set(part, at);
+    at += part.byteLength;
+  }
+  return new TextDecoder().decode(bytes);
 }

@@ -4,13 +4,18 @@
  * order at the start is not text. A quote that never closes runs to the end of the file, as
  * spreadsheets read it. Every row is one row of the spreadsheet, whatever line breaks are inside it.
  */
-export function readCsv(text: string): string[][] {
+export function readCsv(
+  text: string,
+  maxRows = Infinity,
+  maxColumns = Infinity,
+): string[][] | null {
   const rows: string[][] = [];
   let row: string[] = [];
   let cell = "";
   let isQuoted = false;
   let i = text.startsWith("﻿") ? 1 : 0;
   while (i < text.length) {
+    if (rows.length >= maxRows || row.length >= maxColumns) return null;
     const character = text[i] ?? "";
     if (isQuoted) {
       if (character !== '"') cell += character;
@@ -31,6 +36,7 @@ export function readCsv(text: string): string[][] {
     } else cell += character;
     i += 1;
   }
+  if (row.length >= maxColumns) return null;
   // The last row may end without a line break; an empty file has no rows.
   if (cell !== "" || row.length > 0 || isQuoted) {
     row.push(cell);

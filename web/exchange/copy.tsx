@@ -1,6 +1,6 @@
 import { Button } from "@mantine/core";
 import { useId, useState } from "react";
-import { copyLimit, copySchema, type TreeCopy } from "../../src/shared/copy";
+import { copyLimit, copySchema, parseCopy, type TreeCopy } from "../../src/shared/copy";
 import { textOf } from "../access/errors";
 import { Section } from "../access/members";
 import { call } from "../access/session";
@@ -27,7 +27,9 @@ export function Copy() {
     setBusy(true);
     try {
       const text = new TextDecoder("utf-8", { fatal: true }).decode(await file.arrayBuffer());
-      setChosen(copySchema.parse(JSON.parse(text)));
+      const copy = parseCopy(text);
+      if (!copy) throw new Error("invalid-copy");
+      setChosen(copy);
     } catch {
       setError(t("copy.invalid"));
     } finally {

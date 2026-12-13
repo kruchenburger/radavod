@@ -472,3 +472,8 @@ describe("a note many fit", () => {
     ]);
   });
 });
+
+it("bounds empty physical rows and extra columns as well as people", () => {
+  for (const text of ["\n".repeat(100001), ",".repeat(100001)])
+    expect(readTable(text)).toEqual({ ok: false, error: { code: "too-large" } });
+});

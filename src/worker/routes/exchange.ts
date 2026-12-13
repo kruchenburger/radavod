@@ -2,7 +2,7 @@ import type { Hono } from "hono";
 import { copyLimit } from "../../shared/copy";
 import { jsonOf } from "../../shared/rows";
 import { type ImportTableInput, importTableInput, type TableImported } from "../../shared/exchange";
-import { allow, type Api, type ApiContext, badRequest, refused } from "../auth";
+import { allow, type Api, type ApiContext, badRequest, refused, textOf } from "../auth";
 import { FAMILY_ID, stubFor } from "../stub";
 
 /**
@@ -90,29 +90,6 @@ async function tableOf(c: ApiContext): Promise<ImportTableInput | "too-large" | 
   const parsed = importTableInput.safeParse(jsonOf(text));
   return parsed.success ? parsed.data : null;
 }
-async function textOf(c: ApiContext, limit: number): Promise<string | null> {
-  if (Number(c.req.header("content-length") ?? 0) > limit) return null;
-  const reader = c.req.raw.body?.getReader();
-  if (reader === undefined) return "";
-  const parts: Uint8Array[] = [];
-  let size = 0;
-  for (let part = await reader.read(); !part.done; part = await reader.read()) {
-    size += part.value.byteLength;
-    if (size > limit) {
-      await reader.cancel();
-      return null;
-    }
-    parts.push(part.value);
-  }
-  const bytes = new Uint8Array(size);
-  let at = 0;
-  for (const part of parts) {
-    bytes.set(part, at);
-    at += part.byteLength;
-  }
-  return new TextDecoder().decode(bytes);
-}
-
 function treeOf(c: ApiContext) {
   return stubFor(c.env.TREE, FAMILY_ID, c.env);
 }

@@ -627,3 +627,23 @@ describe("the routes of members", () => {
     expect(await signedIn(editor)).toBe(false);
   });
 });
+
+it("bounds ordinary JSON before schema validation", async () => {
+  const browser = new Family().browser();
+  expect(
+    (await browser.call("POST", "/api/setup/options", { body: { code: "x".repeat(262144) } }))
+      .status,
+  ).toBe(413);
+});
+it("shares an address budget between inspecting links and requesting registration", async () => {
+  const browser = new Family().browser();
+  const body = { secret: "A".repeat(43) };
+  for (let n = 0; n < 10; n++)
+    expect((await browser.call("POST", "/api/invitation", { body })).status).not.toBe(429);
+  const refused = await browser.call("POST", "/api/passkey/register/options", { body });
+  expect(refused.status).toBe(429);
+  expect(Number(refused.headers.get("retry-after"))).toBeGreaterThan(0);
+  expect(
+    (await browser.call("POST", "/api/invitation", { body, address: "192.0.2.2" })).status,
+  ).not.toBe(429);
+});
