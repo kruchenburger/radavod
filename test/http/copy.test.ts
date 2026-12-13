@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import type { TreeCopy } from "../../src/shared/copy";
+import { parseCopy, type TreeCopy } from "../../src/shared/copy";
 import table from "../exchange/family-table.csv?raw";
 import { readTree } from "./read-tree";
 import { Family } from "./family";
@@ -98,6 +98,15 @@ it("rejects deeply nested values before recursive validation", async () => {
       },
     ],
   };
+  expect(parseCopy(JSON.stringify(body))).toBeNull();
+  expect(
+    parseCopy(
+      JSON.stringify({
+        ...body,
+        entries: [{ ...body.entries[0], changes: [], title: '["'.repeat(100) }],
+      }),
+    ),
+  ).not.toBeNull();
   expect(await keeper.json("POST", "/api/copy/restore", { body })).toEqual({
     status: 400,
     body: { error: "invalid-copy" },

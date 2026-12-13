@@ -166,3 +166,9 @@ describe("portable family records", () => {
     );
   });
 });
+
+it("accepts long family identifiers with reciprocal links and blank lines", () => {
+  const ref = "@" + "F".repeat(4096) + "@";
+  const text = file(person, ["1", "FAMS", ref], ["0", ref, "FAM"], ["1", "HUSB", "@I1@"]);
+  expect(readGedcom("\n".repeat(5000) + text).ok).toBe(true);
+});

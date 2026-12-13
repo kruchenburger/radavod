@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { HTTPException } from "hono/http-exception";
 import { ACCESS_PAGES } from "../shared/access";
 import { EXCHANGE_PAGES } from "../shared/exchange";
 import { type Config, publicStyle } from "../shared/config";
@@ -23,6 +24,11 @@ import { protect } from "./policy";
 export const app = new Hono<Api>();
 
 app.use("*", protect);
+app.onError((error, c) => {
+  if (error instanceof HTTPException && error.status === 413) return error.getResponse();
+  console.error("request failed");
+  return c.json({ error: "internal" }, 500);
+});
 
 // Ahead of every route: a changing request comes from the site, and nothing but signing in is open
 // without a session.
@@ -82,8 +88,8 @@ function hasSample({ SAMPLE }: Pick<Env, "SAMPLE">): boolean {
 async function check(name: string, ping: () => Promise<"ok">): Promise<"ok" | "error"> {
   try {
     return await ping();
-  } catch (error) {
-    console.error(`health: ${name} is down`, error);
+  } catch {
+    console.error(`health: ${name} is down`);
     return "error";
   }
 }

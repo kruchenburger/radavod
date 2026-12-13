@@ -45,7 +45,7 @@ function degrees(value: string, latitude: boolean) {
 export function readGedcom(text: string): Result<Read, GedcomError> {
   if (text.length > LONGEST_TEXT) return large;
   const lines: Line[] = [];
-  for (const raw of text.replace(/^\uFEFF/u, "").split(/\r\n?|\n/u)) {
+  for (const [raw] of text.replace(/^\uFEFF/u, "").matchAll(/[^\r\n]+/gu)) {
     if (!raw.trim()) continue;
     if (lines.length >= 100000) return large;
     const match = /^(\d{1,2}) +(?:(@[^@\s]+@) +)?([A-Z_][A-Z_0-9]*)(?: +(.*))?$/u.exec(raw);
@@ -222,22 +222,25 @@ export function readGedcom(text: string): Result<Read, GedcomError> {
     else if (!(one && level === 1 && ["FAMC", "FAMS", "BIRT", "DEAT"].includes(tag))) skipped++;
   }
   if (!/^(?:5\.5\.1|7\.0(?:\.\d+)?)$/u.test(version) || !ids.size) return invalid;
-  const links = new Set<string>();
+  // Keep a long family identifier once, even for many children.
+  const links = new Map<string, Set<string>>();
   for (const [ref, { husband, wife, children, married }] of families) {
+    const members = new Set<string>();
+    links.set(ref, members);
     const a = ids.get(husband)?.row ?? null,
       b = ids.get(wife)?.row ?? null;
     if ((husband && a === null) || (wife && b === null) || a === b) return invalid;
-    for (const partner of [a, b]) if (partner) links.add([ref, "FAMS", partner].join(" "));
+    for (const partner of [a, b]) if (partner) members.add(["FAMS", partner].join(" "));
     if (a && b) table.unions.push({ partners: [a, b], kind: married ? "marriage" : "unknown" });
     for (const child of children) {
       const who = ids.get(child);
       if (!who || who.father || who.mother) return invalid;
-      links.add([ref, "FAMC", who.row].join(" "));
+      members.add(["FAMC", who.row].join(" "));
       who.father = a;
       who.mother = b;
     }
   }
-  if (references.some(({ person, tag, ref }) => !links.has([ref, tag, person].join(" "))))
+  if (references.some(({ person, tag, ref }) => !links.get(ref)?.has([tag, person].join(" "))))
     return invalid;
   return { ok: true, value: { table, skipped } };
 }
