@@ -55,13 +55,15 @@ describe.each([
 });
 
 it.each([
-  ["on", 200],
-  ["off", 404],
-])("the tree itself is closed with the rest: %s", async (value, status) => {
+  ["on", 200, "/sample/tree.json"],
+  ["on", 200, "/sample/places.json"],
+  ["off", 404, "/sample/tree.json"],
+  ["off", 404, "/sample/places.json"],
+] as const)("SAMPLE %s gives %i for %s", async (value, status, path) => {
   asked.length = 0;
-  const res = await app.request("/sample/tree.json", {}, envWith(value));
+  const res = await app.request(path, {}, envWith(value));
   expect(res.status).toBe(status);
-  expect(asked).toEqual(value === "on" ? ["/sample/tree.json"] : []);
+  expect(asked).toEqual(value === "on" ? [path] : []);
 });
 
 it("serves the page of the app, whatever the address", async () => {

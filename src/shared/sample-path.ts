@@ -8,6 +8,7 @@ export type SamplePath =
 
 /** The invented family, written by the build. */
 export const SAMPLE_FILE = "/sample/tree.json";
+export const SAMPLE_PLACES = "/sample/places.json";
 
 export function parseFamilyPath(path: string): SamplePath | null {
   if (path === "/family/tree") return { screen: "tree", person: null };
