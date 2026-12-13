@@ -47,6 +47,46 @@ it("draws separate journeys within a branch and never connects across the chosen
   ).toEqual(["c"]);
 });
 
+it("shows places without paths and counts each resident once across names at one point", () => {
+  const view = {
+    places: [...places, { id: "older", coordinates: home }],
+    events: [
+      at("first", "1870", "a", "older"),
+      at("second", "1880", "a", "home"),
+      at("third", "1881", "b", "home"),
+      { ...at("visit", "1890"), kind: "wedding" },
+      { ...at("alternate", "1890", "c", "home"), main: false },
+      at("undated", "", "c", "home"),
+      at("last", "1900", "a", "port"),
+    ],
+  };
+  const overview = overlay(journeys(tree, view, {}).points);
+  expect(overview.lines).toEqual([]);
+  expect(overview.dots).toEqual([
+    { ...home, residents: 2 },
+    { ...port, residents: 1 },
+  ]);
+  expect(overlay(journeys(tree, view, { to: 1890 }).points).dots).toEqual([
+    { ...home, residents: 2 },
+    { ...port, residents: 0 },
+  ]);
+});
+
+it.each([{ person: "a" }, { branch: "oak" }])(
+  "keeps visits on the map without tracing moves to ceremonies for %o",
+  (filter) => {
+    const events = [
+      { ...at("born", "1870", "a", "home"), kind: "birth" },
+      { ...at("visit", "1880"), kind: "baptism" },
+      { ...at("guest", "1890"), kind: "wedding" },
+      at("returned", "1900", "a", "home"),
+    ];
+    const { dots, lines } = overlay(journeys(tree, { places, events }, filter).points);
+    expect(dots).toEqual([home, port]);
+    expect(lines).toEqual([]);
+  },
+);
+
 it("gives one well documented relative the same say in the opening view as everyone else", () => {
   const far = Array.from({ length: 20 }, () => ({ lat: 45, lon: -66, share: 1 / 20 }));
   expect(overlay([...far, home, home, port, home, port]).focus).toEqual([home, port]);
@@ -84,7 +124,7 @@ it("keeps ambiguous order, variants and missing places in the list without inven
     at("no date", ""),
     { ...at("alternative", "1911"), main: false },
   ];
-  const result = journeys(tree, { places, events }, {});
+  const result = journeys(tree, { places, events }, { person: "a" });
   expect(result.rows).toHaveLength(events.length);
   expect(result.points).toHaveLength(5);
   expect(result.points.every((point) => !point.previous)).toBe(true);

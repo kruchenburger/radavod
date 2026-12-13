@@ -110,7 +110,9 @@ export default function JourneyScreen({ person, branch }: Selection) {
             rows.length > 0 && <p>{t("journey.list")}</p>
           )}
         </div>
-        <p className={classes.about}>{t("journey.about")}</p>
+        <p className={classes.about}>
+          {t(!subject && chosen === undefined ? "journey.overview" : "journey.about")}
+        </p>
       </div>
       {rows.length === 0 ? (
         <p>{t("journey.empty")}</p>

@@ -2,6 +2,10 @@ import { lastDay, sortKey } from "../../src/kernel/fuzzy-date";
 import type { PlaceView } from "../../src/shared/place-view";
 import type { TreeBranch, TreePerson } from "../../src/shared/tree";
 import type { Point, Stop } from "./map-panel";
+import { pointKey } from "./overlay";
+
+// A participant in a ceremony may only have visited the place.
+const journeyKinds = new Set(["birth", "residence", "emigration", "death"]);
 
 type Tree = {
   people: Pick<TreePerson, "id" | "branch">[];
@@ -80,10 +84,19 @@ export function journeys<E extends Event>(
   const uncertain = new Set<Row<E>>();
   const previous = new Map<string, Row<E>>();
   const counts = new Map<string, number>();
+  const overview = filter.person === undefined && filter.branch === undefined;
+  const residents = new Map<string, Set<string>>();
   // Mark both ends of each overlap, including spans containing several shorter dates.
   for (const row of rows) {
     if (!row.event.main || row.year === null) continue;
     if (row.point) counts.set(row.person, (counts.get(row.person) ?? 0) + 1);
+    if (overview && row.point && row.event.kind === "residence") {
+      const id = pointKey(row.point);
+      const here = residents.get(id) ?? new Set<string>();
+      here.add(row.person);
+      residents.set(id, here);
+    }
+    if (!journeyKinds.has(row.event.kind)) continue;
     const prior = previous.get(row.person);
     if (prior && prior.last >= row.first) {
       uncertain.add(prior);
@@ -94,10 +107,12 @@ export function journeys<E extends Event>(
   previous.clear();
   for (const row of rows) {
     if (!row.event.main || row.year === null) continue;
-    const prior = previous.get(row.person);
-    previous.set(row.person, row);
+    const trace = !overview && journeyKinds.has(row.event.kind);
+    const prior = trace ? previous.get(row.person) : undefined;
+    if (trace) previous.set(row.person, row);
     if (!row.point) continue;
     const point: Stop = branch === undefined ? { ...row.point } : { ...row.point, branch };
+    if (overview) point.residents = residents.get(pointKey(point))?.size ?? 0;
     const count = counts.get(row.person) ?? 1;
     if (count > 1) point.share = 1 / count;
     if (prior?.point && !uncertain.has(prior) && !uncertain.has(row)) point.previous = prior.point;

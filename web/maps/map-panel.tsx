@@ -7,7 +7,12 @@ import { configQuery } from "../app/config";
 import { useLanguage } from "../app/language";
 
 export type Point = { lat: number; lon: number };
-export type Stop = Point & { branch?: number; previous?: Point; share?: number };
+export type Stop = Point & {
+  branch?: number;
+  previous?: Point;
+  share?: number;
+  residents?: number;
+};
 export type MapProps = { points: Stop[]; pick?: (point: Point) => void };
 
 const Tiles = lazy(() => import("./tiles").catch(() => ({ default: Failed })));
