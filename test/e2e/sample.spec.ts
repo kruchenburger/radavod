@@ -57,6 +57,38 @@ for (const locale of ["ru", "en"] as const) {
     const mark = { ru: "Пример", en: "Example" }[locale];
     const leave = { ru: "Закрыть пример", en: "Close example" }[locale];
 
+    test("archive queries stay on the card until a link is followed", async ({ page }) => {
+      await page.setViewportSize({ width: 360, height: 800 });
+      const person = snapshot.people.find(
+        (p) => p.name?.surname && p.living !== "yes" && (p.living === "no" || p.death),
+      );
+      if (!person) throw new Error("no deceased person");
+      for (const colorScheme of ["light", "dark"] as const) {
+        await page.emulateMedia({ colorScheme });
+        await page.goto(`/sample/person/${person.id}`);
+        await ready(page);
+        const toggle = page.getByRole("button", {
+          name: locale === "ru" ? "Искать в архивах" : "Search archives",
+        });
+        await toggle.press("Enter");
+        const place = page.getByLabel(locale === "ru" ? "Место" : "Place", { exact: true });
+        await place.fill("Ж & + #");
+        await place.press("Tab");
+        const link = page.getByRole("link", {
+          name: locale === "ru" ? "Открытый список" : "Open List",
+        });
+        await expect(link).toBeFocused();
+        await expect(link).toHaveAttribute("rel", /noreferrer/);
+        expect(
+          new URL((await link.getAttribute("href")) ?? "").searchParams.get("search"),
+        ).toContain("Ж & + #");
+        await expectNoSideScroll(page);
+        await expectAccessible(page);
+        await toggle.press("Space");
+        await expect(link).toHaveCount(0);
+      }
+    });
+
     test("mobile text zoom keeps tree labels separate", async ({ page, isMobile }) => {
       test.skip(!isMobile, "phone layout");
       await page.emulateMedia({ colorScheme: "dark" });

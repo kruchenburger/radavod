@@ -59,6 +59,28 @@ afterEach(() => {
   window.history.replaceState(null, "", "/");
 });
 
+it("keeps a living person's archive query local until the relative opens a link", async () => {
+  const snapshot = {
+    ...sample.snapshot,
+    people: sample.snapshot.people.map((p) => (p.id === start ? { ...p, living: "yes" } : p)),
+  };
+  answers["/sample/tree.json"] = async () => Response.json({ ...sample, snapshot });
+  await open(`/sample/person/${start}`);
+  const fetches = vi.spyOn(globalThis, "fetch");
+  const toggle = screen.getByRole("button", { name: "Искать в архивах" });
+  fireEvent.click(toggle);
+  expect(screen.queryByRole("link", { name: "Открытый список" })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Показать ссылки" }));
+  fireEvent.change(screen.getByLabelText("Имя для поиска"), { target: { value: "Я & Ж" } });
+  const link = screen.getByRole("link", { name: "Открытый список" }) as HTMLAnchorElement;
+  expect(new URL(link.href).searchParams.get("search")).toMatch(/^Я & Ж/);
+  expect(link.rel).toContain("noreferrer");
+  fireEvent.click(toggle);
+  fireEvent.click(toggle);
+  expect(screen.queryByRole("link", { name: "Открытый список" })).toBeNull();
+  expect(fetches.mock.calls.filter(([url]) => String(url).startsWith("https:"))).toEqual([]);
+});
+
 function setWidth(width: number): void {
   Object.defineProperty(document.documentElement, "clientWidth", {
     value: width,
