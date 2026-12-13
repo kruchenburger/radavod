@@ -52,7 +52,9 @@ export class Moving extends Component<MovingProps> {
         this.#running.push(card.animate({ opacity: [0, 1] }, fade));
         continue;
       }
-      const [dx, dy] = [from.left - to.left, from.top - to.top];
+      // A row that grows from an indent to full width would stick out at its old left edge.
+      const dx = to.width > from.width ? 0 : from.left - to.left;
+      const dy = from.top - to.top;
       if (dx === 0 && dy === 0) continue;
       // Over the place the card already has by its own transform.
       const frames = { translate: [`${dx}px ${dy}px`, "0px 0px"] };
