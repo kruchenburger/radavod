@@ -21,3 +21,14 @@ Start on a relative's card, find every place in their life and follow their bran
 5. **Take places along.** Preview GEDCOM event `PLAC` and `MAP` coordinates, export the name at the time and report losses such as other names and periods. Check round trips and full copies.
 
 Leave out external geocoding, automatic guesses about where people lived, street routes and historical border reconstruction.
+
+## Stage 3: archive search
+
+Start on a person's card and come back with a record the family can check.
+
+1. **Offer public searches.** Use the [Open List](https://ru.openlist.wiki/index.php) for Soviet repression records and the [US National Archives Catalog](https://catalog.archives.gov/search) for migration and other records. Their public searches accept a name, years and place as words (`search` and `q` respectively), with no guarantee that a year means birth. Link to the sites directly, following the [Open List terms](https://ru.openlist.wiki/Открытый_список:Условия_использования) and [NARA linking guidance](https://www.archives.gov/research/start/faqs.html). Test encoding with invented queries and generated strings.
+2. **Try another spelling.** Start with names the family wrote, including the birth surname. Try with and without a patronymic. Offer editable Cyrillic, modernized Russian, Belarusian Latin and Polish-style spellings. Keep Yiddish and German forms as written. A spelling suggestion never changes a name in the tree.
+3. **Keep the choice private.** Build plain links only in the browser. Show the exact query and explain who receives it before opening a new tab without a referrer. No background requests, accounts or keys. Unless death is recorded or birth is more than 100 years ago, warn that the person may be alive and wait for consent before showing links.
+4. **Cite a find.** Let an editor record a birth or death with a source title, archive, fond/opis/delo or URL, access date and note. Use the existing evidence source and citation in one journal entry. Test undo and erasure through history. Show invented finds in the example and cover keyboard use at 360 px in both languages and themes. Update both guides and READMEs.
+
+Before adding another site, verify anonymous results, a repeatable query URL and permission to link. FamilySearch and JewishGen have sign-in steps. Geneteka offers surname and year links, but permission remains unverified. The same complete set of checks is still open for Memory of the People, Immortal Barrack, Ellis Island and the national portals of Belarus, Lithuania and Poland. Their catalogues may lead to a register by place without indexing individual names.
