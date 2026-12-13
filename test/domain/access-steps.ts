@@ -137,12 +137,5 @@ export function walk(access: Access, steps: readonly Step[]): void {
       if (signed === null) continue;
       expect(access.member(signed.member)?.revokedAt).toBeNull();
     }
-    // A member never has two live devices, and only a reader has one.
-    for (const one of access.members()) {
-      const devices = access
-        .credentialsOf(one.id)
-        .filter(({ kind: found, revokedAt }) => found === "device" && revokedAt === null);
-      expect(devices.length).toBeLessThanOrEqual(one.role === "reader" ? 1 : 0);
-    }
   }
 }

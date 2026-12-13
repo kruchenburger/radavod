@@ -13,7 +13,7 @@ import {
   passkeyRequired,
 } from "./member";
 
-/** A way to sign in: a passkey, or a device a reader bound when a passkey did not work. */
+/** A way to sign in: a passkey, or a browser signed in by link or setup code. */
 export type Credential = {
   id: string;
   member: MemberId;
@@ -30,13 +30,7 @@ export type Credential = {
 
 export type NewCredential = Pick<Credential, "id" | "kind" | "label" | "publicKey" | "counter">;
 
-export type OneDevice = { code: "one-device" };
-export type CredentialError = PasskeyRequired | OneDevice | Duplicate;
-
-/** Only a reader may sign in with a linked browser; an editor and a keeper sign in by passkey. */
-export function mayLinkBrowser(role: Member["role"]): boolean {
-  return role === "reader";
-}
+export type CredentialError = Duplicate;
 
 /** The passkeys of an account that may prove it, to add one more; none, and a passkey cannot be added. */
 export function provers(reader: AccessReader, id: MemberId): Result<string[], PasskeyRequired> {
@@ -47,10 +41,7 @@ export function provers(reader: AccessReader, id: MemberId): Result<string[], Pa
   return passkeys.length === 0 ? passkeyRequired : { ok: true, value: passkeys };
 }
 
-/**
- * A credential a member may have: an editor and a keeper sign in by passkey, a reader may also bind one
- * device.
- */
+/** Every role can use a link or a passkey. */
 export function credentialFor(
   reader: AccessReader,
   member: Pick<Member, "id" | "role">,
@@ -58,13 +49,6 @@ export function credentialFor(
   now: number,
 ): Result<Change, CredentialError> {
   if (reader.credential(credential.id) !== null) return duplicate;
-  if (credential.kind === "device") {
-    if (!mayLinkBrowser(member.role)) return passkeyRequired;
-    const devices = reader
-      .credentialsOf(member.id)
-      .filter((one) => isLive(one) && one.kind === "device");
-    if (devices.length > 0) return { ok: false, error: { code: "one-device" } };
-  }
   const after: Credential = {
     ...credential,
     member: member.id,
@@ -75,7 +59,7 @@ export function credentialFor(
   return { ok: true, value: writes("credential", credential.id, null, after) };
 }
 
-/** A member adds a passkey, or a reader a device. */
+/** A member adds a passkey, or links another browser. */
 export function addCredential(
   reader: AccessReader,
   id: MemberId,

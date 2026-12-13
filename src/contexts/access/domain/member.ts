@@ -147,28 +147,12 @@ export function changeRole(
   by: MemberId,
   id: MemberId,
   role: Role,
-  now: number,
-): Result<Change, Forbidden | Missing | PasskeyRequired> {
+): Result<Change, Forbidden | Missing> {
   const keeper = allowed(reader, by, "manage-members");
   if (!keeper.ok) return keeper;
   const member = reader.member(id);
   if (!isLive(member)) return missing(id);
-  const credentials = reader.credentialsOf(id).filter((one) => isLive(one));
-  // An editor and a keeper sign in by passkey: a device of a reader goes when the reader is raised.
-  const devices = role === "reader" ? [] : credentials.filter(({ kind }) => kind === "device");
-  if (devices.length > 0 && devices.length === credentials.length) return passkeyRequired;
-  const gone = new Set(devices.map(({ id: one }) => one));
-  return {
-    ok: true,
-    value: [
-      ...writes("member", id, member, { ...member, role }),
-      ...devices.flatMap((one) => writes("credential", one.id, one, { ...one, revokedAt: now })),
-      ...reader
-        .sessionsOf(id)
-        .filter(({ credential }) => gone.has(credential))
-        .flatMap((one) => writes("session", one.hash, one, null)),
-    ],
-  };
+  return { ok: true, value: writes("member", id, member, { ...member, role }) };
 }
 
 /** Takes a member's sign-in away. The member stays, so the journal still knows who wrote. */
