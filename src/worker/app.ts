@@ -9,6 +9,7 @@ import type { Env } from "./env";
 import { exchangeRoutes } from "./routes/exchange";
 import { memberRoutes } from "./routes/members";
 import { signInRoutes } from "./routes/sign-in";
+import { treeRoutes } from "./routes/tree";
 import { FAMILY_ID, stubFor } from "./stub";
 
 export const app = new Hono<Api>();
@@ -19,6 +20,7 @@ app.use("/api/*", gate);
 signInRoutes(app);
 memberRoutes(app);
 exchangeRoutes(app);
+treeRoutes(app);
 // Whatever else a member asks of `/api` is not there yet.
 app.all("/api/*", (c) => c.json({ error: "not-found" }, 404));
 
