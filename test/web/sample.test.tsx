@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testi
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { generateFamily } from "../../examples/generate.ts";
 import { sampleOf } from "../../examples/snapshot.ts";
+import { parseFuzzyDate } from "../../src/kernel/fuzzy-date";
 import { App } from "../../web/app/app";
 import { labelsOf } from "../../web/sample/fan-screen";
 import { kinOf } from "../../web/tree/layout/kin";
@@ -27,7 +28,10 @@ const hard = {
 };
 
 type Answers = Partial<
-  Record<"/config" | "/health" | "/sample/tree.json", () => Promise<Response>>
+  Record<
+    "/config" | "/health" | "/sample/tree.json" | "/sample/places.json",
+    () => Promise<Response>
+  >
 >;
 
 let answers: Answers;
@@ -41,6 +45,8 @@ beforeEach(() => {
     "/config": () => Promise.resolve(Response.json({ sample: true })),
     "/health": () => Promise.resolve(Response.json(health)),
     "/sample/tree.json": () => Promise.resolve(Response.json(sample)),
+    "/sample/places.json": () =>
+      Promise.resolve(Response.json({ epoch: "sample", version: 0, places: [], events: [] })),
   };
   vi.stubGlobal("fetch", (path: keyof Answers) => answers[path]?.() ?? Promise.reject(new Error()));
   setWidth(1440);
@@ -489,6 +495,54 @@ describe("the tree by generations", () => {
 });
 
 describe("the card of a person", () => {
+  const stop = {
+    id: "first",
+    people: [start],
+    kind: "residence",
+    main: true,
+    date: parseFuzzyDate("1890"),
+    place: "p",
+    name: { ru: "Осочье", en: "Osochye" },
+    affiliation: "Округ",
+  };
+  const view = {
+    epoch: "sample",
+    version: 0,
+    places: [{ id: "p", names: [], affiliations: [], coordinates: null }],
+    events: [
+      { ...stop, id: "last", date: null, name: { ru: "У леса", en: "By the woods" } },
+      { ...stop, id: "other", people: ["someone"] },
+      { ...stop, id: "variant", kind: "birth", main: false, date: parseFuzzyDate("1880") },
+      stop,
+    ],
+  };
+
+  it.each(["ru", "en"])("lists only this person's places in time order (%s)", async (language) => {
+    vi.spyOn(navigator, "languages", "get").mockReturnValue([language]);
+    answers["/sample/places.json"] = async () => Response.json(view);
+    setWidth(360);
+    await open(`/sample/person/${start}`);
+    const section = await screen.findByRole("region", {
+      name: language === "ru" ? "Места" : "Places",
+    });
+    const rows = within(section)
+      .getAllByRole("listitem")
+      .map((row) => row.textContent);
+    expect(rows).toHaveLength(3);
+    expect(rows[0]).toContain("1880");
+    expect(rows[0]).toContain(language === "ru" ? "Другая версия" : "Another version");
+    expect(rows[1]).toContain(language === "ru" ? "Осочье" : "Osochye");
+    expect(rows[1]).toContain("Округ");
+    expect(rows[2]).toContain(language === "ru" ? "Дата неизвестна" : "Date unknown");
+  });
+
+  it("does not mix places from another epoch into the card", async () => {
+    answers["/sample/places.json"] = async () => Response.json({ ...view, epoch: "old" });
+    await open(`/sample/person/${start}`);
+    expect(await screen.findByText(/Древо изменилось/)).toBeTruthy();
+    expect(screen.queryByText("Осочье")).toBeNull();
+  });
+
   it("has the names, the years, the branch and the kin, and nothing invented", async () => {
     await open(`/sample/person/${start}`);
     const headings = screen.getAllByRole("heading", { level: 2 }).map((one) => one.textContent);
