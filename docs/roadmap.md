@@ -52,3 +52,13 @@ These searches need another check before they can appear on the card.
 | [Ellis Island](https://www.statueofliberty.org/arrival-search/)                             | The address stayed unchanged after searching.                                                                                                                     |
 | [Archives of Belarus](https://archives.gov.by/?page_id=12)                                  | The genealogy page directs readers to archives. The site search did not establish a person index.                                                                 |
 | [Polish State Archives](https://www.szukajwarchiwach.gov.pl/en/wyszukiwarka)                | The search page returned no usable form in the trial browser.                                                                                                     |
+
+## Stage 4: your own Claude
+
+Ask Claude to investigate a gap in the tree and bring back a record the family can check. The relative installs the [ex-USSR research skill](https://github.com/DenisSergeevitch/ex-ussr-kinship-research) and chooses any archive tools in their own Claude account. Radavod serves only the tree.
+
+1. **Choose what to share.** Keep access off until a keeper enables it. Explain that information Claude reads goes to Anthropic. By default omit people who may be alive by the archive search rule, including details in related records. Give the keeper a separate choice to include them.
+2. **Connect one account.** Serve Streamable HTTP at `/mcp`. Support OAuth 2.1 discovery, dynamic client registration and PKCE. Ask each relative to sign in by passkey and approve the permissions shown. List connections with last use and revocation on their account. Check current permissions, limit calls per token and log each call in the sign-in log.
+3. **Research a person.** Give readers small, paginated results for name, year and place searches, relatives, events, sources, research gaps and place history. Offer a prompt to compare spellings, distinguish namesakes and check whether records are independent.
+4. **Bring back evidence.** Editors and keepers can add notes and cite events or relationships with an archive reference or URL, access date and evidence assessment. Keep each finding a hypothesis until a person confirms it. Use existing scenarios for one undoable journal entry per write, credited to the member via Claude. Test permanent erasure. Offer no deletion tools.
+5. **Try the invented family.** Test the protocol, consent, revocation, roles, privacy and limits against the local Worker. Walk through Claude on the web, Claude Code and a sample investigation in both guides.
