@@ -35,4 +35,4 @@ Enable `SAMPLE` and open `/sample` to explore 300 invented people without signin
 
 [Contribute a change](CONTRIBUTING.md) or [report a security problem privately](SECURITY.md). Use invented records in public discussions and tests. To reproduce these screenshots after installing dependencies and Chromium, run the [capture script](test/e2e/screenshots.ts) with `pnpm screenshots`.
 
-[MIT license](LICENSE)
+[MIT license](LICENSE) · [Third-party notices](NOTICE) · [Release checklist](docs/release-checklist.md)
