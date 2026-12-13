@@ -47,6 +47,8 @@ it.each([true, false])("offers a first person only to those who can edit (%s)", 
   const submit = screen.getByRole("button", { name: "Save" });
   expect(submit.hasAttribute("disabled")).toBe(true);
   fireEvent.change(screen.getByLabelText("Given name"), { target: { value: "Fern" } });
+  fireEvent.change(screen.getByLabelText("Name language"), { target: { value: "en" } });
+  fireEvent.change(screen.getByLabelText("Script"), { target: { value: "Latn" } });
   fireEvent.click(submit);
   expect((await screen.findByRole("alert")).textContent).toContain("tree has changed");
   expect(posted).toEqual([
@@ -54,7 +56,7 @@ it.each([true, false])("offers a first person only to those who can edit (%s)", 
       action: "first",
       epoch: "current",
       version: 0,
-      name: { given: "Fern", patronymic: "", surname: "" },
+      name: { language: "en", script: "Latn", given: "Fern", patronymic: "", surname: "" },
     },
   ]);
   expect(screen.getByDisplayValue("Fern")).toBeTruthy();

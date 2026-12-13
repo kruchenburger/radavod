@@ -20,9 +20,7 @@ export function writePerson(
           ...input.name,
           id: newId("name"),
           kind: "variant",
-          script: "other",
-          language: "other",
-          certainty: "hypothesis",
+          certainty: "unresolved",
         };
   // A new spelling must not inherit evidence for the old one.
   if (input.action === "name") {

@@ -1,6 +1,7 @@
-import { Button, Checkbox, Group, Modal, Stack, TextInput } from "@mantine/core";
+import { Button, NativeSelect, Checkbox, Group, Modal, Stack, TextInput } from "@mantine/core";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
+import { scriptSchema, languageSchema } from "../../src/shared/values";
 import { personWritten, type WritePersonInput } from "../../src/shared/people";
 import type { TreeSnapshot, TreePerson } from "../../src/shared/tree";
 import { call } from "../access/session";
@@ -52,11 +53,15 @@ function Edit({ snapshot, person, action, close }: Props & { action: Action; clo
   const [given, setGiven] = useState(original?.given ?? "");
   const [surname, setSurname] = useState(original?.surname ?? "");
   const [patronymic, setPatronymic] = useState(original?.patronymic ?? "");
+  const [language, setLanguage] = useState(original?.language ?? "other");
+  const [script, setScript] = useState(original?.script ?? "other");
   const [unknown, setUnknown] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const unchanged =
     original &&
+    language === original.language &&
+    script === original.script &&
     given.trim() === (original.given ?? "") &&
     surname.trim() === (original.surname ?? "") &&
     patronymic.trim() === (original.patronymic ?? "");
@@ -69,7 +74,7 @@ function Edit({ snapshot, person, action, close }: Props & { action: Action; clo
       ...seen,
       action,
       ...(person ? { of: person.id } : {}),
-      name: unknown ? null : { given, surname, patronymic },
+      name: unknown ? null : { given, surname, patronymic, language, script },
     });
     if (!answer.ok) {
       setBusy(false);
@@ -134,6 +139,20 @@ function Edit({ snapshot, person, action, close }: Props & { action: Action; clo
             maxLength={200}
             value={surname}
             onChange={(event) => setSurname(event.currentTarget.value)}
+          />
+          <NativeSelect
+            label={t("edit.language")}
+            disabled={unknown}
+            data={languageSchema.options.map((value) => ({ value, label: t(`name.${value}`) }))}
+            value={language}
+            onChange={(event) => setLanguage(languageSchema.parse(event.currentTarget.value))}
+          />
+          <NativeSelect
+            label={t("edit.script")}
+            disabled={unknown}
+            data={scriptSchema.options.map((value) => ({ value, label: t(`edit.${value}`) }))}
+            value={script}
+            onChange={(event) => setScript(scriptSchema.parse(event.currentTarget.value))}
           />
           {error && <p role="alert">{error}</p>}
           <Button type="submit" disabled={!ready} loading={busy}>

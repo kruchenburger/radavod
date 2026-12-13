@@ -12,7 +12,7 @@ it("keeps edits atomic, attributed to the session and guarded by the version see
     epoch,
     version,
     action: "first",
-    name: { given: "Fern", surname: "Elm", patronymic: "" },
+    name: { language: "en", script: "Latn", given: "Fern", surname: "Elm", patronymic: "" },
   };
   expect((await reader.call("POST", path, { body: first })).status).toBe(403);
   expect((await editor.call("POST", path, { body: { ...first, actor: "fake" } })).status).toBe(400);
@@ -50,7 +50,7 @@ it("keeps edits atomic, attributed to the session and guarded by the version see
   expect(snapshot.version).toBe(version + 6);
   expect(snapshot.people).toHaveLength(5);
   expect(snapshot.people.find((one) => one.id === person)).toMatchObject({
-    name: { given: "Leaf" },
+    name: { given: "Leaf", language: "en", script: "Latn", certainty: "unresolved" },
     otherNames: [{ given: "Fern" }],
   });
   expect(
