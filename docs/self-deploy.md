@@ -118,3 +118,9 @@ The [storage tests](../test/budgets.test.ts) exercise 5,000 invented people in t
 ## Local development
 
 Tests and `wrangler dev` run with `RP_ID` set to `localhost` and `ORIGIN` set to the local address, for example `http://localhost:8787`. Browsers accept passkeys on `localhost` without `https://`. The tests set their own setup code; any code of 20 characters or more works locally.
+
+## Optional map tiles
+
+The default map uses [OpenFreeMap](https://openfreemap.org/) with MapLibre GL. No account or key is needed. Read the [terms](https://openfreemap.org/tos/) and [privacy policy](https://openfreemap.org/privacy/) before enabling it. The installer must be at least 18 and able to accept the terms. Viewers can be any age. The service has no availability guarantee. Keep the OpenMapTiles and [OpenStreetMap contributor](https://www.openstreetmap.org/copyright) credits visible. Radavod requests tiles for viewing only and makes no offline downloads.
+
+When a relative opens the background map, the tile service and its CDN receive browser requests revealing the area and zoom level and the browser’s IP address. The browser draws family records locally. Place searches use the family list. To avoid external requests, set `MAP_STYLE` to `off` in your installation’s Wrangler `vars`. To switch tiles, set it to the public HTTPS URL of a MapLibre style JSON file with your tile source URLs and attribution. Use only a trusted style and check all its sources, fonts and sprites. Never include a key. The URL is public in `/config`. Credentials, query strings and fragments disable the setting. Deploy the changed configuration.

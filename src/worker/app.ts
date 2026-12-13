@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { ACCESS_PAGES } from "../shared/access";
 import { EXCHANGE_PAGES } from "../shared/exchange";
-import type { Config } from "../shared/config";
+import { type Config, publicStyle } from "../shared/config";
 import type { Health } from "../shared/health";
 import {
   parseFamilyPath,
@@ -43,6 +43,7 @@ app.get("/health", async (c) => {
 
 app.get("/config", (c) => {
   const config: Config = { sample: hasSample(c.env) };
+  if (c.env.MAP_STYLE !== undefined) config.mapStyle = publicStyle(c.env.MAP_STYLE);
   return c.json(config, 200, { "cache-control": "no-store" });
 });
 

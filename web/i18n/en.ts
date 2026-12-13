@@ -3,6 +3,18 @@ import type { Text } from "./text";
 
 export const en = {
   "app.name": "Radavod",
+  "tiles.open": "Open map",
+  "tiles.close": "Close map",
+  "tiles.pick": "Use map center",
+  "tiles.pickHint":
+    "Click the map or use the arrow keys to pan and choose the center. Zoom with + and −.",
+  "tiles.failed": "The map didn’t load. Check your connection or try another browser.",
+  "tiles.off": "Maps are off on this site.",
+  "tiles.info":
+    "When you open the map, {host} and its providers see your IP address, map area and zoom level. Family records stay on your site.",
+  "tiles.label": "Map of places",
+  "tiles.more": "Map credits",
+  "tiles.move": "Pan with the arrow keys. Zoom with + and −.",
   "app.about": "A private website for your family tree.",
   "app.title": "{page}. Radavod",
   "settings.language": "Language",
