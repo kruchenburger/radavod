@@ -107,7 +107,7 @@ function ReturnPerson({
   done: (message: string) => void;
 }) {
   const { t } = useLanguage();
-  const [warning, warn] = useState("");
+  const [warning, warn] = useState<{ dropped: number; waiting: number; variants: number }>();
   const [erase, setErase] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -124,7 +124,7 @@ function ReturnPerson({
     }
     if (action === "preview") {
       const plan = restoreSummary.safeParse(result.value);
-      if (plan.success) warn(t("trash.plan", plan.data));
+      if (plan.success) warn(plan.data);
       else setError(t("error.unknown"));
       setBusy(false);
       return;
@@ -142,7 +142,7 @@ function ReturnPerson({
       {error && <p role="alert">{error}</p>}
       {erase || warning ? (
         <>
-          <p>{erase ? t("trash.warning") : warning}</p>
+          <p>{warning ? t("trash.plan", warning) : t("trash.warning")}</p>
           <Group>
             <Button loading={busy} onClick={() => void run(erase ? "erase" : "restore")}>
               {erase ? t("trash.final") : t("trash.restore")}
@@ -152,7 +152,7 @@ function ReturnPerson({
               variant="subtle"
               onClick={() => {
                 setErase(false);
-                warn("");
+                warn(undefined);
                 setError("");
               }}
             >
