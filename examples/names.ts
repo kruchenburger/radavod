@@ -393,7 +393,11 @@ const west = (governorate: string, en: string): Affiliation[] => [
   { name: belarus, from: 1991, to: null },
 ];
 
-type NewPlace = { names: PlaceName[]; affiliations: Affiliation[] };
+type NewPlace = {
+  coordinates: { lat: number; lon: number } | null;
+  names: PlaceName[];
+  affiliations: Affiliation[];
+};
 
 const named = (
   language: PlaceName["language"],
@@ -411,10 +415,12 @@ const named = (
 /** The place at the index of a branch is its home. The rest are shared. */
 export const places: NewPlace[] = [
   {
+    coordinates: { lat: 53.72, lon: 27.23 },
     names: [named("be", "Заальховічы"), named("ru", "Заольховичи")],
     affiliations: east("Минская", "Minsk"),
   },
   {
+    coordinates: { lat: 54.39, lon: 26.38 },
     names: [
       named("be", "Верасянёвая Града"),
       named("ru", "Вересенёва Гряда"),
@@ -423,10 +429,12 @@ export const places: NewPlace[] = [
     affiliations: west("Виленская", "Vilna"),
   },
   {
+    coordinates: { lat: 53.61, lon: 30.77 },
     names: [named("be", "Жураўлінец-Стары"), named("ru", "Журавлинец-Старый")],
     affiliations: east("Могилёвская", "Mogilev"),
   },
   {
+    coordinates: { lat: 53.32, lon: 28.28 },
     names: [
       named("ru", "Панская Калинница", null, 1924),
       named("ru", "Краснокалинница", 1924, 1993),
@@ -435,6 +443,7 @@ export const places: NewPlace[] = [
     affiliations: east("Минская", "Minsk"),
   },
   {
+    coordinates: { lat: 53.55, lon: 24.76 },
     names: [
       named("be", "Лазавеншчына"),
       named("ru", "Лозовенщина"),
@@ -443,10 +452,12 @@ export const places: NewPlace[] = [
     affiliations: west("Гродненская", "Grodno"),
   },
   {
+    coordinates: { lat: 55.35, lon: 29.24 },
     names: [named("be", "Мятлікаў Брод"), named("ru", "Мятликов Брод")],
     affiliations: east("Витебская", "Vitebsk"),
   },
   {
+    coordinates: { lat: 54.77, lon: 25.89 },
     names: [
       named("lt", "Lazdutupė"),
       named("be", "Лаздутупа"),
@@ -456,10 +467,12 @@ export const places: NewPlace[] = [
     affiliations: west("Виленская", "Vilna"),
   },
   {
+    coordinates: null,
     names: [named("be", "Сасенная Выселка"), named("ru", "Сосенная Выселка")],
     affiliations: east("Могилёвская", "Mogilev"),
   },
   {
+    coordinates: { lat: 53.11, lon: 25.07 },
     names: [
       named("be", "Асочча-Касцельнае"),
       named("ru", "Осочье-Костёльное", null, 1948),
@@ -469,6 +482,7 @@ export const places: NewPlace[] = [
     affiliations: west("Гродненская", "Grodno"),
   },
   {
+    coordinates: { lat: 54.1, lon: 28.32 },
     names: [
       named("ru", "местечко Крынычин", null, 1938),
       named("ru", "Крынычин", 1938),
@@ -478,6 +492,7 @@ export const places: NewPlace[] = [
     affiliations: east("Минская", "Minsk"),
   },
   {
+    coordinates: { lat: 53.87, lon: 27.77 },
     names: [
       named("be", "Туманаўск"),
       named("ru", "Тумановск"),
@@ -486,6 +501,7 @@ export const places: NewPlace[] = [
     affiliations: east("Минская", "Minsk"),
   },
   {
+    coordinates: { lat: 45.32, lon: -65.94 },
     names: [named("en", "Port Alderwyck")],
     affiliations: [{ name: { ru: "Канада", en: "Canada" }, from: 1867, to: null }],
   },

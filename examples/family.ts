@@ -71,7 +71,8 @@ export type Union = {
 
 export type FamilyEvent = {
   id: string;
-  kind: "birth" | "baptism" | "wedding" | "divorce" | "emigration" | "death" | "burial";
+  kind:
+    "birth" | "baptism" | "wedding" | "divorce" | "emigration" | "residence" | "death" | "burial";
   date: FuzzyDate | null;
   place: string | null;
   participants: { person: string; role: "principal" | "godparent" | "witness" }[];
@@ -93,7 +94,7 @@ export type Place = {
   id: string;
   names: PlaceName[];
   affiliations: { name: Text; from: number; to: number | null }[];
-  coordinates: null;
+  coordinates: { lat: number; lon: number } | null;
 };
 
 export type SourceKind = "register" | "census" | "document" | "photo" | "story";

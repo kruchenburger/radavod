@@ -125,7 +125,7 @@ describe("the shape", () => {
     [
       "event",
       family.events.map((e) => e.kind),
-      ["baptism", "birth", "burial", "death", "divorce", "emigration", "wedding"],
+      ["baptism", "birth", "burial", "death", "divorce", "emigration", "residence", "wedding"],
     ],
     [
       "role",
@@ -157,6 +157,23 @@ describe("the shape", () => {
       "one-source",
       "unresolved",
     ]);
+  });
+
+  it("gives invented settlements coordinates and shows people changing residence", () => {
+    const points = family.places.map(({ coordinates }) => coordinates);
+    expect(points.some((point) => point && point.lon < 0)).toBe(true);
+    expect(points.some((point) => point && point.lon > 0)).toBe(true);
+    expect(points).toContain(null);
+    const homes = family.events.filter((event) => event.kind === "residence");
+    expect(
+      homes.some((first) =>
+        homes.some(
+          (second) =>
+            first.participants[0]?.person === second.participants[0]?.person &&
+            first.place !== second.place,
+        ),
+      ),
+    ).toBe(true);
   });
 
   it("has places whose names and affiliations changed", () => {
