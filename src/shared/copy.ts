@@ -27,3 +27,24 @@ export const copySchema = z.strictObject({
 });
 export type TreeCopy = z.infer<typeof copySchema>;
 export const copyLimit = 16000000;
+
+// Bound nesting before JSON decoding and recursive validation in both runtimes.
+export function parseCopy(text: string) {
+  let depth = 0;
+  let quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (quoted && ch === "\\") i++;
+    else if (ch === '"') quoted = !quoted;
+    else if (!quoted) {
+      if (ch === "[" || ch === "{") {
+        if (++depth > 64) return null;
+      } else if (ch === "]" || ch === "}") depth--;
+    }
+  }
+  try {
+    return copySchema.safeParse(JSON.parse(text)).data ?? null;
+  } catch {
+    return null;
+  }
+}

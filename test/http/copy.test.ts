@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import type { TreeCopy } from "../../src/shared/copy";
+import { parseCopy, type TreeCopy } from "../../src/shared/copy";
 import table from "../exchange/family-table.csv?raw";
 import { readTree } from "./read-tree";
 import { Family } from "./family";
@@ -79,4 +79,36 @@ it("carries a cited date and a trashed person through restoration", async () => 
   expect(await records.json()).toContainEqual(
     expect.objectContaining({ date: "1891", sources: ["Family notebook"] }),
   );
+});
+
+it("rejects deeply nested values before recursive validation", async () => {
+  const { keeper } = await Family.withRoles();
+  let value: unknown = null;
+  for (let i = 0; i < 80; i++) value = [value];
+  const body = {
+    format: `radavod-backup`,
+    version: 1,
+    entries: [
+      {
+        at: 0,
+        author: 1,
+        scenario: "test",
+        title: null,
+        changes: [{ aggregate: "person/p1", value }],
+      },
+    ],
+  };
+  expect(parseCopy(JSON.stringify(body))).toBeNull();
+  expect(
+    parseCopy(
+      JSON.stringify({
+        ...body,
+        entries: [{ ...body.entries[0], changes: [], title: '["'.repeat(100) }],
+      }),
+    ),
+  ).not.toBeNull();
+  expect(await keeper.json("POST", "/api/copy/restore", { body })).toEqual({
+    status: 400,
+    body: { error: "invalid-copy" },
+  });
 });

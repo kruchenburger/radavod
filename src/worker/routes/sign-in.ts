@@ -66,6 +66,8 @@ export function signInRoutes(app: Hono<Api>): void {
   app.post("/api/invitation", async (c) => {
     const input = await bodyOf(c, invitationInput);
     if (input === null) return badRequest(c);
+    const limited = await limit(c, "join");
+    if (limited !== null) return limited;
     const access = accessOf(c);
     const found = await access.inspect(await hashOf(input.secret), Date.now());
     if (!found.ok) return refused(c, found.error);
@@ -78,6 +80,8 @@ export function signInRoutes(app: Hono<Api>): void {
   app.post("/api/passkey/register/options", async (c) => {
     const input = await bodyOf(c, registerInput);
     if (input === null) return badRequest(c);
+    const limited = await limit(c, "join");
+    if (limited !== null) return limited;
     const access = accessOf(c);
     const hash = await hashOf(input.secret);
     const member = await access.newcomer(hash, Date.now(), {
@@ -172,7 +176,7 @@ const setupRefused = (c: ApiContext) => c.json({ error: "setup-refused" }, 403);
 const signInRefused = (c: ApiContext) => c.json({ error: "sign-in-refused" }, 401);
 
 /** Counts a try from an address; one too many is 429 with when to try again. */
-async function limit(c: ApiContext, kind: "sign-in" | "setup"): Promise<Response | null> {
+async function limit(c: ApiContext, kind: "sign-in" | "setup" | "join"): Promise<Response | null> {
   const tried = await accessOf(c).attempt(kind, await addressOf(c), Date.now());
   return tried.ok ? null : refused(c, tried.error);
 }

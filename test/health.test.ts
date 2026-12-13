@@ -27,6 +27,8 @@ it("reports which object is down", async () => {
     access: "ok",
   });
   expect(log).toHaveBeenCalledOnce();
+  expect(log).toHaveBeenCalledWith("health: tree is down");
+  log.mockRestore();
 });
 
 it("rejects unknown API routes without a session", async () => {
@@ -93,4 +95,24 @@ it.each([
   ])
     expect(policy).toContain(directive);
   expect(policy).not.toContain("unsafe-");
+});
+
+it("keeps unexpected exception details out of responses and logs", async () => {
+  const log = vi.spyOn(console, "error").mockImplementation(() => {});
+  try {
+    const env = {
+      ASSETS: {
+        fetch() {
+          throw new Error("sensitive detail");
+        },
+      },
+    } as unknown as Env;
+    const res = await app.request("/sign-in", {}, env);
+    expect(res.status).toBe(500);
+    expect(await res.json()).toEqual({ error: "internal" });
+    expect(log).toHaveBeenCalledWith("request failed");
+    expect(res.headers.get("referrer-policy")).toBe("no-referrer");
+  } finally {
+    log.mockRestore();
+  }
 });
