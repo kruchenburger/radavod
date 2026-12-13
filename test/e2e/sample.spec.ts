@@ -100,8 +100,13 @@ for (const locale of ["ru", "en"] as const) {
         const before = await given.boundingBox();
         expect(before).not.toBeNull();
         // First enlarge rem, then the glyphs independently, as in a WebView with text zoom.
-        await page.addStyleTag({ content: "html { font-size: 130% !important }" });
-        await page.addStyleTag({ content: "body span { font-size-adjust: 0.6 !important }" });
+        await page.evaluate(`(() => {
+          const sheet = document.createElement("style");
+          sheet.nonce = document.getElementById("theme")?.nonce ?? "";
+          sheet.textContent =
+            "html { font-size: 130% !important } body span { font-size-adjust: 0.6 !important }";
+          document.head.append(sheet);
+        })()`);
         await expect
           .poll(async () => (await given.boundingBox())?.width)
           .toBeGreaterThan((before?.width ?? 0) * 1.4);
@@ -859,3 +864,18 @@ for (const [view, width] of [
     });
   }
 }
+
+test.describe("map policy", () => {
+  test.use({ locale: "en", mockMap: true });
+  test("opens the sample map with a local stand-in for the public style", async ({ page }) => {
+    const response = await page.goto("/sample/branches");
+    expect(response?.headers()["content-security-policy"]).toContain("script-src 'self'");
+    await ready(page);
+    await page.getByRole("button", { name: "Places and moves" }).click();
+    const loaded = page.waitForResponse(/^https:\/\/tiles\.openfreemap\.org\/styles\//);
+    await page.getByRole("button", { name: "Open map" }).click();
+    expect((await loaded).ok()).toBe(true);
+    await expect(page.locator("canvas.maplibregl-canvas")).toBeVisible();
+    await expect(page.getByRole("dialog").getByRole("alert")).toHaveCount(0);
+  });
+});

@@ -50,14 +50,47 @@ it.each(["/", "/people", "/apix", "/health/more", "//api/people"])(
 );
 
 it("denies API requests before any other route can answer", () => {
-  expect(app.routes[0]).toMatchObject({ method: "ALL", path: "/api/*" });
+  expect(app.routes.find(({ path }) => path !== "/*")).toMatchObject({
+    method: "ALL",
+    path: "/api/*",
+  });
 });
 
 it.each(["/setup", "/join", "/sign-in", "/family", "/account", "/import"])(
   "serves the app at %s, never inside another site",
   async (path) => {
     const res = await exports.default.fetch(`https://x${path}`);
-    expect(res.headers.get("content-security-policy")).toBe("frame-ancestors 'none'");
+    expect(res.headers.get("content-security-policy")).toContain("frame-ancestors 'none'");
     expect(res.headers.get("x-frame-options")).toBe("DENY");
   },
 );
+
+it.each([
+  "/config",
+  "/health",
+  "/api/tree",
+  "/favicon.ico",
+  "/assets/test.js",
+  "/sample",
+  "/missing",
+])("protects %s", async (path) => {
+  const { headers } = await exports.default.fetch("https://x" + path);
+  expect(headers.get("referrer-policy")).toBe("no-referrer");
+  expect(headers.get("x-content-type-options")).toBe("nosniff");
+  expect(headers.get("cross-origin-opener-policy")).toBe("same-origin");
+  for (const feature of ["camera", "microphone", "geolocation"])
+    expect(headers.get("permissions-policy")).toContain(feature + "=()");
+  const policy = headers.get("content-security-policy");
+  for (const directive of [
+    "default-src 'self'",
+    "script-src 'self'",
+    "style-src 'self'",
+    "worker-src 'self'",
+    "frame-ancestors 'none'",
+    "form-action 'self'",
+    "base-uri 'none'",
+    "connect-src 'self' https://tiles.openfreemap.org",
+  ])
+    expect(policy).toContain(directive);
+  expect(policy).not.toContain("unsafe-");
+});

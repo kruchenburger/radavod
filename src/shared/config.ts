@@ -10,7 +10,12 @@ export const configSchema = z.object({
 
 export function publicStyle(value: string): string | null {
   const url = URL.canParse(value) ? new URL(value) : null;
-  return url?.protocol === "https:" && !url.username && !url.password && !url.search && !url.hash
+  return url?.protocol === "https:" &&
+    /^[a-z0-9.-]+$/i.test(url.hostname) &&
+    !url.username &&
+    !url.password &&
+    !url.search &&
+    !url.hash
     ? url.href
     : null;
 }
