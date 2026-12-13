@@ -65,7 +65,7 @@ export function removePlace(reader: PlaceReader, id: PlaceId): Result<Change, Mi
  * name.
  */
 export function nameOn(
-  { names }: Place,
+  { names }: Pick<Place, "names">,
   date: FuzzyDate | null,
   language: Language,
 ): string | null {
@@ -77,7 +77,10 @@ export function nameOn(
 }
 
 /** What a place belonged to on a date. Null when nobody knows of that time. */
-export function affiliationOn({ affiliations }: Place, date: FuzzyDate | null): string | null {
+export function affiliationOn(
+  { affiliations }: Pick<Place, "affiliations">,
+  date: FuzzyDate | null,
+): string | null {
   const when = date && spanOf(date);
   return when === null ? null : (during(affiliations, when)[0]?.name ?? null);
 }

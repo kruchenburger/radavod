@@ -34,6 +34,11 @@ export function treeRoutes(app: Hono<Api>): void {
     return result.ok ? c.json({}, 201) : refused(c, result.error);
   });
 
+  app.get("/api/places", allow("read-tree"), async (c) => {
+    const view = await stubFor(c.env.TREE, FAMILY_ID, c.env).places();
+    return c.json(view, 200, { "cache-control": "private, no-store" });
+  });
+
   app.get("/api/tree", allow("read-tree"), async (c) => {
     const tree = stubFor(c.env.TREE, FAMILY_ID, c.env);
     const { body, encoding } = await tree.snapshot();
