@@ -3,6 +3,19 @@ import type { Text } from "./text";
 
 export const en = {
   "app.name": "Radavod",
+  "journey.title": "Places and moves",
+  "journey.close": "Close places",
+  "journey.from": "From year",
+  "journey.to": "Through year",
+  "journey.branch": "Branch",
+  "journey.all": "All branches",
+  "journey.home": "Residences only",
+  "journey.empty": "No places are known for this period.",
+  "journey.reset": "All years",
+  "journey.about":
+    "Branches use their current members. Lines join one person’s places in date order. The actual route is unknown. Events without a year stay in the list for every period.",
+  "journey.uncertain": "Order unknown",
+  "journey.list": "List only",
   "tiles.open": "Open map",
   "tiles.close": "Close map",
   "tiles.pick": "Use map center",
