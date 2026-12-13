@@ -235,6 +235,24 @@ function Seen({
             ))}
           </ul>
         </details>
+        {preview.places && preview.places.length > 0 && (
+          <details className={classes.everyone}>
+            <summary>{t("ged.places")}</summary>
+            <ul className={members.list}>
+              {preview.places.map(({ row, name, coordinates }, index) => (
+                <li key={index} className={members.row}>
+                  <span className={members.meta}>{t("import.line", { row })}</span>
+                  <span className={members.name}>{name}</span>
+                  {coordinates && (
+                    <span className={members.meta}>
+                      {coordinates.lat}, {coordinates.lon}
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
       </Section>
       <Section title={t("import.check")}>
         {state.skipped !== undefined && <p>{t("ged.skipped", { count: state.skipped })}</p>}

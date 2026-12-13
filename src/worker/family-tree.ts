@@ -135,12 +135,9 @@ export class FamilyTree extends DurableObject<Env> {
   }
 
   gedcom() {
-    const state = this.unitOfWork.read((c) => c.history.state());
-    return exportGedcom(
-      snapshotOf(state, {
-        version: this.unitOfWork.read((c) => c.history.last()),
-        epoch: this.versions.epoch(),
-      }),
+    const epoch = this.versions.epoch();
+    return this.unitOfWork.read((c) =>
+      exportGedcom(snapshotOf(c.history.state(), { version: c.history.last(), epoch }), c),
     );
   }
 

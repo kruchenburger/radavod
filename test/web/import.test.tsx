@@ -180,13 +180,22 @@ it("keeps a selected copy local until the keeper confirms", async () => {
 it("reports omitted GEDCOM details and confirms through its own route", async () => {
   const asked = serve({
     "GET /api/session": { body: keeper },
-    "POST /api/import/gedcom/preview": { body: { ...preview, problems: [], skipped: 3 } },
+    "POST /api/import/gedcom/preview": {
+      body: {
+        ...preview,
+        problems: [],
+        skipped: 3,
+        places: [{ row: 4, name: "Лесная Речка", coordinates: { lat: 52, lon: 23 } }],
+      },
+    },
     "POST /api/import/gedcom": { status: 201, body: { people: 2 } },
   });
   render(<App />);
   const input = await screen.findByLabelText("Файл GEDCOM");
   fireEvent.change(input, { target: { files: [new File(["invented"], "tree.ged")] } });
-  await screen.findByText("Пропущены 3 строки");
+  await screen.findByText("Пропущены 3 детали");
+  fireEvent.click(screen.getByText("Места в файле"));
+  expect(screen.getByText("Лесная Речка").parentElement?.textContent).toContain("52, 23");
   fireEvent.click(screen.getByRole("button", { name: "Добавить в древо" }));
   await waitFor(() =>
     expect(asked.some((one) => one.key === "POST /api/import/gedcom")).toBe(true),

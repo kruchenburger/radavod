@@ -47,8 +47,12 @@ export function previewOf(
       people.filter(({ father }) => father !== null).length +
       people.filter(({ mother }) => mother !== null).length -
       refused.length,
-    births: people.filter(({ birth }) => birth !== null).length,
-    deaths: people.filter(({ death }) => death !== null).length,
+    births: people.filter(
+      ({ birth, places }) => birth !== null || places?.some((event) => event.kind === "birth"),
+    ).length,
+    deaths: people.filter(
+      ({ death, places }) => death !== null || places?.some((event) => event.kind === "death"),
+    ).length,
     sources: links.length,
     left,
     problems: [...problems, ...refused].sort((a, b) => a.row - b.row),

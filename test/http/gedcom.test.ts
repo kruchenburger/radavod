@@ -13,6 +13,13 @@ it("previews a portable family, applies once and gives the keeper a readable fil
     ["1", "NAME", "Fern /Elm/"],
     ["1", "BIRT"],
     ["2", "DATE", "1901"],
+    ["2", "PLAC", "By the woods"],
+    ["1", "RESI"],
+    ["2", "DATE", "1920"],
+    ["2", "PLAC", "Alderwyck"],
+    ["3", "MAP"],
+    ["4", "LATI", "N45.32"],
+    ["4", "LONG", "W65.94"],
     ["1", "PHON", "123"],
     ["0", "TRLR"],
   ]
@@ -25,6 +32,10 @@ it("previews a portable family, applies once and gives the keeper a readable fil
   expect((await keeper.json("POST", path + "/preview", init)).body).toMatchObject({
     people: [{ given: "Fern", born: "1901" }],
     skipped: 1,
+    places: [
+      { name: "By the woods", coordinates: null },
+      { name: "Alderwyck", coordinates: { lat: 45.32, lon: -65.94 } },
+    ],
   });
   expect((await keeper.call("POST", path, init)).status).toBe(201);
   expect((await keeper.call("POST", path, init)).status).toBe(409);
@@ -34,6 +45,18 @@ it("previews a portable family, applies once and gives the keeper a readable fil
   expect(file).not.toContain("123");
   const parsed = readGedcom(file);
   expect(parsed.ok && parsed.value.table.people).toMatchObject([
-    { names: [{ given: "Fern" }], birth: { text: "1901" } },
+    {
+      names: [{ given: "Fern" }],
+      birth: { text: "1901" },
+      places: [
+        { kind: "birth", name: "By the woods", coordinates: null },
+        {
+          kind: "residence",
+          date: { text: "1920" },
+          name: "Alderwyck",
+          coordinates: { lat: 45.32, lon: -65.94 },
+        },
+      ],
+    },
   ]);
 });

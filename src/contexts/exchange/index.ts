@@ -1,5 +1,5 @@
 /** GEDCOM import and export, the full copy, and the import of a family table. */
-export { readGedcom, writeGedcom, type GedcomError } from "./domain/gedcom";
+export { portableKind, readGedcom, writeGedcom, type GedcomError } from "./domain/gedcom";
 export { intoEmptyTree, type TreeNotEmpty } from "./domain/import";
 export { type Preview, previewOf } from "./domain/preview";
 export {
@@ -8,6 +8,7 @@ export {
   type Problem,
   type ProblemCode,
   readTable,
+  type PlacedEvent,
   type Table,
   type TableError,
   type TablePerson,

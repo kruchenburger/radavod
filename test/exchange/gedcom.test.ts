@@ -8,6 +8,64 @@ const file = (...rows: string[][]) =>
     .join("\r\n");
 const person = ["0", "@I1@", "INDI"];
 describe("portable family records", () => {
+  it.each(["5.5.1", "7.0"])("keeps places with their own event in %s", (version) => {
+    const text = file(
+      person,
+      ["1", "BIRT"],
+      ["2", "PLAC", "Near the woods"],
+      ["1", "BIRT"],
+      ["2", "DATE", "1880"],
+      ["2", "PLAC", "Other version"],
+      ["1", "RESI"],
+      ["2", "PLAC", "Alderwyck, Canada"],
+      ["3", "MAP"],
+      ["4", "LONG", "W65.94"],
+      ["4", "LATI", "N45.32"],
+      ["2", "DATE", "1910"],
+      ["1", "EMIG"],
+      ["2", "PLAC", "Port"],
+      ["3", "MAP"],
+      ["4", "LATI", "S0.5"],
+      ["4", "LONG", "E0"],
+    ).replace("7.0", version);
+    const read = readGedcom(text);
+    if (!read.ok) throw new Error(read.error.code);
+    expect(read.value.table.people[0]).toMatchObject({
+      birth: null,
+      places: [
+        { kind: "birth", name: "Near the woods", date: null, coordinates: null },
+        {
+          kind: "residence",
+          name: "Alderwyck, Canada",
+          date: { text: "1910" },
+          coordinates: { lat: 45.32, lon: -65.94 },
+        },
+        { kind: "emigration", name: "Port", coordinates: { lat: -0.5, lon: 0 } },
+      ],
+    });
+    expect(read.value.skipped).toBeGreaterThan(0);
+    const back = readGedcom(writeGedcom(read.value.table));
+    expect(back.ok && back.value.table).toEqual(read.value.table);
+  });
+  it.each(["N91", "45", "S4x", "N1e2", "N45.2.1"])(
+    "drops a bad map pair (%s) and keeps the name",
+    (lat) => {
+      const read = readGedcom(
+        file(
+          person,
+          ["1", "DEAT"],
+          ["2", "PLAC", "Mill"],
+          ["3", "MAP"],
+          ["4", "LATI", lat],
+          ["4", "LONG", "E26"],
+        ),
+      );
+      expect(read.ok && read.value.table.people[0]?.places).toMatchObject([
+        { name: "Mill", coordinates: null },
+      ]);
+      expect(read.ok && read.value.skipped).toBeGreaterThan(0);
+    },
+  );
   it("ties a child to both parents and leaves contact details behind", () => {
     const input = file(
       person,
@@ -79,6 +137,24 @@ describe("portable family records", () => {
       file(person, ["1", "FAMC", "@F1@"], ["2", "PEDI", "ADOPTED"]),
     ])
       expect(readGedcom(input).ok).toBe(false);
+  });
+  it("never gives the first place the coordinates of a second one", () => {
+    const parsed = readGedcom(
+      file(
+        person,
+        ["1", "RESI"],
+        ["2", "PLAC", "@@Elm"],
+        ["2", "PLAC", "Oak"],
+        ["3", "MAP"],
+        ["4", "LATI", "N2"],
+        ["4", "LONG", "E3"],
+      ),
+    );
+    expect(parsed.ok && parsed.value.table.people[0]?.places?.[0]).toMatchObject({
+      name: "@Elm",
+      coordinates: null,
+    });
+    if (parsed.ok) expect(writeGedcom(parsed.value.table)).toContain("@@Elm");
   });
   it("keeps a single name on one record", () => {
     fc.assert(
