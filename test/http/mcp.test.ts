@@ -1,34 +1,6 @@
 import { expect, it } from "vitest";
-import { app } from "../../src/worker/app";
-import { connect } from "./connector";
-import { ORIGIN, Family } from "./family";
-
-export async function client(role: "reader" | "editor" | "keeper" = "reader") {
-  const { family, keeper, browser, token, exchange } = await connect(role);
-  const { access_token } = await (await token(exchange)).json<{ access_token: string }>();
-  const request = (body: unknown, origin?: string) =>
-    app.request(
-      ORIGIN + "/mcp",
-      {
-        method: "POST",
-        headers: {
-          authorization: "Bearer " + access_token,
-          "content-type": "application/json",
-          accept: "application/json, text/event-stream",
-          ...(origin ? { origin } : {}),
-        },
-        body: JSON.stringify(body),
-      },
-      family.env,
-    );
-  const rpc = async (method: string, params: unknown = {}) => {
-    const response = await request({ jsonrpc: "2.0", id: 1, method, params });
-    expect(response.status).toBe(200);
-    return response.json<{ result: unknown; error?: unknown }>();
-  };
-  return { family, keeper, browser, request, rpc };
-}
-
+import { Family } from "./family";
+import { client } from "./mcp-client";
 it("requires a token even with a family cookie, checks origin, logs calls and disconnects", async () => {
   const off = new Family().browser();
   expect((await off.call("POST", "/mcp")).status).toBe(404);

@@ -863,6 +863,7 @@ describe("the object", () => {
   it("exposes only the reviewed tree operations", () => {
     expect(Object.getOwnPropertyNames(FamilyTree.prototype)).toEqual([
       "constructor",
+      "research",
       "searchResearch",
       "ping",
       "snapshot",
