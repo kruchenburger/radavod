@@ -103,6 +103,14 @@ Before upgrading, keep a tree copy in encrypted storage and record the revision 
 
 Rehearse recovery on a separate installation with a distinct Worker name and hostname. Set up a keeper, restore the copy at `/import` before the first edit and compare people and earlier versions. Invite members again. Copies include history, so replace old copies after permanent erasure. If only passkeys were lost, set a new code on the existing site.
 
+## Limits to check before moving
+
+The [storage tests](../test/budgets.test.ts) exercise 5,000 invented people in the Workers runtime. The [copy test](../test/http/copy.test.ts) uses 44 people with undo and restoration. These sizes describe automated checks. Rehearse your own workload before relying on the installation.
+
+- CSV and GEDCOM imports need an empty tree, including the trash. The parser accepts up to 5,000 people and 2,000,000 UTF-16 code units. GEDCOM also has a 100,000-line limit. Use UTF-8. Review skipped details before confirming.
+- GEDCOM 7 downloads cover names, sex, couples, main blood parents and birth and death dates. A pair of parents may appear as a couple in the receiving program. Notes, sources, places, other relationships and history can be lost. Keep the original file.
+- A tree copy is limited to 16,000,000 bytes including history. Authors are numbered. It carries no access settings, passkeys or invitations. Only restore trusted files. Check that you can still download and restore as the journal grows. If a copy exceeds the limit, keep the old installation running. A GEDCOM export cannot recover the history.
+
 ## Local development
 
 Tests and `wrangler dev` run with `RP_ID` set to `localhost` and `ORIGIN` set to the local address, for example `http://localhost:8787`. Browsers accept passkeys on `localhost` without `https://`. The tests set their own setup code; any code of 20 characters or more works locally.
