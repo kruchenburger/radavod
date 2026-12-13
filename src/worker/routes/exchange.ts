@@ -33,6 +33,36 @@ export function exchangeRoutes(app: Hono<Api>): void {
     return code ? refused(c, { code }) : c.body(null, 204);
   });
 
+  app.post("/api/export/gedcom", allow("exchange"), async (c) => {
+    const text = await treeOf(c).gedcom();
+    if (text === null) return refused(c, { code: "empty-gedcom" });
+    return new Response(text, {
+      headers: {
+        "cache-control": "private, no-store",
+        "content-type": "text/vnd.familysearch.gedcom; charset=utf-8",
+        "content-disposition": "attachment; filename=family.ged",
+      },
+    });
+  });
+  for (const preview of [true, false]) {
+    app.post(
+      preview ? "/api/import/gedcom/preview" : "/api/import/gedcom",
+      allow("exchange"),
+      async (c) => {
+        const input = await tableOf(c);
+        if (input === "too-large") return refused(c, { code: input });
+        if (!input) return badRequest(c);
+        const done = await treeOf(c).loadGedcom(
+          input.text,
+          c.get("signed").member,
+          Date.now(),
+          preview,
+        );
+        if (!done.ok) return refused(c, done.error);
+        return preview ? c.json(done.value) : c.json({ people: done.value.people.length }, 201);
+      },
+    );
+  }
   // What a table would add, with every problem of it. Nothing is written.
   app.post("/api/import/table/preview", allow("exchange"), async (c) => {
     const input = await tableOf(c);

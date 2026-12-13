@@ -6,7 +6,8 @@ import { recordsOf, recordDate } from "../scenarios/records";
 import type { RecordInput } from "../shared/records";
 import type { MemberId, PersonId } from "../kernel/id";
 import type { Result } from "../kernel/result";
-import { type ImportTableError, importTable } from "../scenarios/import-table";
+import { exportGedcom } from "../scenarios/export-gedcom";
+import { type ImportTableError, importTable, importGedcom } from "../scenarios/import-table";
 import { restoreTo } from "../scenarios/restore-to";
 import { undo } from "../scenarios/undo";
 import type { HistoryInput } from "../shared/history";
@@ -107,6 +108,24 @@ export class FamilyTree extends DurableObject<Env> {
     );
     // The aggregates it changed are thousands: the browser asks the tree again.
     return done.ok ? { ok: true, value: done.value.value } : done;
+  }
+
+  gedcom() {
+    const state = this.unitOfWork.read((c) => c.history.state());
+    return exportGedcom(
+      snapshotOf(state, {
+        version: this.unitOfWork.read((c) => c.history.last()),
+        epoch: this.versions.epoch(),
+      }),
+    );
+  }
+
+  loadGedcom(text: string, actor: MemberId, now: number, preview: boolean) {
+    if (preview) return this.unitOfWork.preview((c) => importGedcom(c, text, newId));
+    const done = this.unitOfWork.run({ actor, now, scenario: "import-gedcom", expected: {} }, (c) =>
+      importGedcom(c, text, newId),
+    );
+    return done.ok ? ({ ok: true, value: done.value.value } as const) : done;
   }
 
   historyPage(before: number | undefined) {

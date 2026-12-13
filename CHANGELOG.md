@@ -49,6 +49,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - Exchange reads a subset of GEDCOM 5.5.1 and 7 and writes a GEDCOM 7 family file. The parser refuses conflicting parent links and counts skipped details.
 
+- Keepers can preview GEDCOM files and import into an empty tree or export the supported records over HTTP.
+
 ### Changed
 
 - The language is chosen with RU and EN, the same in either language. A first visit takes the first language of the browser that the site speaks; Belarusian and Ukrainian get Russian, anything else English. The theme follows the browser too until the visitor picks one.

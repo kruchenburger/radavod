@@ -60,6 +60,7 @@ export const tablePreview = z.strictObject({
   ),
 });
 
+export const gedcomPreview = tablePreview.extend({ skipped: count });
 export const tableImported = z.strictObject({ people: count });
 
 export type ImportTableInput = z.infer<typeof importTableInput>;

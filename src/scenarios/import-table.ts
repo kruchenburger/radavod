@@ -4,6 +4,9 @@ import {
   type Preview,
   previewOf,
   readTable,
+  readGedcom,
+  type Table,
+  type GedcomError,
   type Problem,
   type TableError,
   type TablePerson,
@@ -39,12 +42,26 @@ export function importTable(
 ): Result<TablePreview, ImportTableError> {
   const read = readTable(text);
   if (!read.ok) return read;
+  return addTable(c, read.value, newId);
+}
+
+export function importGedcom(
+  c: Contexts,
+  text: string,
+  newId: NewId,
+): Result<TablePreview & { skipped: number }, ImportTableError | GedcomError> {
+  const read = readGedcom(text);
+  if (!read.ok) return read;
+  const result = addTable(c, read.value.table, newId);
+  return result.ok ? { ok: true, value: { ...result.value, skipped: read.value.skipped } } : result;
+}
+
+function addTable(c: Contexts, table: Table, newId: NewId): Result<TablePreview, ImportTableError> {
   const empty = intoEmptyTree({
     hasPeople: c.kinship.someone(),
     hasTrashed: c.history.trash.everybody().length > 0,
   });
   if (!empty.ok) return empty;
-  const table = read.value;
 
   const people = new Map<number, PersonId>();
   for (const one of table.people) {
