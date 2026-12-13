@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- Move a person from a private card to the trash and preview restoration or confirm permanent erasure in the edit history.
+
 - Editors can preview and restore trashed people through the API. Only keepers can erase them permanently.
 
 - Editors and keepers can list versions, preview a past tree and undo a change over HTTP. Keepers can restore a version as a new entry.
