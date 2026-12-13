@@ -25,7 +25,7 @@ export function Frame({ place, sample, isSheet = false, children }: FrameProps) 
   const branches = hrefOf(branchesPlace({ person }));
   return (
     <div className={classes.frame} data-screen={place.screen} data-sheet={isSheet || undefined}>
-      <div className={classes.mark}>
+      <aside className={classes.mark}>
         {inFamily() ? (
           <>
             <Link href="/family">{t("nav.members")}</Link>
@@ -38,7 +38,7 @@ export function Frame({ place, sample, isSheet = false, children }: FrameProps) 
             <Link href="/">{t("sample.leave")}</Link>
           </>
         )}
-      </div>
+      </aside>
       <header className={classes.top}>
         <Link className={classes.brand} href={hrefOf(treePlace(null))}>
           {t("app.name")}

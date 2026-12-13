@@ -16,6 +16,7 @@ export function JourneyButton(props: Selection) {
         <Modal
           opened
           fullScreen
+          attributes={{ header: { role: "presentation" } }}
           classNames={{ header: classes.header, title: classes.title, body: classes.body }}
           title={t("journey.title")}
           closeButtonProps={{ "aria-label": t("journey.close") }}

@@ -65,7 +65,7 @@ for (const locale of ["ru", "en"] as const) {
           await page.goto("/sample/branches");
           await ready(page);
           expect(await theme(page)).toBe(colorScheme);
-          await expectAccessible(page);
+          await expectAccessible(page, true);
           await expectNoSideScroll(page);
           await page
             .getByRole("button", {
@@ -75,7 +75,7 @@ for (const locale of ["ru", "en"] as const) {
           await expect(
             page.getByRole("button", { name: locale === "ru" ? "Открыть карту" : "Open map" }),
           ).toBeVisible();
-          await expectAccessible(page);
+          await expectAccessible(page, true);
           await expectNoSideScroll(page);
         }
       });
@@ -107,7 +107,7 @@ for (const locale of ["ru", "en"] as const) {
               new URL((await link.getAttribute("href")) ?? "").searchParams.get("search"),
             ).toContain("Ж & + #");
             await expectNoSideScroll(page);
-            await expectAccessible(page);
+            await expectAccessible(page, true);
             await toggle.press("Space");
             await expect(link).toHaveCount(0);
           }
