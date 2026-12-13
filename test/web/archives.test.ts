@@ -1,6 +1,7 @@
+import { mayBeAlive } from "../../src/shared/search";
 import fc from "fast-check";
 import { expect, it } from "vitest";
-import { archiveLinks, needsWarning, spellings } from "../../web/sample/archives";
+import { archiveLinks, spellings } from "../../web/sample/archives";
 
 it("keeps every query inside a single search field on the chosen host", () => {
   fc.assert(
@@ -48,11 +49,11 @@ it("offers editable alternatives without losing a written spelling", () => {
 it("gives a living flag priority and treats uncertain dates conservatively", () => {
   const year = { text: "1925", sort: null, qualifier: "exact" as const };
   const person = { living: "unknown" as const, birth: year, death: null };
-  expect(needsWarning(person, 2026)).toBe(false);
-  expect(needsWarning({ ...person, living: "yes", death: year }, 2026)).toBe(true);
-  expect(needsWarning({ ...person, birth: null }, 2026)).toBe(true);
-  expect(needsWarning({ ...person, birth: null, living: "no" }, 2026)).toBe(false);
-  expect(needsWarning({ ...person, birth: null, death: year }, 2026)).toBe(false);
-  expect(needsWarning({ ...person, birth: { ...year, text: "1926" } }, 2026)).toBe(true);
-  expect(needsWarning({ ...person, birth: { ...year, qualifier: "after" } }, 2026)).toBe(true);
+  expect(mayBeAlive(person, 2026)).toBe(false);
+  expect(mayBeAlive({ ...person, living: "yes", death: year }, 2026)).toBe(true);
+  expect(mayBeAlive({ ...person, birth: null }, 2026)).toBe(true);
+  expect(mayBeAlive({ ...person, birth: null, living: "no" }, 2026)).toBe(false);
+  expect(mayBeAlive({ ...person, birth: null, death: year }, 2026)).toBe(false);
+  expect(mayBeAlive({ ...person, birth: { ...year, text: "1926" } }, 2026)).toBe(true);
+  expect(mayBeAlive({ ...person, birth: { ...year, qualifier: "after" } }, 2026)).toBe(true);
 });

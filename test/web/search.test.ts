@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { generateFamily } from "../../examples/generate.ts";
 import { snapshotOf } from "../../examples/snapshot.ts";
 import type { TreeNameForm, TreePerson } from "../../src/shared/tree";
-import { searchOf } from "../../web/tree/search";
+import { searchOf } from "../../src/shared/search";
 import { familyOf, personOf } from "./layout/family";
 
 const form = (
