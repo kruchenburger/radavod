@@ -1,4 +1,5 @@
 import type { AccessPage } from "../../src/shared/access";
+import { HistoryScreen } from "./history";
 import { Account } from "./account";
 import { Join, Setup, SignIn } from "./entry";
 import { Members } from "./members";
@@ -14,6 +15,8 @@ export function AccessScreen({ path }: { path: AccessPage }) {
       return <SignIn />;
     case "/family":
       return <Members />;
+    case "/history":
+      return <HistoryScreen />;
     case "/account":
       return <Account />;
   }
