@@ -1,34 +1,14 @@
-import { z } from "zod";
 import { isId, type PlaceId } from "../../../kernel/id";
+import { placeSchema } from "../../../shared/place";
 import { type Kept, type RawRow, Rows, type Written } from "../../../shared/rows";
-import { fuzzyDateSchema, languageSchema } from "../../../shared/values";
 import type { PlacesStore } from "../application/ports";
-import type { Change, Period, Place } from "../domain/place";
+import type { Change, Place } from "../domain/place";
 
 export const placesTables = [
   `CREATE TABLE places_place (
     id TEXT PRIMARY KEY, version INTEGER NOT NULL, data TEXT NOT NULL
   ) WITHOUT ROWID`,
 ];
-
-const periodSchema = z.strictObject({
-  from: fuzzyDateSchema.nullable(),
-  to: fuzzyDateSchema.nullable(),
-}) satisfies z.ZodType<Period>;
-
-const placeSchema = z.strictObject({
-  names: z.array(
-    z.strictObject({
-      text: z.string(),
-      language: languageSchema,
-      period: periodSchema.nullable(),
-    }),
-  ),
-  affiliations: z.array(z.strictObject({ name: z.string(), period: periodSchema.nullable() })),
-  coordinates: z
-    .strictObject({ lat: z.number().min(-90).max(90), lon: z.number().min(-180).max(180) })
-    .nullable(),
-}) satisfies z.ZodType<Omit<Place, "id" | "version">>;
 
 export function sqlitePlaces(sql: SqlStorage): PlacesStore & Kept {
   return new SqlitePlaces(sql);
