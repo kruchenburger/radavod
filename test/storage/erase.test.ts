@@ -26,6 +26,7 @@ import {
   inTree,
   parentage,
   person,
+  place,
   source,
   type Tree,
   union,
@@ -160,6 +161,66 @@ function found(rows: Record<string, unknown[]>, texts: readonly string[]): strin
 }
 
 describe("an erased person", () => {
+  it("erases private places through renames and moves but keeps shared history", () =>
+    inTree(async (tree) => {
+      const residence = (who: string, where: string) => ({
+        ...told(who, "residence", [who, "principal"]),
+        place: place(where),
+      });
+      tree.do((c) => {
+        for (const who of ["ada", "eve"]) addPerson(c, who);
+        for (const text of ["oldtown", "newtown", "shared", "together", "unused"]) {
+          accepted(
+            c.places.add({
+              id: place(text),
+              names: [{ text, language: "en", period: null }],
+              affiliations: [],
+              coordinates: null,
+            }),
+          );
+        }
+        accepted(c.life.add(residence("ada", "oldtown")));
+        accepted(c.life.add(residence("eve", "shared")));
+        accepted(
+          c.life.add({
+            ...told("joint", "service", ["ada", "principal"], ["eve", "principal"]),
+            place: place("together"),
+          }),
+        );
+      });
+      tree.do((c) => {
+        accepted(
+          c.places.edit(place("oldtown"), {
+            names: [{ text: "renamed", language: "en", period: null }],
+            coordinates: { lat: 53.123456, lon: 27.123456 },
+          }),
+        );
+        accepted(c.life.edit(person("ada"), residence("ada", "shared")));
+      });
+      tree.do((c) => accepted(c.life.edit(person("ada"), residence("ada", "newtown"))));
+      // Only a past version of Eve's life still uses the shared place.
+      tree.do((c) => accepted(c.life.remove(person("eve"), event("eve"))));
+      accepted(tree.run((c) => trash(c, person("ada"), act)));
+      const secrets = [
+        "oldtown",
+        "newtown",
+        "renamed",
+        "53.123456",
+        place("oldtown"),
+        place("newtown"),
+      ];
+      expect(found(tree.rows(), secrets).length).toBeGreaterThan(0);
+      accepted(await erase(tree, "ada"));
+      expect(found(tree.rows(), secrets)).toEqual([]);
+      for (const name of ["shared", "together", "unused"]) {
+        expect(tree.read((c) => c.places.get(place(name)))).not.toBeNull();
+      }
+      expect(tree.read((c) => c.life.countAt(place("together")))).toBe(1);
+      expect(await versionsOf(tree.storage, tree.work).at(1)).not.toHaveProperty(
+        `place/${place("oldtown")}`,
+      );
+    }));
+
   it("is in no row of the tree: rows, journal, trash, checkpoints, snapshot, names of versions", () =>
     inTree(async (tree) => {
       family(tree);

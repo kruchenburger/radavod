@@ -11,7 +11,14 @@ import {
 } from "../contexts/history";
 import type { PersonWritten } from "../contexts/kinship";
 import { factOf, type LifeEvent } from "../contexts/life";
-import type { EventId, MemberId, PersonId, UnionId } from "../kernel/id";
+import {
+  isId,
+  type EventId,
+  type MemberId,
+  type PersonId,
+  type PlaceId,
+  type UnionId,
+} from "../kernel/id";
 import type { NameForm } from "../kernel/name-form";
 import type { Result } from "../kernel/result";
 import { type State, withoutErased } from "../shared/reverse";
@@ -71,6 +78,7 @@ export function eraseHere(
   const link = linkMark(newId().slice("event_".length));
   let forms: NameForm[] = [];
   let others: NameForm[] = [];
+  let removed = new Set<PlaceId>();
   const done = unit.run(
     { ...act, scenario: erasing, expected: {} },
     (c): Result<Erased, EraseError> => {
@@ -108,22 +116,54 @@ export function eraseHere(
       if (!left.ok) return left;
       const cited = c.evidence.putBack([{ kind: "cited", id, value: null }]);
       if (!cited.ok) return cited;
-      // What changed since the state was read is the person who goes and what they took.
-      return { ok: true, value: { mentions: mentionsIn(c.history.state(), id, words) } };
+      const remaining = c.history.state();
+      removed = privatePlaces(c, id, state, remaining);
+      for (const place of removed) {
+        if (c.places.get(place)) c.places.remove(place);
+      }
+      const gone = new Set([...removed].map((place) => `place/${place}`));
+      const mentions = mentionsIn(remaining, id, words).filter((key) => !gone.has(key));
+      return { ok: true, value: { mentions } };
     },
     {
       tell: (written) =>
         written
-          .filter((one) => one.id !== id)
+          .filter((one) => one.id !== id && !(isId("place", one.id) && removed.has(one.id)))
           .map((one) => ({
             ...one,
             before: scrubbed(one.before, id, wordsOf(wholeNames(forms, others)), link),
             after: scrubbed(one.after, id, wordsOf(wholeNames(forms, others)), link),
           })),
-      last: (sql) => purge(sql, id, forms, others, link),
+      last: (sql) => purge(sql, id, forms, others, link, removed),
     },
   );
   return done.ok ? { ok: true, value: done.value.value } : done;
+}
+
+/** A place in anybody else's past must survive a rollback. Include events just handed over. */
+function privatePlaces(c: Reading, id: PersonId, before: State, after: State) {
+  const own = new Set<PlaceId>();
+  const shared = new Set<PlaceId>();
+  function collect(target: Set<PlaceId>, value: unknown, field: string) {
+    if (field === "place" && isId("place", value)) target.add(value);
+    if (typeof value !== "object" || value === null) return;
+    for (const [key, child] of Object.entries(value)) collect(target, child, key);
+  }
+  const isLife = (key: string) => key.startsWith("life/") || key.startsWith("trash/");
+  const mine = (key: string) => key.endsWith(`/${id}`);
+  for (const key of [`life/${id}`, `trash/${id}`]) collect(own, before[key], "");
+  for (const [key, value] of Object.entries(after)) {
+    if (isLife(key) && !mine(key)) collect(shared, value, "");
+  }
+  for (const patch of c.history.patchesMentioning("place_")) {
+    if (!isLife(patch.aggregate)) continue;
+    const target = mine(patch.aggregate) ? own : shared;
+    const field = patch.path.split("/").at(-1) ?? "";
+    collect(target, patch.before, field);
+    collect(target, patch.after, field);
+  }
+  for (const place of shared) own.delete(place);
+  return own;
 }
 
 /** What others still say of a person by the whole name, for whoever erases to decide about. */

@@ -4,6 +4,8 @@ import {
   aggregateOf,
   type Journal,
   journalOver,
+  type Patch,
+  patchesMentioning,
   sqliteJournal,
   sqliteTrash,
   type Trash,
@@ -29,6 +31,7 @@ export type History = Pick<Journal, "last" | "entry" | "entries" | "entriesOf"> 
   authored(aggregate: string): unknown;
   /** Everything that was written. It reads every row. */
   state(): State;
+  patchesMentioning(text: string): Iterable<Patch>;
   trash: Trash;
 };
 
@@ -163,6 +166,7 @@ function open(sql: SqlStorage) {
     entry: (number) => journal.entry(number),
     entries: (page) => journal.entries(page),
     entriesOf: (subject) => journal.entriesOf(subject),
+    patchesMentioning: (text) => patchesMentioning(sql, text),
     authored(aggregate) {
       const [kind = "", id = ""] = aggregate.split("/");
       const value = kept.map((one) => one.authored(kind, id)).find((one) => one !== undefined);
