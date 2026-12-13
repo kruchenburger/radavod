@@ -7,15 +7,40 @@
   white-space: nowrap;
 }
 
-/* Keep glyphs at the scale of their measured rem positions, including on mobile. */
-.lines {
-  -webkit-text-size-adjust: none;
-  text-size-adjust: none;
+.probe {
+  position: fixed;
+  inset: 0 auto auto 0;
+  visibility: hidden;
+  width: max-content;
+  height: 1rem;
+  white-space: pre;
 }
 
 .lines > span {
   position: absolute;
   white-space: pre;
+}
+
+.row {
+  right: 0;
+  display: flex;
+}
+
+.row > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.row:not(:has(> .years:not(:first-child))) > span + span {
+  margin-left: 0.18em;
+}
+
+.row:has(> .years:not(:first-child)) {
+  gap: 0.25rem;
+}
+
+.row > .years:not(:first-child) {
+  margin-left: auto;
 }
 
 .lines .given,

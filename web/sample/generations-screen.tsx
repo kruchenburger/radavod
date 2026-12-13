@@ -11,7 +11,7 @@ import { useArrival } from "../app/arrival";
 import { useLanguage } from "../app/language";
 import { Link } from "../app/router";
 import { isPhone, usePage } from "../app/use-page";
-import { CardLines } from "../tree/card-lines";
+import { CardLines, useCardType } from "../tree/card-lines";
 import {
   type GenerationsCard,
   type GenerationsLayout,
@@ -21,7 +21,7 @@ import {
 import { kinOf } from "../tree/layout/kin";
 import { generationsKeys } from "../tree/layout/keys";
 import { Legend, Lines } from "../tree/lines";
-import { measure, rem } from "../tree/type";
+import { rem } from "../tree/type";
 import { type Words, wordsOf } from "../tree/words";
 import { ApartLinks, useCardLabel } from "./card-parts";
 import { holdCentre, useArrowKeys } from "./centre";
@@ -42,6 +42,7 @@ export function GenerationsScreen({ person }: { person: string }) {
   const { t, locale } = useLanguage();
   const { snapshot, line } = useData();
   const page = usePage();
+  const { measure, scale } = useCardType();
   const hint = useId();
   const heading = useId();
   const isNarrow = isPhone(page);
@@ -54,9 +55,13 @@ export function GenerationsScreen({ person }: { person: string }) {
         measure,
         wording: words,
         lineOf: line,
-        metrics: isNarrow ? narrowMetrics : {},
+        metrics: {
+          ...(isNarrow ? narrowMetrics : {}),
+          name: generationsMetrics.name * scale,
+          detail: generationsMetrics.detail * scale,
+        },
       }),
-    [snapshot, person, words, line, isNarrow],
+    [snapshot, person, words, line, isNarrow, measure, scale],
   );
   useEffect(() => holdCentre(), [person]);
   const one = kinOf(snapshot).person(person);
