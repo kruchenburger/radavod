@@ -2,7 +2,9 @@ import { DurableObject } from "cloudflare:workers";
 import { migrate } from "../contexts/history";
 import { writePerson } from "../scenarios/write-person";
 import type { WritePersonInput } from "../shared/people";
-import type { MemberId } from "../kernel/id";
+import { recordsOf, recordDate } from "../scenarios/records";
+import type { RecordInput } from "../shared/records";
+import type { MemberId, PersonId } from "../kernel/id";
 import type { Result } from "../kernel/result";
 import { type ImportTableError, importTable } from "../scenarios/import-table";
 import { restoreTo } from "../scenarios/restore-to";
@@ -68,6 +70,22 @@ export class FamilyTree extends DurableObject<Env> {
       (c) => writePerson(c, input, newId),
     );
     return result.ok ? ({ ok: true, value: result.value.value } as const) : result;
+  }
+
+  records(person: PersonId) {
+    return this.unitOfWork.read((c) => recordsOf(c, person));
+  }
+
+  record(input: RecordInput, actor: MemberId, now: number) {
+    if (this.versions.epoch() !== input.epoch)
+      return { ok: false, error: { code: "stale-version" } } as const;
+    const result = this.unitOfWork.run(
+      { actor, now, scenario: "record-" + input.kind, expected: {} },
+      (c) => recordDate(c, input, newId),
+    );
+    return result.ok
+      ? ({ ok: true } as const)
+      : ({ ok: false, error: { code: result.error.code } } as const);
   }
 
   /** What a family table would add to the tree. Nothing is written. */
