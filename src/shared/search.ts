@@ -1,5 +1,5 @@
-import { foldName } from "../../src/kernel/name-form";
-import type { TreeNameForm, TreePerson, TreeSnapshot } from "../../src/shared/tree";
+import { foldName } from "../kernel/name-form";
+import type { TreeNameForm, TreePerson, TreeSnapshot } from "./tree";
 
 export type Found = {
   person: TreePerson;
@@ -52,3 +52,16 @@ export function searchOf({ people, places }: TreeSnapshot): (query: string) => F
 }
 
 const nothing: Text = { words: [], form: null, rank: 0 };
+
+export function mayBeAlive(
+  { living, birth, death }: Pick<TreePerson, "living" | "birth" | "death">,
+  year: number,
+) {
+  if (living === "yes") return true;
+  if (living === "no" || death !== null) return false;
+  return (
+    birth?.qualifier !== "exact" ||
+    !/^\d{1,4}$/.test(birth.text) ||
+    Number(birth.text) >= year - 100
+  );
+}

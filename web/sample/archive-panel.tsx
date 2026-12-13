@@ -1,8 +1,9 @@
+import { mayBeAlive } from "../../src/shared/search";
 import { Button, NativeSelect, Stack, TextInput } from "@mantine/core";
 import { useState } from "react";
 import type { TreePerson } from "../../src/shared/tree";
 import { useLanguage } from "../app/language";
-import { archiveLinks, needsWarning, spellings } from "./archives";
+import { archiveLinks, spellings } from "./archives";
 import { useData } from "./data";
 import classes from "./person-screen.module.css";
 
@@ -49,7 +50,7 @@ function Search({ person }: Props) {
   return (
     <>
       <p>{t("archive.notice")}</p>
-      {!allowed && needsWarning(person, new Date().getFullYear()) ? (
+      {!allowed && mayBeAlive(person, new Date().getFullYear()) ? (
         <>
           <p style={{ color: "var(--warning)" }}>{t("archive.living")}</p>
           <Button variant="outline" onClick={() => setAllowed(true)}>

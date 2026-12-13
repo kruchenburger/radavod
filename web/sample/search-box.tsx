@@ -3,7 +3,7 @@ import { CloseIcon, SearchIcon } from "../app/icons";
 import { useLanguage } from "../app/language";
 import { go } from "../app/router";
 import { isPhone, usePage } from "../app/use-page";
-import { type Found, searchOf } from "../tree/search";
+import { type Found, searchOf } from "../../src/shared/search";
 import { apart } from "./apart";
 import { useData } from "./data";
 import { hrefOf, treePlace } from "./places";

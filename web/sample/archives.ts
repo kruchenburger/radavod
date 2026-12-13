@@ -1,5 +1,3 @@
-import type { TreePerson } from "../../src/shared/tree";
-
 const archives = [
   { id: "openList", url: "https://ru.openlist.wiki/index.php", field: "search" },
   { id: "nara", url: "https://catalog.archives.gov/search", field: "q" },
@@ -16,19 +14,6 @@ export function archiveLinks(query: string) {
     else destination.searchParams.set(field, query);
     return { id, href: destination.href };
   });
-}
-
-export function needsWarning(
-  { living, birth, death }: Pick<TreePerson, "living" | "birth" | "death">,
-  year: number,
-) {
-  if (living === "yes") return true;
-  if (living === "no" || death !== null) return false;
-  return (
-    birth?.qualifier !== "exact" ||
-    !/^\d{1,4}$/.test(birth.text) ||
-    Number(birth.text) >= year - 100
-  );
 }
 
 // Approximate search spellings only. Never infer a translation or change a stored form.
