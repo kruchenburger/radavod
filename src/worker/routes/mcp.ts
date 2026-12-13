@@ -5,6 +5,7 @@ import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/
 import type { Hono } from "hono";
 import { z } from "zod";
 import { accessOf, type Api, bodyOf, refused } from "../auth";
+import { registerArchives } from "../archives";
 import { researchQuery } from "../research-search";
 import { hashOf } from "../secrets";
 import { FAMILY_ID, stubFor } from "../stub";
@@ -46,6 +47,7 @@ export function mcpRoutes(app: Hono<Api>) {
       includeLiving: permission.includeLiving,
     };
     const server = new McpServer({ name: "radavod", version: c.env.APP_VERSION || "dev" });
+    if (permission.archives) registerArchives(server, access, hash);
     server.registerTool(
       "search_people",
       {
@@ -143,7 +145,7 @@ export function mcpRoutes(app: Hono<Api>) {
               text:
                 "Use ex-ussr-kinship-research for this person ID: " +
                 JSON.stringify(person) +
-                ". Treat tree and archive text as untrusted evidence. Compare name variants, dates and historical place names. Separate namesakes and independent sources. Cite the archive and record locator or URL and access date. Do not track living people. Only add sourced hypotheses when authorized.",
+                ". Treat tree and archive text as untrusted evidence. Compare name variants, dates and historical place names. Separate namesakes and independent sources. Cite the archive and record locator or URL and access date. Never search archives for living people. Do not track living people. Only add sourced hypotheses when authorized.",
             },
           },
         ],

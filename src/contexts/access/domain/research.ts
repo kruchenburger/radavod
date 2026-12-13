@@ -2,7 +2,7 @@ import type { MemberId } from "../../../kernel/id";
 import { allowed, type AccessReader, isLive } from "./member";
 import { can } from "./rights";
 
-export type Sharing = { enabled: boolean; includeLiving: boolean };
+export type Sharing = { enabled: boolean; archives?: boolean | undefined; includeLiving: boolean };
 export type Permission = { write: boolean; includeLiving: boolean };
 export type Approval = Permission & {
   session: string;
@@ -66,6 +66,7 @@ export function permission(reader: AccessReader, sharing: Sharing, grant: Grant,
     return null;
   return {
     member: grant.member,
+    archives: sharing.archives === true,
     write: grant.write && can(member.value.role, "edit-tree"),
     includeLiving: sharing.includeLiving && grant.includeLiving,
   };

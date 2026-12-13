@@ -2,6 +2,10 @@ import type { ru } from "./ru";
 import type { Text } from "./text";
 
 export const en = {
+  "claude.archives": "Archive searches",
+  "claude.outbound":
+    "When Claude searches, Open List receives the search terms. This includes existing connections. Never search for living people.",
+  "log.openList": "Open List search by {name}",
   "claude.title": "Claude access",
   "claude.privacy":
     "Anything Claude reads in the tree goes to Anthropic through your Claude account.",

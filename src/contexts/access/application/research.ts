@@ -26,11 +26,34 @@ export interface Grants {
 }
 
 export function researchOver(store: AccessStore, grants: Grants) {
+  function current(token: string, now: number) {
+    const grant = grants.find("token", token);
+    if (!grant || grant.tokenExpires <= now || !grant.token || !grants.equal(grant.token, token))
+      return null;
+    const access = permission(store, grants.sharing(), grant, now);
+    return access ? { grant, access } : null;
+  }
   return {
+    archive(token: string, source: "openList", now: number) {
+      const session = current(token, now);
+      if (!session?.access.archives) return "forbidden";
+      const limits = accessOver(store);
+      if (!limits.attempt("archive", token, now).ok || !limits.attempt("source", source, now).ok)
+        return "rate-limited";
+      store.log({
+        kind: source,
+        at: now,
+        member: session.access.member,
+        credential: null,
+        country: null,
+        by: null,
+      });
+      return "allowed";
+    },
     configure(member: MemberId, settings: Sharing) {
       if (
         !allowed(store, member, "manage-members").ok ||
-        (!settings.enabled && settings.includeLiving)
+        (!settings.enabled && (settings.includeLiving || settings.archives))
       )
         return false;
       grants.configure(settings);
@@ -59,11 +82,9 @@ export function researchOver(store: AccessStore, grants: Grants) {
       return true;
     },
     use(token: string, now: number) {
-      const grant = grants.find("token", token);
-      if (!grant || grant.tokenExpires <= now || !grant.token || !grants.equal(grant.token, token))
-        return null;
-      const access = permission(store, grants.sharing(), grant, now);
-      if (!access) return null;
+      const session = current(token, now);
+      if (!session) return null;
+      const { grant, access } = session;
       // The token is already a digest of a random secret. Check and count it
       // in the same transaction, before recording a call or advancing last use.
       const room = accessOver(store).attempt("mcp", token, now);

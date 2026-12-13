@@ -11,7 +11,11 @@ import classes from "./members.module.css";
 import { nameOf } from "./nickname";
 import { call, read, type Refusal, sessionQuery } from "./session";
 
-const sharing = z.strictObject({ enabled: z.boolean(), includeLiving: z.boolean() });
+const sharing = z.strictObject({
+  enabled: z.boolean(),
+  archives: z.boolean().optional(),
+  includeLiving: z.boolean(),
+});
 const connections = z.array(
   z.strictObject({
     id: z.string(),
@@ -74,10 +78,23 @@ export function Research({ session }: { session: SessionAnswer }) {
                 checked={settings.data.includeLiving}
                 disabled={busy}
                 onChange={(event) =>
-                  void update({ enabled: true, includeLiving: event.currentTarget.checked })
+                  void update({
+                    ...settings.data!,
+                    enabled: true,
+                    includeLiving: event.currentTarget.checked,
+                  })
                 }
               />
               <p>{t(settings.data.includeLiving ? "claude.shown" : "claude.hidden")}</p>
+              <Checkbox
+                label={t("claude.archives")}
+                checked={!!settings.data.archives}
+                disabled={busy}
+                onChange={(event) =>
+                  void update({ ...settings.data!, archives: event.currentTarget.checked })
+                }
+              />
+              <p>{t("claude.outbound")}</p>
               <p>{t("claude.cost")}</p>
             </>
           )}
@@ -175,6 +192,7 @@ export function Connect() {
           <p>{t("claude.privacy")}</p>
           <p>{t("claude.read")}</p>
           <p>{t(session.mayEdit ? "claude.write" : "claude.only")}</p>
+          {settings.data?.archives && <p>{t("claude.outbound")}</p>}
           <p>{t(includeLiving ? "claude.shown" : "claude.hidden")}</p>
           {error && <Problem refusal={error} />}
           <div className={classes.actions}>

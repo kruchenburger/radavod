@@ -557,11 +557,16 @@ describe("one's own account", () => {
     fireEvent.click(checkbox);
     await waitFor(() => expect(checkbox).toHaveProperty("checked", true));
     await waitFor(() => expect(checkbox).toHaveProperty("disabled", false));
+    const archives = await screen.findByRole("checkbox", { name: "Archive searches" });
+    fireEvent.click(archives);
+    await waitFor(() => expect(archives).toHaveProperty("checked", true));
+    await waitFor(() => expect(archives).toHaveProperty("disabled", false));
     press("Disconnect");
     await waitFor(() => expect(screen.queryByRole("button", { name: "Disconnect" })).toBeNull());
     expect(asked.filter((r) => r.key === "POST /api/research/sharing").map((r) => r.body)).toEqual([
       { enabled: true, includeLiving: false },
       { enabled: true, includeLiving: true },
+      { enabled: true, includeLiving: true, archives: true },
     ]);
   });
 

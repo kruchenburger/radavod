@@ -29,7 +29,11 @@ export function sqliteGrants(sql: SqlStorage): Grants {
       const [row] = sql.exec<Row>("SELECT data FROM access_sharing").toArray();
       return row
         ? z
-            .strictObject({ enabled: z.boolean(), includeLiving: z.boolean() })
+            .strictObject({
+              enabled: z.boolean(),
+              archives: z.boolean().optional(),
+              includeLiving: z.boolean(),
+            })
             .parse(jsonOf(row.data))
         : { enabled: false, includeLiving: false };
     },

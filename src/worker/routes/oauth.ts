@@ -5,7 +5,11 @@ import { secretSchema } from "../../shared/access";
 import { accessOf, addressOf, allow, type Api, badRequest, bodyOf, refused, textOf } from "../auth";
 import { base64url, hashOf, newSecret } from "../secrets";
 
-const settings = z.strictObject({ enabled: z.boolean(), includeLiving: z.boolean() });
+const settings = z.strictObject({
+  enabled: z.boolean(),
+  archives: z.boolean().optional(),
+  includeLiving: z.boolean(),
+});
 const callback = z
   .string()
   .max(200)

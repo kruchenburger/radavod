@@ -133,13 +133,19 @@ To derive the list from local style and TileJSON files, run `node docs/map-origi
 
 On a person’s card choose **Search archives**. Try Open List or Immortal Barrack for records of Soviet repression. Search ePaveldas for Lithuanian collections, the US Holocaust Memorial Museum for wartime records or the US National Archives for immigration records. Check the spelling and remove any words you don’t want to share. Try a birth surname, omit the patronymic or use a spelling from a Polish, German or Yiddish record. You can also try older Cyrillic spellings such as ѣ for е. The Belarusian Latin and Polish suggestions are approximate. Years and places are search words. If nothing turns up, try just the surname.
 
-Radavod builds the links in your browser. The server never contacts an archive. When you open a link, that site receives the whole query and your IP address. The query may remain in your browser history. The search opens in a new tab. If someone may be alive, ask for their permission before choosing **Show links**. The warning appears unless a death is recorded or an exact birth year is more than 100 years ago. A person marked as living always gets the warning.
+Radavod builds the links in your browser. The server makes no requests for these links. When you open a link, that site receives the whole query and your IP address. The query may remain in your browser history. The search opens in a new tab. If someone may be alive, ask for their permission before choosing **Show links**. The warning appears unless a death is recorded or an exact birth year is more than 100 years ago. A person marked as living always gets the warning.
 
 Compare the record with what you know about the family. To cite it, an editor or keeper can return to the card and choose **Record an archive find**. Select birth or death, enter the event date and source title, then give the archive, call number or public link and date accessed. Add a note if useful. Leave out private links and sign-in codes. The new date appears in the tree. Earlier versions keep their sources. You can undo the entry in the edit history. Erasing someone removes their private archive finds. A source also cited for someone else stays in the family’s records.
 
 ## Your own Claude
 
-Claude can search the private tree and look for gaps. You choose the archive tools in your Claude account. Radavod never signs in to an archive or sends a search there.
+Claude can search the private tree and look for gaps. Archive searches are off by default.
+
+A keeper can select **Archive searches** under **Account → Claude access** for all connections, including existing ones. Clear it to stop archive calls while keeping tree access. Refresh the connector if the tool list is stale. Never search for living people. Free text cannot be checked against the tree.
+
+Ask Claude to call `list_archive_sources` locally, then approve `search_archives` with `sources: ["openList"]` and `query: "Лазовік"`. [Open List](https://ru.openlist.wiki/api.php?action=help&modules=opensearch) receives the words, starting with the surname. Set `variants` to true to send alternate spellings too. It searches Soviet repression records by title prefix. Pages 1–10 cover five titles each. Optional `yearFrom` and `yearTo` filter years in parentheses locally, keeping unknown years. A `place` must occur in the title or description, which can be empty. A missing match proves little.
+
+Radavod sends no tree record. The sign-in log shows the member, source and time of each outgoing search, without the words. The archive may keep them. Radavod reuses results for up to 30 seconds per connection. Check the original before citing a result. See the [source details and terms](archive-sources.md).
 
 1. A keeper opens **Account → Claude access** and chooses **Allow connections**. Copy the connector URL ending in `/mcp`. Anyone who may be alive by the archive search rule stays hidden unless the keeper includes them. Ask permission first. Reconnect to grant wider access.
 2. On [claude.ai](https://claude.ai), choose **Settings → Connectors → Add custom connector** or [**Customize → Connectors → Add → Custom → Web**](https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities). Enter Radavod and the copied URL. Choose **Connect**. The site must be reachable over HTTPS.

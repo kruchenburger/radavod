@@ -1,6 +1,10 @@
 import type { Text } from "./text";
 
 export const ru = {
+  "claude.archives": "Поиск в архивах",
+  "claude.outbound":
+    "Когда Claude ищет записи, «Открытый список» получает слова запроса. Это касается и тех, кто уже подключился. Не ищите живых людей.",
+  "log.openList": "Поиск в «Открытом списке» ({name})",
   "claude.title": "Доступ для Claude",
   "claude.privacy":
     "Всё, что Claude прочитает в древе, получит Anthropic через вашу учётную запись Claude.",
