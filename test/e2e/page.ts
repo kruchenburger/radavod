@@ -44,10 +44,12 @@ export const test = base.extend<{ outside: void; isQuiet: boolean; mockMap: bool
 
 export { expect };
 
-export async function expectAccessible(page: Page): Promise<void> {
+export async function expectAccessible(page: Page, all = false): Promise<void> {
   const { violations, passes } = await new AxeBuilder({ page }).analyze();
   expect(passes.length, "rules that found something to check").toBeGreaterThan(5);
-  const grave = violations.filter(({ impact }) => impact === "serious" || impact === "critical");
+  const grave = all
+    ? violations
+    : violations.filter(({ impact }) => impact === "serious" || impact === "critical");
   expect(grave.map(({ id, nodes }) => ({ id, nodes: nodes.map(({ html }) => html) }))).toEqual([]);
 }
 
