@@ -103,6 +103,15 @@ test("a family by keyboard at 360 px in " + language, async ({ browser, context 
     await expect(link(reader, "nav.import")).toHaveCount(0);
     await expect(link(reader, "history.title")).toHaveCount(0);
     await expect(link(editor, "nav.import")).toHaveCount(0);
+    await reader.goto("/history");
+    await expect(reader.getByRole("alert")).toHaveText(
+      language === "ru"
+        ? "Читателям журнал недоступен. Попросите хранителя дать вам права редактора."
+        : "Readers can't see edit history. Ask a keeper for editor access.",
+    );
+    await expectNoSideScroll(reader);
+    await enter(link(editor, "history.title"));
+    await expect(editor.getByText(label("history.empty"))).toBeVisible();
     await enter(link(editor, "view.around"));
     await person(editor, "edit.first", "Elm");
     await person(editor, "edit.child", "Fern");

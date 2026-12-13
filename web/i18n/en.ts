@@ -253,6 +253,7 @@ export const en = {
   "trash.check": "Person erased. Check other records for mentions of the name.",
   "history.title": "Edit history",
   "history.version": "Version {number}",
+  "history.reader": "Readers can't see edit history. Ask a keeper for editor access.",
   "history.empty": "There are no edits yet.",
   "history.older": "Earlier edits",
   "history.latest": "Latest edits",
