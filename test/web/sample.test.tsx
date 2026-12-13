@@ -69,6 +69,14 @@ async function open(href: string): Promise<void> {
   const slow = { timeout: 5000 };
   await waitFor(() => expect(document.querySelector("[data-screen]")).not.toBeNull(), slow);
   await waitFor(() => expect(screen.queryByText("Открываем древо")).toBeNull(), slow);
+  // A mounted frame can still be redirecting or about to take focus. The page title
+  // is set by the parent effect after the children's arrival effects have run.
+  if (href.startsWith("/sample/branches") && !href.includes("as=fan"))
+    await waitFor(
+      () => expect(document.querySelector('[data-screen="list"]')).not.toBeNull(),
+      slow,
+    );
+  await waitFor(() => expect(document.title).toMatch(/\. Radavod$/u), slow);
 }
 
 const address = () => window.location.pathname + window.location.search;
