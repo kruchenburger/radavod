@@ -66,3 +66,28 @@ it("checks PKCE and resource, consumes the code once, rotates and revokes", asyn
     ).status,
   ).toBe(400);
 });
+
+it("binds client IDs to approved return addresses and bounds token requests", async () => {
+  const { browser, consent, token, exchange } = await connect();
+  const registered = await browser.json<{ client_id: string }>("POST", "/oauth/register", {
+    body: { redirect_uris: ["https://claude.ai/api/mcp/auth_callback"] },
+  });
+  expect(registered.status).toBe(201);
+  const request = { ...consent.request, client_id: registered.body.client_id };
+  expect(
+    (await browser.call("GET", "/oauth/authorize?" + new URLSearchParams(request))).status,
+  ).toBe(400);
+  expect(
+    (await browser.call("POST", "/api/research/consent", { body: { ...consent, request } })).status,
+  ).toBe(400);
+  expect(
+    (await browser.call("POST", "/api/research/consent", { body: consent, origin: null })).status,
+  ).toBe(403);
+  const denied = await browser.json<{ redirect: string }>("POST", "/api/research/consent", {
+    body: { ...consent, approve: false },
+  });
+  expect(new URL(denied.body.redirect).searchParams.get("error")).toBe("access_denied");
+  expect((await token({ ...exchange, code: "a".repeat(256 * 1024) })).status).toBe(413);
+  for (let i = 0; i < 29; i++) expect((await token({})).status).toBe(400);
+  expect((await token(exchange)).status).toBe(429);
+});
