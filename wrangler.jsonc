@@ -17,6 +17,7 @@
       "/sign-in",
       "/family",
       "/account",
+      "/history",
       "/family/*",
       "/import"
     ]

@@ -30,6 +30,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - The tree by generations («Древо»), a view of its own between the pedigree and all branches: ancestors three generations up, descendants two down, siblings and partners in the row of the person, a couple side by side with children hanging from one bar. The chosen person stands in the middle of the window, the arrows walk up, down and along a row, and it reads on a phone. The places come from relatives-tree (MIT).
 
 - Editors and keepers can start a tree, add parents, partners and children, and choose a new spelling through the API. Earlier names keep their citations.
+- Edit history lists earlier versions with a preview of the people and their years. An editor can undo one change and a keeper can restore the whole tree.
 
 ### Changed
 

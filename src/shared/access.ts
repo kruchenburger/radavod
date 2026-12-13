@@ -7,7 +7,14 @@ import { memberIdSchema, personIdSchema } from "./values";
  */
 
 /** The pages of signing in and of the members: the Worker serves the app at them. */
-export const ACCESS_PAGES = ["/setup", "/join", "/sign-in", "/family", "/account"] as const;
+export const ACCESS_PAGES = [
+  "/setup",
+  "/join",
+  "/sign-in",
+  "/family",
+  "/account",
+  "/history",
+] as const;
 export type AccessPage = (typeof ACCESS_PAGES)[number];
 
 /**
@@ -90,6 +97,7 @@ export const sessionAnswer = z.strictObject({
   family: z.string().nullable(),
   /** What signed in this browser: a passkey, or the browser itself, linked by a reader. */
   via: z.enum(["passkey", "device"]),
+  mayReadHistory: z.boolean().default(false),
   /** Whether the rights let this member import into the tree. */
   mayImport: z.boolean(),
 });

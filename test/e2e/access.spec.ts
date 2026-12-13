@@ -72,6 +72,10 @@ test.describe("a family from its first keeper", () => {
     await expect(keeper.getByRole("link", { name: "Oaks" })).toBeVisible();
     await expectAccessible(keeper);
 
+    await keeper.getByRole("link", { name: "Edit history" }).click();
+    await expect(keeper.getByText("There are no edits yet.")).toBeVisible();
+    await expectAccessible(keeper);
+    await keeper.getByRole("link", { name: "Members" }).click();
     await keeper.getByRole("combobox", { name: "Role" }).last().selectOption("editor");
     await keeper.getByRole("button", { name: "Create an invitation" }).click();
     const link = await keeper.getByRole("textbox", { name: "Link" }).inputValue();

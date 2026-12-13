@@ -9,7 +9,7 @@ import { sessionQuery } from "./session";
 import classes from "./members.module.css";
 
 type FrameProps = {
-  current: "members" | "account" | "import";
+  current: "members" | "account" | "import" | "history";
   children: (session: SessionAnswer) => ReactNode;
 };
 
@@ -53,6 +53,11 @@ export function SignedIn({ current, children }: FrameProps) {
           <Link href="/account" aria-current={current === "account" ? "page" : undefined}>
             {t("nav.account")}
           </Link>
+          {session.data.mayReadHistory && (
+            <Link href="/history" aria-current={current === "history" ? "page" : undefined}>
+              {t("history.title")}
+            </Link>
+          )}
           {session.data.mayImport && (
             <Link href="/import" aria-current={current === "import" ? "page" : undefined}>
               {t("nav.import")}
