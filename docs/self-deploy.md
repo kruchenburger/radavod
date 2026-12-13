@@ -125,6 +125,8 @@ The default map uses [OpenFreeMap](https://openfreemap.org/) with MapLibre GL. N
 
 When a relative opens the background map, the tile service and its CDN receive browser requests revealing the area and zoom level and the browser’s IP address. The browser draws family records locally. Place searches use the family list. To avoid external requests, set `MAP_STYLE` to `off` in your installation’s Wrangler `vars`. To switch tiles, set it to the public HTTPS URL of a MapLibre style JSON file with your tile source URLs and attribution. Use only a trusted style and check all its sources, fonts and sprites. Never include a key. The URL is public in `/config`. Credentials, query strings and fragments disable the setting. Deploy the changed configuration.
 
+The Worker permits the style’s own origin. If its tile, glyph or sprite URLs use other hosts, include their exact HTTPS origins in `MAP_ORIGINS`, separated by spaces, without paths or trailing slashes. Check the tile metadata too. The default map and `off` ignore this list. All requests, including static assets, now count toward Worker usage.
+
 ## Archive search
 
 On a person’s card choose **Search archives**. Try Open List or Immortal Barrack for records of Soviet repression. Search ePaveldas for Lithuanian collections, the US Holocaust Memorial Museum for wartime records or the US National Archives for immigration records. Check the spelling and remove any words you don’t want to share. Try a birth surname, omit the patronymic or use a spelling from a Polish, German or Yiddish record. You can also try older Cyrillic spellings such as ѣ for е. The Belarusian Latin and Polish suggestions are approximate. Years and places are search words. If nothing turns up, try just the surname.

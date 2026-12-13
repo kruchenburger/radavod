@@ -14,6 +14,7 @@ export function App() {
   useBackKey();
   return (
     <MantineProvider
+      getStyleNonce={() => document.getElementById("theme")?.nonce ?? ""}
       theme={theme}
       cssVariablesResolver={cssVariables}
       colorSchemeManager={colorSchemeManager}

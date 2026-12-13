@@ -112,3 +112,51 @@ it.each([
   const res = await app.request("/config", {}, { ...envWith("off"), MAP_STYLE: value });
   expect(await res.json()).toEqual({ sample: false, mapStyle: expected });
 });
+
+it("binds the early theme script and Mantine styles to a fresh nonce", async () => {
+  const env = {
+    ...on,
+    ASSETS: {
+      fetch: () =>
+        new Response('<script id="theme"></script>', { headers: { "content-type": "text/html" } }),
+    },
+  } as unknown as Env;
+  const seen = new Set<string>();
+  for (const path of ["/sample", "/", "/sign-in"]) {
+    const res = await app.request(path, {}, env);
+    const nonce = (await res.text()).match(/nonce="([^"]+)"/)?.[1] ?? "";
+    expect(nonce.length).toBeGreaterThan(20);
+    expect(res.headers.get("content-security-policy")?.split("'nonce-" + nonce + "'")).toHaveLength(
+      3,
+    );
+    expect(res.headers.get("cache-control")).toBe("no-store");
+    seen.add(nonce);
+  }
+  expect(seen.size).toBe(3);
+});
+it.each([
+  ["off", ""],
+  ["https://maps.example/style.json", " https://maps.example"],
+  ["https://*.example", ""],
+])("limits map requests for %s", async (value, hosts) => {
+  const response = await app.request("/sample", {}, { ...on, MAP_STYLE: value });
+  const policy = response.headers.get("content-security-policy");
+  expect(policy).toContain("connect-src 'self'" + hosts + ";");
+  expect(policy).toContain("img-src 'self' data: blob:" + hosts + ";");
+});
+
+it("allows only exact HTTPS origins from the reviewed style", async () => {
+  const response = await app.request(
+    "/config",
+    {},
+    {
+      ...on,
+      MAP_STYLE: "https://maps.example/style",
+      MAP_ORIGINS:
+        "https://tiles.example https://*.example https://a.example/path http://bad.example",
+    },
+  );
+  expect(response.headers.get("content-security-policy")).toContain(
+    "connect-src 'self' https://maps.example https://tiles.example;",
+  );
+});

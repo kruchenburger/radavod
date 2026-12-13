@@ -6,7 +6,9 @@
     <meta name="robots" content="noindex" />
     <title>Radavod</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <script>
+    <script id="theme">
+      // Scroll locking in dialogs reads the style nonce through get-nonce.
+      window.__webpack_nonce__ = document.currentScript.nonce;
       // A dark page must not flash light before the app starts. Until the visitor picks a
       // theme, the browser's one holds.
       let chosen = null;

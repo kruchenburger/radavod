@@ -10,6 +10,7 @@ export type Env = {
   /** "on" opens the invented family to anybody. */
   SAMPLE: string;
   MAP_STYLE?: string;
+  MAP_ORIGINS?: string;
   /** The domain passkeys are bound to, of this installation. */
   RP_ID?: string;
   /** The address of the site, exactly as a browser sends it in `Origin`. */

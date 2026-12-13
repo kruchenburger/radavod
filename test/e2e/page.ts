@@ -5,24 +5,37 @@ import { expect, type Page, test as base } from "@playwright/test";
  * Every test also fails when the page asks another site for anything or reports an error, and a
  * quiet one when anything is written to the console as an error.
  */
-export const test = base.extend<{ outside: void; isQuiet: boolean }>({
+export const test = base.extend<{ outside: void; isQuiet: boolean; mockMap: boolean }>({
+  mockMap: [false, { option: true }],
   isQuiet: [false, { option: true }],
   outside: [
-    async ({ context, baseURL, isQuiet }, use, info) => {
+    async ({ context, baseURL, isQuiet, mockMap }, use, info) => {
       const origin = new URL(baseURL ?? "").origin;
       const asked: string[] = [];
       const errors: string[] = [];
+      const style = /^https:\/\/tiles\.openfreemap\.org\/styles\/(positron|dark)$/;
+      if (mockMap)
+        await context.route(style, (route) =>
+          route.fulfill({
+            headers: { "access-control-allow-origin": origin },
+            json: { version: 8, sources: {}, layers: [{ id: "paper", type: "background" }] },
+          }),
+        );
       context.on("request", (request) => asked.push(request.url()));
       context.on("page", (page) => page.on("websocket", (socket) => asked.push(socket.url())));
       context.on("weberror", (error) => errors.push(String(error.error())));
       context.on("console", (message) => {
-        if (isQuiet && message.type() === "error") errors.push(message.text());
+        if (
+          (isQuiet && message.type() === "error") ||
+          /content security policy|content-security-policy/i.test(message.text())
+        )
+          errors.push(message.text());
       });
       await use();
       if (info.expectedStatus === "skipped") return;
       const isOwn = (url: string) => url.startsWith("data:") || new URL(url).origin === origin;
       expect(asked.length, "requests seen").toBeGreaterThan(0);
-      expect(asked.filter((url) => !isOwn(url))).toEqual([]);
+      expect(asked.filter((url) => !isOwn(url) && !(mockMap && style.test(url)))).toEqual([]);
       expect(errors).toEqual([]);
     },
     { auto: true },

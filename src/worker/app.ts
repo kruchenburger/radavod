@@ -18,7 +18,11 @@ import { signInRoutes } from "./routes/sign-in";
 import { treeRoutes } from "./routes/tree";
 import { FAMILY_ID, stubFor } from "./stub";
 
+import { protect } from "./policy";
+
 export const app = new Hono<Api>();
+
+app.use("*", protect);
 
 // Ahead of every route: a changing request comes from the site, and nothing but signing in is open
 // without a session.
@@ -61,15 +65,14 @@ app.on("GET", ["/sample", "/sample/*"], (c) => {
 });
 
 // The pages of signing in and of a member are one page of the app, which reads the address itself.
-app.on("GET", [...ACCESS_PAGES, ...EXCHANGE_PAGES, "/family/*"], async (c) => {
+app.on("GET", [...ACCESS_PAGES, ...EXCHANGE_PAGES, "/family/*"], (c) => {
   if (c.req.path.startsWith("/family/") && !parseFamilyPath(c.req.path)) return c.notFound();
-  const page = await c.env.ASSETS.fetch(new Request(new URL("/", c.req.url), c.req.raw));
-  const framed = new Response(page.body, page);
-  // A page where a keeper presses buttons is never shown inside another site.
-  framed.headers.set("content-security-policy", "frame-ancestors 'none'");
-  framed.headers.set("x-frame-options", "DENY");
-  return framed;
+  return c.env.ASSETS.fetch(new Request(new URL("/", c.req.url), c.req.raw));
 });
+
+app.on("GET", ["/", "/index.html", "/assets/*", "/favicon.svg", "/licences/*"], (c) =>
+  c.env.ASSETS.fetch(c.req.raw),
+);
 
 /** Anything but "on" is off, a typo too: the example never opens by chance. */
 function hasSample({ SAMPLE }: Pick<Env, "SAMPLE">): boolean {
