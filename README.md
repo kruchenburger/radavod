@@ -45,6 +45,8 @@ Place search stays in your browser. Opening the map reveals your IP address, the
 
 On a person’s card, [search archives](docs/self-deploy.md#archive-search) and record a find. Opening a link sends your search terms to that archive.
 
+[Connect your own Claude](docs/self-deploy.md#your-own-claude) to research gaps and add sourced hypotheses. Access is off by default.
+
 ## Moving records and limits
 
 - Preview CSV or GEDCOM 5.5.1 and 7 in UTF-8 before importing into an empty tree. Input limits are 5,000 people, 2 million UTF-16 code units and up to 100,000 GEDCOM lines.

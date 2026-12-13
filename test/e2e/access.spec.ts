@@ -1,3 +1,4 @@
+import { connectResearch } from "./research.ts";
 import { withAuthenticator } from "./authenticator.ts";
 import { SETUP_CODE } from "../../playwright.config.ts";
 import { expect, expectAccessible, expectNoSideScroll, test } from "./page.ts";
@@ -101,6 +102,7 @@ test.describe("a family from its first keeper", () => {
     await keeper.getByLabel("Table file").setInputFiles("test/exchange/family-table.csv");
     await keeper.getByRole("button", { name: "Add to the tree" }).click();
     await expect(keeper.getByText("44 people added to the tree")).toBeVisible();
+    await connectResearch(keeper, relative);
     const download = keeper.waitForEvent("download");
     await keeper.goto("/import");
     await keeper.getByRole("button", { name: "Download GEDCOM" }).click();

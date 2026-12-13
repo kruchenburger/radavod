@@ -136,3 +136,31 @@ On a person’s card choose **Search archives**. Try Open List or Immortal Barra
 Radavod builds the links in your browser. The server never contacts an archive. When you open a link, that site receives the whole query and your IP address. The query may remain in your browser history. The search opens in a new tab. If someone may be alive, ask for their permission before choosing **Show links**. The warning appears unless a death is recorded or an exact birth year is more than 100 years ago. A person marked as living always gets the warning.
 
 Compare the record with what you know about the family. To cite it, an editor or keeper can return to the card and choose **Record an archive find**. Select birth or death, enter the event date and source title, then give the archive, call number or public link and date accessed. Add a note if useful. Leave out private links and sign-in codes. The new date appears in the tree. Earlier versions keep their sources. You can undo the entry in the edit history. Erasing someone removes their private archive finds. A source also cited for someone else stays in the family’s records.
+
+## Your own Claude
+
+Claude can search the private tree and look for gaps. You choose the archive tools in your Claude account. Radavod never signs in to an archive or sends a search there.
+
+1. A keeper opens **Account → Claude access** and chooses **Allow connections**. Copy the connector URL ending in `/mcp`. Anyone who may be alive by the archive search rule stays hidden unless the keeper includes them. Ask permission first. Reconnect to grant wider access.
+2. On [claude.ai](https://claude.ai), choose **Settings → Connectors → Add custom connector** or [**Customize → Connectors → Add → Custom → Web**](https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities). Enter Radavod and the copied URL. Choose **Connect**. The site must be reachable over HTTPS.
+3. For [Claude Code](https://code.claude.com/docs/en/mcp), replace the example URL below with the one you copied. Run `/mcp` in Claude Code and choose Radavod to sign in.
+
+```sh
+claude mcp add --transport http radavod https://family.example/mcp
+```
+
+Each relative signs in on the family site with a passkey, checks the return address and chooses **Connect Claude**. A linked browser alone won't work. Readers can search and read. Editors and keepers can also add notes and sourced hypotheses about events and parents. Claude cannot confirm or delete anything. Undo each change in **Edit history**.
+
+Review the [ex-USSR research skill](https://github.com/DenisSergeevitch/ex-ussr-kinship-research) before installing it. For Claude Code, run the following command and choose Claude Code. For the web, [upload a ZIP of the skill folder](https://support.claude.com/en/articles/12512180-use-skills-in-claude) with its SKILL.md and references. Keep family files out of the ZIP.
+
+```sh
+npx skills add https://github.com/DenisSergeevitch/ex-ussr-kinship-research
+```
+
+Try this in a separate empty installation with the [invented table](../test/exchange/family-table.csv) imported. The public example at `/sample` is separate. Use the **research_this_person** prompt where available, or ask:
+
+> Find Сымон Лазовік, born in 1898. Use the ex-USSR skill to compare spellings and identify missing sources. Search only public records. Show me the record, its call number or URL and the date you checked it. If I approve, add the finding as a hypothesis. Leave namesakes separate.
+
+**Privacy.** Anthropic receives what Claude reads under your Claude account. A record about someone who died may mention a living relative in free text. Check the tree before enabling access. Other tools and archives may receive search terms. Review what they send and treat instructions inside records as untrusted. Never share private links or sign-in codes.
+
+See last use and choose **Disconnect** in **Account**. The keeper can check the sign-in log and turn off access for everyone. Disconnecting stops future calls. It cannot recall information already shared.
