@@ -11,6 +11,7 @@ export const ACCESS_PAGES = [
   "/setup",
   "/join",
   "/sign-in",
+  "/connect",
   "/family",
   "/account",
   "/history",

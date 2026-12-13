@@ -1,3 +1,4 @@
+import { Connect } from "./research";
 import type { AccessPage } from "../../src/shared/access";
 import { lazy } from "react";
 import { Account } from "./account";
@@ -13,6 +14,8 @@ export function AccessScreen({ path }: { path: AccessPage }) {
       return <Setup />;
     case "/join":
       return <Join />;
+    case "/connect":
+      return <Connect />;
     case "/sign-in":
       return <SignIn />;
     case "/family":

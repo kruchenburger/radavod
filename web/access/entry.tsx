@@ -225,7 +225,7 @@ export function NoPasskeys({ text }: { text?: string }) {
   );
 }
 
-export function SignIn() {
+export function SignIn({ onSigned }: { onSigned?: (session: SessionAnswer) => void }) {
   const { t } = useLanguage();
   const signed = useSignedIn();
   return (
@@ -236,7 +236,7 @@ export function SignIn() {
         <Form
           submit={t("signIn.button")}
           onSubmit={signInWithPasskey}
-          onDone={signed}
+          onDone={onSigned ?? signed}
           isReady
           working={t("passkey.working")}
         />

@@ -729,3 +729,29 @@ describe("one's own account", () => {
     expect(screen.queryByText(/without a new link from a keeper/u)).toBeNull();
   });
 });
+
+it("asks for a fresh passkey and shows reader consent before sending a decision", async () => {
+  const request = { redirect_uri: "https://claude.ai/api/mcp/auth_callback" };
+  const asked = serve({
+    "POST /api/passkey/login/options": { body: { flow: "f", options: {} } },
+    "POST /api/passkey/login/verify": {
+      body: { ...ann, role: "reader", mayEdit: false, mayImport: false },
+    },
+    "GET /api/research/sharing": { body: { enabled: true, includeLiving: false } },
+    "POST /api/research/consent": { status: 403, body: { error: "forbidden" } },
+  });
+  open("/connect", "#" + encodeURIComponent(JSON.stringify(request)));
+  fireEvent.click(await screen.findByRole("button", { name: "Войти с ключом доступа" }));
+  const approve = await screen.findByRole("button", { name: "Подключить Claude" });
+  expect(screen.getByText(/Anthropic/u)).toBeTruthy();
+  expect(screen.getByText(/Только чтение/u)).toBeTruthy();
+  expect(asked.some((r) => r.key === "POST /api/research/consent")).toBe(false);
+  fireEvent.click(approve);
+  await alert();
+  expect(asked.at(-1)?.body).toEqual({
+    request,
+    write: false,
+    includeLiving: false,
+    approve: true,
+  });
+});
