@@ -74,6 +74,12 @@
   padding: 0.625rem 0;
 }
 
+.citation {
+  grid-column: 1 / -1;
+  border-inline-start: 2px solid var(--rule);
+  padding-inline-start: 0.75rem;
+  color: var(--muted);
+}
 .where {
   font: 600 1.125rem/1.3 var(--serif);
 }

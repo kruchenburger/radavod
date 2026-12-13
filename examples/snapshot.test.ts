@@ -15,6 +15,22 @@ const snapshot = snapshotOf(family);
 const byId = new Map(snapshot.people.map((person) => [person.id, person]));
 
 describe("the snapshot of the invented family", () => {
+  it("shows invented citations only next to the event they support", () => {
+    const items = sampleOf(family).citations ?? [];
+    expect(new Set(items.map((item) => item.title)).size).toBeGreaterThan(2);
+    for (const item of items) {
+      const event = family.events.find((e) => e.id === item.event);
+      expect(event?.participants[0]?.person).toBe(item.person);
+      expect(
+        family.citations.some(
+          (c) =>
+            c.fact === item.event &&
+            c.detail === item.detail &&
+            family.sources.some((s) => s.id === c.source && s.title === item.title),
+        ),
+      ).toBe(true);
+    }
+  });
   it("is what the contract says", () => {
     expect(treeSnapshotSchema.parse(snapshot)).toEqual(snapshot);
   });

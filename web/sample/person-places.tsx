@@ -9,7 +9,7 @@ import classes from "./person-screen.module.css";
 import { PlaceEditor } from "./place-editor";
 
 export function PersonPlaces({ person }: { person: string }) {
-  const { snapshot, mayEdit } = useData();
+  const { snapshot, mayEdit, citations } = useData();
   const { locale, t } = useLanguage();
   const heading = useId();
   const query = usePlaces();
@@ -39,6 +39,13 @@ export function PersonPlaces({ person }: { person: string }) {
               {name[locale] || t("place.unnamed")}
               {affiliation && <span className={classes.kind}>, {affiliation}</span>}
             </span>
+            {citations
+              ?.filter((c) => c.event === id && c.person === person)
+              .map(({ title, detail }, index) => (
+                <span key={index} className={classes.citation}>
+                  {t("record.source")} · {title}, {detail}
+                </span>
+              ))}
             {mayEdit && (
               <PlaceEditor
                 person={people[0] ?? person}
