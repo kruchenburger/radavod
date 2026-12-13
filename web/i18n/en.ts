@@ -371,6 +371,8 @@ export const en = {
   "trash.final": "Confirm permanent erasure",
   "trash.erased": "Person erased.",
   "trash.check": "Person erased. Check other records for mentions of the name.",
+  "history.claudeNote": "Note via Claude",
+  "history.claudeFinding": "Hypothesis via Claude",
   "history.title": "Edit history",
   "history.version": "Version {number}",
   "history.reader": "Readers can't see edit history. Ask a keeper for editor access.",

@@ -81,7 +81,15 @@ export function researchDetails(
     }
     for (const event of eventsOf(id)) {
       const { kind, date, place, certainty, main } = event;
-      items.push({ event: event.id, kind, date: date?.text, place, certainty, main });
+      items.push({
+        event: event.id,
+        ...(kind === "other" ? { note: event.note } : {}),
+        kind,
+        date: date?.text,
+        place,
+        certainty,
+        main,
+      });
       const fact = factOf(event);
       if (isId("person", fact.subject))
         items.push(

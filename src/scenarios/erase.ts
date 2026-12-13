@@ -191,6 +191,18 @@ function privateReferences<K extends "place" | "source">(
   function collect(target: Set<Ref>, value: unknown, field: string) {
     if (field === kind && isId(kind, value)) target.add(value);
     if (typeof value !== "object" || value === null) return;
+    // A child's citation of a parent belongs to the erased parent as well.
+    // Other citations of the same source still protect it from removal.
+    if (
+      kind === "source" &&
+      "fact" in value &&
+      typeof value.fact === "object" &&
+      value.fact !== null &&
+      "fact" in value.fact &&
+      typeof value.fact.fact === "string" &&
+      value.fact.fact.includes(id)
+    )
+      target = own;
     for (const [key, child] of Object.entries(value)) collect(target, child, key);
   }
   const holdsReferences = (key: string) => key.startsWith(owner + "/") || key.startsWith("trash/");
