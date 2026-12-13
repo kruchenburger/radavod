@@ -41,6 +41,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - Person cards show dates of birth and death with their sources. A new date becomes the main version and earlier versions stay visible.
 
+- Keepers can transfer the tree and its version history to a fresh installation in a JSON copy up to 16 MB. Authors are numbered within the copy. Membership and sign-in stay behind.
+
 ### Changed
 
 - The language is chosen with RU and EN, the same in either language. A first visit takes the first language of the browser that the site speaks; Belarusian and Ukrainian get Russian, anything else English. The theme follows the browser too until the visitor picks one.

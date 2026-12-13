@@ -876,6 +876,8 @@ describe("the object", () => {
       "changeHistory",
       "trashPage",
       "changeTrash",
+      "copy",
+      "loadCopy",
       "alarm",
     ]);
   });

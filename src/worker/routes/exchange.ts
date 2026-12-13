@@ -1,4 +1,5 @@
 import type { Hono } from "hono";
+import { copyLimit } from "../../shared/copy";
 import { jsonOf } from "../../shared/rows";
 import { type ImportTableInput, importTableInput, type TableImported } from "../../shared/exchange";
 import { allow, type Api, type ApiContext, badRequest, refused } from "../auth";
@@ -12,6 +13,26 @@ const MOST_BYTES = 8_000_000;
 
 /** Import into the tree. A keeper does it: the rights call it exchange. */
 export function exchangeRoutes(app: Hono<Api>): void {
+  app.post("/api/copy", allow("exchange"), async (c) => {
+    const copy = await treeOf(c).copy();
+    if (!copy) return refused(c, { code: "empty-copy" });
+    const bytes = new TextEncoder().encode(copy);
+    if (bytes.length > copyLimit) return refused(c, { code: "too-large" });
+    return new Response(bytes, {
+      headers: {
+        "cache-control": "private, no-store",
+        "content-type": "application/json",
+        "content-disposition": "attachment; filename=radavod.json",
+      },
+    });
+  });
+  app.post("/api/copy/restore", allow("exchange"), async (c) => {
+    const body = await textOf(c, copyLimit);
+    if (body === null) return refused(c, { code: "too-large" });
+    const code = await treeOf(c).loadCopy(body);
+    return code ? refused(c, { code }) : c.body(null, 204);
+  });
+
   // What a table would add, with every problem of it. Nothing is written.
   app.post("/api/import/table/preview", allow("exchange"), async (c) => {
     const input = await tableOf(c);
@@ -34,16 +55,22 @@ export function exchangeRoutes(app: Hono<Api>): void {
 
 /** The body by its schema, read in parts and given up at the limit, whatever its length says. */
 async function tableOf(c: ApiContext): Promise<ImportTableInput | "too-large" | null> {
-  if (Number(c.req.header("content-length") ?? 0) > MOST_BYTES) return "too-large";
+  const text = await textOf(c, MOST_BYTES);
+  if (text === null) return "too-large";
+  const parsed = importTableInput.safeParse(jsonOf(text));
+  return parsed.success ? parsed.data : null;
+}
+async function textOf(c: ApiContext, limit: number): Promise<string | null> {
+  if (Number(c.req.header("content-length") ?? 0) > limit) return null;
   const reader = c.req.raw.body?.getReader();
-  if (reader === undefined) return null;
+  if (reader === undefined) return "";
   const parts: Uint8Array[] = [];
   let size = 0;
   for (let part = await reader.read(); !part.done; part = await reader.read()) {
     size += part.value.byteLength;
-    if (size > MOST_BYTES) {
+    if (size > limit) {
       await reader.cancel();
-      return "too-large";
+      return null;
     }
     parts.push(part.value);
   }
@@ -53,8 +80,7 @@ async function tableOf(c: ApiContext): Promise<ImportTableInput | "too-large" | 
     bytes.set(part, at);
     at += part.byteLength;
   }
-  const parsed = importTableInput.safeParse(jsonOf(new TextDecoder().decode(bytes)));
-  return parsed.success ? parsed.data : null;
+  return new TextDecoder().decode(bytes);
 }
 
 function treeOf(c: ApiContext) {

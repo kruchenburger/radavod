@@ -14,6 +14,9 @@ import { snapshotOf } from "../shared/snapshot";
 import { peopleInTrash, trash, restore, previewRestore } from "../scenarios/trash";
 import type { TrashInput } from "../shared/trash";
 import { eraseForever, type Ledger } from "../scenarios/erase";
+import { treeCopy, restoreCopy } from "../scenarios/copy";
+import { copySchema, copyLimit } from "../shared/copy";
+import { jsonOf } from "../shared/rows";
 import { type Changes, type Packed, snapshotsOf, type TreeSnapshots } from "../scenarios/snapshot";
 import { type UnitOfWork, unitOfWork } from "../scenarios/unit-of-work";
 import { type Versions, versionsOf } from "../scenarios/versions";
@@ -190,6 +193,20 @@ export class FamilyTree extends DurableObject<Env> {
       (c) => (action === "move" ? trash(c, id, { actor, now }) : restore(c, id)),
     );
     return result.ok ? ({ ok: true, value: null } as const) : result;
+  }
+
+  copy() {
+    return this.unitOfWork.read((c) => c.history.last()) === 0
+      ? null
+      : JSON.stringify(treeCopy(this.unitOfWork, this.versions));
+  }
+
+  async loadCopy(text: string) {
+    if (text.length > copyLimit) return "too-large";
+    const copy = copySchema.safeParse(jsonOf(text));
+    if (!copy.success) return "invalid-copy";
+    if ((await this.ledger.all()).length) return "tree-not-empty";
+    return restoreCopy(this.ctx.storage, copy.data, () => newId("member"));
   }
 
   /** Makes the snapshot after edits, so that opening the tree only reads it. */
