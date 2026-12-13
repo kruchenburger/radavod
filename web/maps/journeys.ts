@@ -12,6 +12,11 @@ type Tree = {
   branches: Pick<TreeBranch, "id" | "color">[];
 };
 type Event = PlaceView["events"][number];
+/** Order lists by the written date. A "before" date has an end but no first day. */
+export function placeOrder({ date }: Pick<Event, "date">): number {
+  return date ? (sortKey(date) ?? lastDay(date) ?? Infinity) : Infinity;
+}
+
 type Filters = {
   branch?: string | null;
   person?: string;
@@ -119,5 +124,7 @@ export function journeys<E extends Event>(
     points.push(point);
   }
   const years: [number, number] | null = min <= max ? [min, max] : null;
+  // Keep the open intervals above for overlap checks and route drawing.
+  rows.sort((a, b) => placeOrder(a.event) - placeOrder(b.event));
   return { rows, points, years, uncertain };
 }

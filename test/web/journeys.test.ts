@@ -132,6 +132,18 @@ it("keeps ambiguous order, variants and missing places in the list without inven
   expect(result.points.every((point) => !point.previous)).toBe(true);
 });
 
+it("orders before dates by the stated year without assuming a route", () => {
+  const events = [
+    at("unknown", ""),
+    at("before", "до 1959"),
+    at("early", "1814", "a", "home"),
+    at("later", "1960"),
+  ];
+  const result = journeys(tree, { places, events }, { person: "a" });
+  expect(result.rows.map((row) => row.event.id)).toEqual(["early", "before", "later", "unknown"]);
+  expect(result.points.every((point) => !point.previous)).toBe(true);
+});
+
 it("includes overlapping ranges, excludes impossible years and keeps undated events separate", () => {
   const events = [
     at("before", "до 1890"),

@@ -71,10 +71,17 @@ it("keeps a living person's archive query local until the relative opens a link"
   fireEvent.click(toggle);
   expect(screen.queryByRole("link", { name: "Открытый список" })).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Показать ссылки" }));
+  const variants = screen.getByLabelText("Варианты имени") as HTMLSelectElement;
+  expect(Array.from(variants.options).every((option) => option.value.trim())).toBe(true);
+  const first = variants.value;
   fireEvent.change(screen.getByLabelText("Имя для поиска"), { target: { value: "Я & Ж" } });
   const link = screen.getByRole("link", { name: "Открытый список" }) as HTMLAnchorElement;
   expect(new URL(link.href).searchParams.get("search")).toMatch(/^Я & Ж/);
   expect(link.rel).toContain("noreferrer");
+  expect(variants.selectedOptions[0]?.disabled).toBe(true);
+  expect(variants.selectedOptions[0]?.textContent).toBe("Свой вариант");
+  fireEvent.change(variants, { target: { value: first } });
+  expect((screen.getByLabelText("Имя для поиска") as HTMLInputElement).value).toBe(first);
   fireEvent.click(toggle);
   fireEvent.click(toggle);
   expect(screen.queryByRole("link", { name: "Открытый список" })).toBeNull();
@@ -200,7 +207,7 @@ describe("every screen", () => {
     await open("/sample");
     const views = screen.getByRole("navigation", { name: "Виды древа" });
     expect(within(views).getByText("Родословная").getAttribute("aria-current")).toBe("page");
-    press(screen.getByRole("button", { name: "Тема: Тёмная" }));
+    press(screen.getByRole("button", { name: "Тёмная тема", pressed: false }));
     expect(document.documentElement.getAttribute("data-mantine-color-scheme")).toBe("dark");
     const languages = screen.getByRole("radiogroup", { name: "Язык" });
     expect(within(languages).getByText("RU").closest("label")?.dataset["chosen"]).toBe("true");
@@ -209,6 +216,8 @@ describe("every screen", () => {
     );
     press(screen.getByRole("radio", { name: "EN, English" }));
     expect(screen.getByText("Pedigree")).toBeTruthy();
+    press(screen.getByRole("button", { name: "Dark theme", pressed: true }));
+    expect(document.documentElement.getAttribute("data-mantine-color-scheme")).toBe("light");
     expect(document.documentElement.lang).toBe("en");
     expect(address()).toBe("/sample");
     // The same two marks in either language, the chosen one marked.
@@ -541,7 +550,11 @@ describe("the card of a person", () => {
 
   it.each(["ru", "en"])("lists only this person's places in time order (%s)", async (language) => {
     vi.spyOn(navigator, "languages", "get").mockReturnValue([language]);
-    answers["/sample/places.json"] = async () => Response.json(view);
+    answers["/sample/places.json"] = async () =>
+      Response.json({
+        ...view,
+        events: [{ ...stop, id: "before", date: parseFuzzyDate("до 1885") }, ...view.events],
+      });
     setWidth(360);
     await open(`/sample/person/${start}`);
     const section = await screen.findByRole("region", {
@@ -550,12 +563,13 @@ describe("the card of a person", () => {
     const rows = within(section)
       .getAllByRole("listitem")
       .map((row) => row.textContent);
-    expect(rows).toHaveLength(3);
+    expect(rows).toHaveLength(4);
     expect(rows[0]).toContain("1880");
     expect(rows[0]).toContain(language === "ru" ? "Другая версия" : "Another version");
-    expect(rows[1]).toContain(language === "ru" ? "Осочье" : "Osochye");
-    expect(rows[1]).toContain("Округ");
-    expect(rows[2]).toContain(language === "ru" ? "Дата неизвестна" : "Date unknown");
+    expect(rows[1]).toContain("до 1885");
+    expect(rows[2]).toContain(language === "ru" ? "Осочье" : "Osochye");
+    expect(rows[2]).toContain("Округ");
+    expect(rows[3]).toContain(language === "ru" ? "Дата неизвестна" : "Date unknown");
   });
 
   it.each(["/sample/branches", "/sample/person/" + start])(

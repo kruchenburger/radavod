@@ -33,13 +33,14 @@ export function LanguageChoice() {
 export function ThemeButton() {
   const { t } = useLanguage();
   const { setColorScheme } = useMantineColorScheme();
-  const other = useComputedColorScheme("light") === "dark" ? "light" : "dark";
+  const dark = useComputedColorScheme("light") === "dark";
   return (
     <button
       type="button"
       className={classes.tool}
-      aria-label={`${t("settings.theme")}: ${t(`theme.${other}`)}`}
-      onClick={() => setColorScheme(other)}
+      aria-label={t("theme.darkMode")}
+      aria-pressed={dark}
+      onClick={() => setColorScheme(dark ? "light" : "dark")}
     >
       <ThemeIcon />
     </button>

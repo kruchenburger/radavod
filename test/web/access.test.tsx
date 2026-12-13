@@ -342,6 +342,24 @@ describe("a messenger's own browser", () => {
 });
 
 describe("signing in", () => {
+  it.each([
+    ["ru", "Устанавливаете сайт?", "Заведите семью по коду установки", "Новая семья"],
+    ["en", "Setting up the site?", "Start a family tree with your setup code", "A new family"],
+  ])(
+    "lets the installer reach setup without trying a passkey (%s)",
+    async (locale, prompt, name, title) => {
+      serve({});
+      localStorage.setItem("radavod.language", locale);
+      open("/sign-in");
+      const link = await screen.findByRole("link", { name });
+      expect(link.parentElement?.textContent).toContain(prompt);
+      expect(link.getAttribute("href")).toBe("/setup");
+      fireEvent.click(link);
+      expect(await screen.findByRole("heading", { name: title })).toBeTruthy();
+      expect(webauthn.startAuthentication).not.toHaveBeenCalled();
+    },
+  );
+
   it("opens the members", async () => {
     serve({
       "POST /api/passkey/login/options": { body: { flow: "f", options: {} } },

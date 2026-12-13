@@ -63,6 +63,7 @@ export const en = {
   "language.ru.mark": "RU",
   "language.en.mark": "EN",
   "theme.light": "Light",
+  "theme.darkMode": "Dark theme",
   "theme.dark": "Dark",
   "health.checking": "Checking the server",
   "health.version": "Version {version}",
@@ -303,6 +304,8 @@ export const en = {
   "signIn.button": "Sign in with a passkey",
   "signIn.lost": "Lost your phone or computer? Ask a keeper for a recovery link.",
   "signIn.none": "No passkey yet? Ask a keeper for an invitation.",
+  "signIn.installing": "Setting up the site?",
+  "signIn.setup": "Start a family tree with your setup code",
   "signIn.noBrowser":
     "This browser can't sign in with a passkey. Copy the link and open it in Safari or Chrome.",
   "nav.pages": "Sections",
@@ -311,6 +314,7 @@ export const en = {
   "archive.allow": "Show links",
   "archive.notice":
     "When you open a link, the archive receives the name and everything else in your search.",
+  "archive.custom": "Custom name",
   "archive.variant": "Name variants",
   "archive.name": "Name to search for",
   "archive.years": "Years",
