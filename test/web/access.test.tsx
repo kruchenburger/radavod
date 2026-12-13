@@ -39,6 +39,8 @@ function serve(routes: Record<string, Route | ((body: unknown) => Route)>) {
     if (found === undefined) {
       if (url === "/health")
         return Response.json({ status: "ok", version: "1", tree: "ok", access: "ok" });
+      if (key === "GET /api/research/sharing")
+        return Response.json({ enabled: false, includeLiving: false });
       if (url === "/config") return Response.json({ sample: false });
       // Nobody is signed in, and the server says so.
       if (key === "GET /api/session") return Response.json(null);
