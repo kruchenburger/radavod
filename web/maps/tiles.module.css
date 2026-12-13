@@ -1,0 +1,24 @@
+.frame {
+  position: relative;
+  min-width: 0;
+}
+.map {
+  height: clamp(16rem, 48dvh, 36rem);
+  border: 1px solid var(--rule);
+}
+.map canvas:focus-visible {
+  outline: 3px solid var(--action);
+  outline-offset: -3px;
+}
+.cross {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1rem;
+  height: 1rem;
+  transform: translate(-50%, -50%);
+  border: 3px solid var(--action);
+  box-shadow: 0 0 0 2px var(--paper);
+  border-radius: 50%;
+  pointer-events: none;
+}
