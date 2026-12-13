@@ -860,12 +860,13 @@ describe("a place and a source", () => {
 });
 
 describe("the object", () => {
-  it("gives the outside a ping, the snapshot, what changed and the import of a table, and wakes for nothing else", () => {
+  it("exposes only the reviewed tree operations", () => {
     expect(Object.getOwnPropertyNames(FamilyTree.prototype)).toEqual([
       "constructor",
       "ping",
       "snapshot",
       "changesSince",
+      "changePerson",
       "previewTable",
       "importTable",
       "alarm",
