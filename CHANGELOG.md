@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- A bilingual tour of the invented family with reproducible desktop and phone screenshots.
+
 - Regression checks for private browser titles and named example pages.
 
 - Move a person from a private card to the trash and preview restoration or confirm permanent erasure in the edit history.
