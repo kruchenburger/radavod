@@ -62,8 +62,7 @@ export function Research({ session }: { session: SessionAnswer }) {
       {error && <Problem refusal={error} />}
       {enabled && (
         <p>
-          {t("claude.address")}{" "}
-          <bdi style={{ overflowWrap: "anywhere" }}>{endpoint}</bdi>
+          {t("claude.address")} <bdi style={{ overflowWrap: "anywhere" }}>{endpoint}</bdi>
         </p>
       )}
       {keeper && settings.data && (
