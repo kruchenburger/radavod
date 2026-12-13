@@ -47,6 +47,8 @@ export function readGedcom(text: string): Result<Read, GedcomError> {
   let skipped = 0;
   const references: { person: number; tag: string; ref: string }[] = [];
   let version = "";
+  const literal = (text: string) =>
+    version === "5.5.1" ? text.replaceAll("@@", "@") : text.replace(/^@@/u, "@");
   let subtag = "";
   let root = "";
   let parent = "";
@@ -92,13 +94,22 @@ export function readGedcom(text: string): Result<Read, GedcomError> {
       if (level === 2 && parent === "GEDC" && tag === "VERS") version = value;
       continue;
     }
-    if (tag === "ADOP" || (tag === "PEDI" && value.toUpperCase() !== "BIRTH")) return invalid;
+    if (
+      (one &&
+        level === 2 &&
+        parent === "FAMC" &&
+        tag === "STAT" &&
+        value.toUpperCase() !== "PROVEN") ||
+      tag === "ADOP" ||
+      (tag === "PEDI" && value.toUpperCase() !== "BIRTH")
+    )
+      return invalid;
     if (one && level === 1 && (tag === "FAMS" || tag === "FAMC")) {
       references.push({ person: one.row, tag, ref: value });
       continue;
     }
     if (one && level === 1 && tag === "NAME") {
-      const [given = "", surname = "", suffix] = value.replaceAll("@@", "@").split("/");
+      const [given = "", surname = "", suffix] = literal(value).split("/");
       if (suffix) skipped++;
       one.names.push({
         id: "n" + one.names.length,
@@ -116,7 +127,7 @@ export function readGedcom(text: string): Result<Read, GedcomError> {
     } else if (one && level === 2 && tag === "DATE" && (parent === "BIRT" || parent === "DEAT")) {
       const key = parent === "BIRT" ? "birth" : "death";
       if (one[key] !== null) skipped++;
-      else if (value) one[key] = parseFuzzyDate(value);
+      else if (value) one[key] = parseFuzzyDate(literal(value));
     } else if (
       one &&
       level === 3 &&
@@ -125,7 +136,7 @@ export function readGedcom(text: string): Result<Read, GedcomError> {
       (parent === "BIRT" || parent === "DEAT")
     ) {
       const key = parent === "BIRT" ? "birth" : "death";
-      if (one[key] === null) one[key] = parseFuzzyDate(value.replaceAll("@@", "@"));
+      if (one[key] === null) one[key] = parseFuzzyDate(literal(value));
       else skipped++;
     } else if (family && level === 1 && tag === "HUSB" && !family.husband) family.husband = value;
     else if (family && level === 1 && tag === "WIFE" && !family.wife) family.wife = value;
@@ -159,7 +170,7 @@ const clean = (value: string) =>
   value
     .replaceAll("\0", " ")
     .replace(/[\r\n]/gu, " ")
-    .replaceAll("@", "@@");
+    .replace(/^@/u, "@@");
 
 /** GEDCOM 7. A family record links back to each partner and child. */
 export function writeGedcom(table: Table): string {

@@ -38,9 +38,26 @@ describe("portable family records", () => {
     const again = readGedcom(writeGedcom(result.value.table));
     expect(again.ok && again.value.table).toEqual(result.value.table);
   });
+  it("escapes only a leading at sign in version seven", () => {
+    const input = file(person, ["1", "NAME", "@@Fern@@ /Elm@/"]);
+    const parsed = readGedcom(input);
+    expect(parsed.ok && parsed.value.table.people[0]?.names[0]?.given).toBe("@Fern@@");
+    if (parsed.ok) expect(writeGedcom(parsed.value.table)).toContain("@@Fern@@ /Elm@/");
+    const older = readGedcom(input.replace("7.0", "5.5.1"));
+    expect(older.ok && older.value.table.people[0]?.names[0]?.given).toBe("@Fern@");
+  });
   it("refuses ambiguous references and truncated files", () => {
     for (const input of [
       file(person, person),
+      file(
+        person,
+        ["1", "FAMC", "@F1@"],
+        ["2", "STAT", "DISPROVEN"],
+        ["0", "@I2@", "INDI"],
+        ["0", "@F1@", "FAM"],
+        ["1", "HUSB", "@I2@"],
+        ["1", "CHIL", "@I1@"],
+      ),
       file(person, ["1", "FAMC", "@F2@"]),
       file(person, ["0", "@F1@", "FAM"], ["1", "CHIL", "@I9@"]),
       file(person).slice(0, -4),
