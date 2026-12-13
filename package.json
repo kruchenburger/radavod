@@ -1,6 +1,6 @@
 {
   "name": "radavod",
-  "version": "0.0.0",
+  "version": "1.0.0-rc.1",
   "private": true,
   "description": "A private family tree site a family runs on its own Cloudflare account",
   "license": "MIT",
