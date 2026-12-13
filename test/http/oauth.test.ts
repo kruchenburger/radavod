@@ -1,3 +1,4 @@
+import { runInDurableObject } from "cloudflare:test";
 import { expect, it } from "vitest";
 import { Family, ORIGIN } from "./family";
 import { newSecret } from "../../src/worker/secrets";
@@ -51,7 +52,7 @@ it("checks PKCE and resource, consumes the code once, rotates and revokes", asyn
   };
   const second = await token(refresh);
   expect(second.status).toBe(200);
-  expect((await token(refresh)).status).toBe(400);
+
   const connections = await browser.json<{ id: string }[]>("GET", "/api/research/connections");
   expect(connections.body).toHaveLength(1);
   expect(
@@ -90,4 +91,36 @@ it("binds client IDs to approved return addresses and bounds token requests", as
   expect((await token({ ...exchange, code: "a".repeat(256 * 1024) })).status).toBe(413);
   for (let i = 0; i < 29; i++) expect((await token({})).status).toBe(400);
   expect((await token(exchange)).status).toBe(429);
+});
+
+it("keeps only digests and revokes the whole grant on reuse of an earlier refresh token", async () => {
+  const { family, browser, token, exchange } = await connect();
+  const stub = family.env.ACCESS.getByName("family");
+  const rows = () =>
+    runInDurableObject(stub, (_, { storage }) =>
+      JSON.stringify([
+        ...storage.sql.exec("SELECT * FROM access_grant").toArray(),
+        ...storage.sql.exec("SELECT * FROM access_spent_refresh").toArray(),
+        ...storage.sql.exec("SELECT * FROM access_log").toArray(),
+      ]),
+    );
+  expect(await rows()).not.toContain(exchange.code);
+  type Tokens = { access_token: string; refresh_token: string };
+  const initial = await (await token(exchange)).json<Tokens>();
+  const refresh = (pair: Tokens) =>
+    token({
+      grant_type: "refresh_token",
+      client_id: exchange.client_id,
+      refresh_token: pair.refresh_token,
+    });
+  const rotated = await (await refresh(initial)).json<Tokens>();
+  const current = await (await refresh(rotated)).json<Tokens>();
+  const stored = await rows();
+  for (const pair of [initial, rotated, current]) {
+    expect(stored).not.toContain(pair.access_token);
+    expect(stored).not.toContain(pair.refresh_token);
+  }
+  expect((await refresh(initial)).status).toBe(400);
+  expect((await browser.json("GET", "/api/research/connections")).body).toEqual([]);
+  expect((await refresh(current)).status).toBe(400);
 });

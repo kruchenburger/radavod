@@ -13,6 +13,9 @@ import {
 import type { AccessStore } from "./ports";
 
 export interface Grants {
+  equal(left: string, right: string): boolean;
+  spend(hash: string, id: string): void;
+  spent(hash: string): Grant | null;
   sharing(): Sharing;
   configure(settings: Sharing): void;
   find(by: "code" | "token" | "refresh", hash: string): Grant | null;
@@ -41,15 +44,23 @@ export function researchOver(store: AccessStore, grants: Grants) {
     exchange(input: Exchange, pair: Pair, now: number) {
       const grant =
         "code" in input ? grants.find("code", input.code) : grants.find("refresh", input.refresh);
+      if (!grant && "refresh" in input) {
+        const replay = grants.spent(input.refresh);
+        if (replay && grants.equal(replay.client, input.client))
+          grants.remove(replay.member, replay.id);
+        return false;
+      }
       if (!grant || !permission(store, grants.sharing(), grant, now)) return false;
-      const next = exchange(grant, input, pair, now);
+      const next = exchange(grant, input, pair, now, grants.equal);
       if (!next) return false;
+      if ("refresh" in input) grants.spend(input.refresh, grant.id);
       grants.save(next);
       return true;
     },
     use(token: string, now: number) {
       const grant = grants.find("token", token);
-      if (!grant || grant.tokenExpires <= now) return null;
+      if (!grant || grant.tokenExpires <= now || !grant.token || !grants.equal(grant.token, token))
+        return null;
       const access = permission(store, grants.sharing(), grant, now);
       if (!access) return null;
       grants.save({ ...grant, lastUsed: now });

@@ -71,16 +71,23 @@ export function permission(reader: AccessReader, sharing: Sharing, grant: Grant,
   };
 }
 
-export function exchange(grant: Grant, input: Exchange, pair: Pair, now: number): Grant | null {
-  if (grant.client !== input.client || grant.expires <= now) return null;
+export function exchange(
+  grant: Grant,
+  input: Exchange,
+  pair: Pair,
+  now: number,
+  equal: (left: string, right: string) => boolean,
+): Grant | null {
+  if (!equal(grant.client, input.client) || grant.expires <= now) return null;
   if ("code" in input) {
     if (
-      grant.code !== input.code ||
-      grant.challenge !== input.challenge ||
+      !grant.code ||
+      !equal(grant.code, input.code) ||
+      !equal(grant.challenge, input.challenge) ||
       grant.redirect !== input.redirect
     )
       return null;
-  } else if (grant.refresh !== input.refresh) return null;
+  } else if (!grant.refresh || !equal(grant.refresh, input.refresh)) return null;
   return {
     ...grant,
     ...pair,
