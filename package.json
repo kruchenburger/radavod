@@ -51,6 +51,7 @@
     "build": "vite build && node examples/write-sample.ts dist/client",
     "test": "vitest run",
     "bench": "vitest bench --run --project web",
+    "screenshots": "node test/e2e/screenshots.ts",
     "test:e2e": "playwright test",
     "lint": "oxlint",
     "format": "prettier --write .",
