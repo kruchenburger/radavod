@@ -69,6 +69,14 @@ async function open(href: string): Promise<void> {
   const slow = { timeout: 5000 };
   await waitFor(() => expect(document.querySelector("[data-screen]")).not.toBeNull(), slow);
   await waitFor(() => expect(screen.queryByText("Открываем древо")).toBeNull(), slow);
+  // A mounted frame can still be redirecting or about to take focus. The page title
+  // is set by the parent effect after the children's arrival effects have run.
+  if (href.startsWith("/sample/branches") && !href.includes("as=fan"))
+    await waitFor(
+      () => expect(document.querySelector('[data-screen="list"]')).not.toBeNull(),
+      slow,
+    );
+  await waitFor(() => expect(document.title).toMatch(/\. Radavod$/u), slow);
 }
 
 const address = () => window.location.pathname + window.location.search;
@@ -197,7 +205,7 @@ describe("every screen", () => {
 
   it("has a title of its own", async () => {
     await open(`/sample/person/${start}`);
-    expect(document.title).toBe(`${name(start)}. Radavod`);
+    await waitFor(() => expect(document.title).toBe(`${name(start)}. Radavod`));
   });
 
   it("says so when there is no such person", async () => {
@@ -429,7 +437,7 @@ describe("the tree by generations", () => {
     expect(address()).toBe(`/sample/generations/${parent}`);
     expect(within(views).getByText("Древо").getAttribute("aria-current")).toBe("page");
     expect(middle().dataset["key"]).toBe(`p:${parent}`);
-    expect(document.title).toBe(`${name(parent)}, Древо. Radavod`);
+    await waitFor(() => expect(document.title).toBe(`${name(parent)}, Древо. Radavod`));
   });
 
   it("begins with the person of the example, the parents above and the children below", async () => {
