@@ -27,7 +27,7 @@ Enable `SAMPLE` and open `/sample` to explore 300 invented people without signin
 
 Open **All branches** and choose **Places and moves**. Choose a branch and adjust the first and last years with the sliders or arrow keys. Select **Residences only** to leave out visits for other events. For one person, open **Places and moves** on their card.
 
-Each line follows one person in date order. The actual route is unknown. A gap can mean that the order is uncertain or that a place has no coordinates. Events without a known year stay in the list for every period. Branches show their current members.
+The overview marks event places. Larger dots mean more distinct relatives with dated residence records there. Select a branch or person to see lines joining places of birth, residence, emigration and death in date order. The actual route is unknown. A gap can mean that the order is uncertain or that a place has no coordinates. Events without a known year stay in the list for every period. Branches show their current members.
 
 Editors can choose **Record a place** on a card. Search the family list by any recorded name. For a renamed town, add names with their languages and periods to the same place. For a rough location such as “near Minsk”, leave both coordinates blank. Otherwise, enter latitude and longitude or open the map and click a point. With the keyboard, pan with the arrows, zoom with + and − and choose **Use map center**.
 

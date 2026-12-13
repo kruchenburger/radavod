@@ -28,7 +28,10 @@ function draw(map: TileMap, { dots, lines, focus }: ReturnType<typeof overlay>, 
     features: [
       ...dots.map((p) => ({
         type: "Feature" as const,
-        properties: { ink },
+        properties: {
+          ink,
+          radius: p.residents === undefined ? 6 : Math.min(18, 4 + 3 * Math.sqrt(p.residents)),
+        },
         geometry: { type: "Point" as const, coordinates: pair(p) },
       })),
       ...lines.map(({ start, end, count }) => ({
@@ -113,7 +116,7 @@ export default function Tiles({
         filter: ["==", ["geometry-type"], "Point"],
         paint: {
           "circle-color": ["get", "ink"],
-          "circle-radius": 6,
+          "circle-radius": ["get", "radius"],
           "circle-stroke-width": 2,
           "circle-stroke-color": palette.paper,
         },

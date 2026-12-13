@@ -1,18 +1,18 @@
 import type { Point, Stop } from "./map-panel";
 
-const key = (point: Point) => [point.lon, point.lat].join(",");
+export const pointKey = (point: Point) => [point.lon, point.lat].join(",");
 type Segment = { start: Point; end: Point; count: number };
 
 /** Lines have no direction on the map. Count a return trip on the same stroke. */
 export function overlay(stops: Stop[]) {
-  const locations = new Map<string, Point>();
+  const locations = new Map<string, Point & { residents?: number }>();
   const segments = new Map<string, Segment>();
-  for (const { lat, lon, previous } of stops) {
+  for (const { lat, lon, previous, residents } of stops) {
     const end = { lat, lon };
-    const id = key(end);
-    locations.set(id, end);
-    if (!previous || key(previous) === id) continue;
-    const path = [id, key(previous)].sort().join("/");
+    const id = pointKey(end);
+    locations.set(id, residents === undefined ? end : { ...end, residents });
+    if (!previous || pointKey(previous) === id) continue;
+    const path = [id, pointKey(previous)].sort().join("/");
     const line = segments.get(path);
     if (line) line.count++;
     else segments.set(path, { start: previous, end, count: 1 });

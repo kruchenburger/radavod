@@ -12,8 +12,10 @@ export const en = {
   "journey.home": "Residences only",
   "journey.empty": "No places are known for this period.",
   "journey.reset": "All years",
+  "journey.overview":
+    "Dots mark places where events happened. Larger dots mean more relatives are recorded as living there. Choose a branch to see moves.",
   "journey.about":
-    "Branches show current members. Lines join places in date order. Thicker lines mean more journeys between them. The exact route is unknown. Undated events stay in the list.",
+    "Lines join births, residences, emigrations and deaths in date order. Thicker lines mean more journeys between places. The exact route is unknown.",
   "tiles.all": "Show all places",
   "journey.uncertain": "Order unknown",
   "journey.list": "List only",
