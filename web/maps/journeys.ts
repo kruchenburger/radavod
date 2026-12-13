@@ -37,7 +37,6 @@ export function journeys<E extends Event>(
   let min = Infinity,
     max = -Infinity;
   for (const event of view.events) {
-    if (filter.residences && event.kind !== "residence") continue;
     const { date } = event;
     const parsed = date?.parsed;
     const year = parsed?.from.year ?? null;
@@ -60,6 +59,7 @@ export function journeys<E extends Event>(
       )
         continue;
     }
+    if (filter.residences && event.kind !== "residence") continue;
     for (const person of event.people) {
       const branch = people.get(person);
       if (branch === undefined || (filter.person !== undefined && person !== filter.person))

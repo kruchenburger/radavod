@@ -2,6 +2,19 @@ import type { Text } from "./text";
 
 export const ru = {
   "app.name": "Radavod",
+  "journey.title": "Места и переезды",
+  "journey.close": "Закрыть список мест",
+  "journey.from": "С года",
+  "journey.to": "По год",
+  "journey.branch": "Ветвь",
+  "journey.all": "Все ветви",
+  "journey.home": "Только места проживания",
+  "journey.empty": "В этом периоде нет известных мест.",
+  "journey.reset": "Все годы",
+  "journey.about":
+    "Ветви показаны по нынешнему составу. Линии соединяют места событий одного человека в порядке дат. Как именно человек ехал, мы не знаем. События без года видны в списке за любой период.",
+  "journey.uncertain": "Порядок событий неизвестен",
+  "journey.list": "Только в списке",
   "tiles.open": "Открыть карту",
   "tiles.close": "Закрыть карту",
   "tiles.pick": "Выбрать центр карты",

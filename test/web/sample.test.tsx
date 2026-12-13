@@ -536,6 +536,30 @@ describe("the card of a person", () => {
     expect(rows[2]).toContain(language === "ru" ? "Дата неизвестна" : "Date unknown");
   });
 
+  it.each(["/sample/branches", "/sample/person/" + start])(
+    "filters the journey without requesting tiles on %s",
+    async (path) => {
+      setWidth(360);
+      answers["/sample/places.json"] = async () =>
+        Response.json({
+          ...view,
+          places: [{ ...view.places[0], coordinates: { lat: 52, lon: 24 } }],
+        });
+      await open(path);
+      press(await screen.findByRole("button", { name: "Места и переезды" }));
+      const dialog = within(await screen.findByRole("dialog"));
+      await dialog.findByText("Открыть карту");
+      expect(dialog.getAllByRole("listitem")).toHaveLength(3);
+      fireEvent.change(dialog.getByRole("slider", { name: /По год/ }), {
+        target: { value: "1885" },
+      });
+      expect(dialog.getAllByRole("listitem")).toHaveLength(2);
+      press(dialog.getByLabelText("Только места проживания"));
+      expect(dialog.getAllByRole("listitem")).toHaveLength(1);
+      expect(dialog.getByText(/У леса/)).toBeTruthy();
+    },
+  );
+
   it("does not mix places from another epoch into the card", async () => {
     answers["/sample/places.json"] = async () => Response.json({ ...view, epoch: "old" });
     await open(`/sample/person/${start}`);

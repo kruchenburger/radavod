@@ -1,3 +1,4 @@
+import { MapPanel } from "../maps/map-panel";
 import { Button, Group, Modal, NativeSelect, Stack, TextInput } from "@mantine/core";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
@@ -193,6 +194,9 @@ function Choose({ places }: { places: Place[] }) {
 
 function Details({ original }: { original: Place | undefined }) {
   const { t, locale } = useLanguage();
+  const [lat, setLat] = useState(String(original?.coordinates?.lat ?? ""));
+  const [lon, setLon] = useState(String(original?.coordinates?.lon ?? ""));
+  const [points, setPoints] = useState(original?.coordinates ? [original.coordinates] : []);
   const [names, setNames] = useState<{ key: number; name: Place["names"][number] | undefined }[]>(
     () =>
       original?.names.length
@@ -266,9 +270,27 @@ function Details({ original }: { original: Place | undefined }) {
         </Button>
       )}
       <Group grow>
-        <TextInput name="lat" label={t("place.lat")} defaultValue={original?.coordinates?.lat} />
-        <TextInput name="lon" label={t("place.lon")} defaultValue={original?.coordinates?.lon} />
+        <TextInput
+          name="lat"
+          label={t("place.lat")}
+          value={lat}
+          onChange={(e) => setLat(e.currentTarget.value)}
+        />
+        <TextInput
+          name="lon"
+          label={t("place.lon")}
+          value={lon}
+          onChange={(e) => setLon(e.currentTarget.value)}
+        />
       </Group>
+      <MapPanel
+        points={points}
+        pick={(point) => {
+          setLat(String(point.lat));
+          setLon(String(point.lon));
+          setPoints([point]);
+        }}
+      />
     </>
   );
 }

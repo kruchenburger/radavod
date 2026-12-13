@@ -1,3 +1,4 @@
+import { JourneyButton } from "./journey-button";
 import { useEffect, useMemo, useRef, type KeyboardEvent } from "react";
 import { useLanguage } from "../app/language";
 import { Link, cameBack } from "../app/router";
@@ -74,6 +75,7 @@ export function BranchIndex({ place }: { place: BranchesPlace }) {
           {t("people.count", { count: snapshot.people.length })},{" "}
           {t("branches.count", { count: snapshot.branches.length })}
         </span>
+        <JourneyButton branch={open?.branch} />
         <Modes as={open ? "members" : "overview"} person={person} />
       </header>
       {open ? (

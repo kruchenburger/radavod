@@ -62,6 +62,23 @@ const change = (label: string, value: string) =>
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
 const click = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
 
+vi.mock("../../web/maps/tiles", () => ({
+  default: ({ pick }: { pick: (p: { lat: number; lon: number }) => void }) => (
+    <button type="button" onClick={() => pick({ lat: 51, lon: 23 })}>
+      Pick
+    </button>
+  ),
+}));
+it("fills both fields from a pick without submitting", async () => {
+  const posts = await open(true);
+  click("Record a place");
+  fireEvent.click(await screen.findByText("Open map"));
+  fireEvent.click(await screen.findByText("Pick"));
+  expect(screen.getByDisplayValue("51")).toBeTruthy();
+  expect(screen.getByDisplayValue("23")).toBeTruthy();
+  expect(posts).toHaveLength(0);
+});
+
 it("keeps a reader's places read-only", async () => {
   await open(false);
   expect(screen.queryByText("Record a place")).toBeNull();

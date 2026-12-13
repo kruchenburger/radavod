@@ -1,42 +1,18 @@
-import { useQuery } from "@tanstack/react-query";
+import { kinds, usePlaces } from "./use-places";
+import { JourneyButton } from "./journey-button";
 import { useId } from "react";
 import { sortKey } from "../../src/kernel/fuzzy-date";
-import { placesResponse } from "../../src/shared/place-view";
-import { SAMPLE_PLACES } from "../../src/shared/sample-path";
 import { asRefusal, textOf } from "../access/errors";
-import { read } from "../access/session";
 import { useLanguage } from "../app/language";
-import type { Key } from "../i18n/t";
 import { useData } from "./data";
 import classes from "./person-screen.module.css";
-import { inFamily } from "./places";
 import { PlaceEditor } from "./place-editor";
-
-const kinds = new Map<string, Key>([
-  ["birth", "record.birth"],
-  ["death", "record.death"],
-  ["baptism", "place.baptism"],
-  ["wedding", "place.wedding"],
-  ["divorce", "place.divorce"],
-  ["residence", "place.residence"],
-  ["service", "place.service"],
-  ["occupation", "place.occupation"],
-  ["emigration", "place.emigration"],
-  ["repression", "place.repression"],
-  ["burial", "place.burial"],
-]);
 
 export function PersonPlaces({ person }: { person: string }) {
   const { snapshot, mayEdit } = useData();
   const { locale, t } = useLanguage();
   const heading = useId();
-  const path = inFamily() ? "/api/places" : SAMPLE_PLACES;
-  const query = useQuery({
-    queryKey: ["places", path, snapshot.epoch, snapshot.version],
-    queryFn: () => read(path, placesResponse),
-    gcTime: 0,
-    retry: false,
-  });
+  const query = usePlaces();
   if (query.isError) return <p role="alert">{textOf(t, asRefusal(query.error))}</p>;
   if (query.isPending) return <p role="status">{t("page.loading")}</p>;
   const { epoch, version, events } = query.data;
@@ -50,6 +26,7 @@ export function PersonPlaces({ person }: { person: string }) {
   return (
     <section className={classes.places} aria-labelledby={heading}>
       <h2 id={heading}>{t("card.places")}</h2>
+      {stops.length > 0 && <JourneyButton person={person} />}
       <ol>
         {stops.map(({ id, date, kind, main, name, affiliation, place, people }) => (
           <li key={id}>
