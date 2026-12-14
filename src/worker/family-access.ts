@@ -39,7 +39,7 @@ import type { Env } from "./env";
 
 const day = 86_400_000;
 
-type EntrySession = { hash: string; country: unknown };
+type EntrySession = { label: string; hash: string; country: unknown };
 
 type Done<T = null> = Result<T, AccessError | StaleVersion | UnknownAggregate>;
 
@@ -117,12 +117,12 @@ export class FamilyAccess extends DurableObject<Env> {
     return this.#access().credential(id);
   }
 
-  account(id: MemberId): Result<Account, AccessError> {
-    return this.#access().account(id);
+  account(id: MemberId, current = ""): Result<Account, AccessError> {
+    return this.#access().account(id, Date.now(), current);
   }
 
-  roster(by: MemberId): Result<Roster, AccessError> {
-    return this.#access().roster(by);
+  roster(by: MemberId, current = ""): Result<Roster, AccessError> {
+    return this.#access().roster(by, Date.now(), current);
   }
 
   newcomer(
@@ -258,6 +258,7 @@ export class FamilyAccess extends DurableObject<Env> {
 
   /** A sign-in. The country is a code Cloudflare gives, never an address. */
   signIn(input: {
+    label?: string;
     hash: string;
     credential: string;
     now: number;
@@ -269,6 +270,10 @@ export class FamilyAccess extends DurableObject<Env> {
 
   session(hash: string, now: number): Signed | null {
     return this.ctx.storage.transactionSync(() => this.#access().session(hash, now));
+  }
+
+  revokeSession(by: MemberId, member: MemberId, id: string): Promise<Done> {
+    return this.#change({}, (access) => access.revokeSession(by, member, id));
   }
 
   signOut(hash: string): Promise<Done> {

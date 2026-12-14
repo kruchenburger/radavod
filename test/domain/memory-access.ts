@@ -15,6 +15,9 @@ export class MemoryAccess implements AccessStore {
     family: new Map<string, Saved<"family">>(),
   };
   saves = 0;
+  sessionId() {
+    return "session-" + this.saves;
+  }
 
   member(id: MemberId) {
     return copy(this.rows.member.get(id));

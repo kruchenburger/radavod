@@ -14,6 +14,7 @@ import {
   type ApiContext,
   badRequest,
   bodyOf,
+  browserLabel,
   countryOf,
   refused,
 } from "../auth";
@@ -207,7 +208,10 @@ function browser(label: string) {
 
 async function entry(c: ApiContext) {
   const token = newSecret();
-  return { token, session: { hash: await hashOf(token), country: countryOf(c) } };
+  return {
+    token,
+    session: { label: browserLabel(c), hash: await hashOf(token), country: countryOf(c) },
+  };
 }
 
 async function matchesSetup(c: ApiContext, hash: string) {

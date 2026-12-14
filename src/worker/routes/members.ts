@@ -50,7 +50,7 @@ export function memberRoutes(app: Hono<Api>): void {
 
   // Everybody sees the names; a keeper sees credentials and invitations too.
   app.get("/api/members", allow("see-members"), async (c) => {
-    const roster = await accessOf(c).roster(c.get("signed").member);
+    const roster = await accessOf(c).roster(c.get("signed").member, await hashOf(c.get("token")));
     return roster.ok ? c.json(roster.value) : refused(c, roster.error);
   });
 
@@ -125,6 +125,15 @@ export function memberRoutes(app: Hono<Api>): void {
     return log.ok ? c.json({ log: log.value }) : refused(c, log.error);
   });
 
+  app.delete("/api/members/:member/sessions/:id", allow("own-account"), async (c) => {
+    const done = await accessOf(c).revokeSession(
+      c.get("signed").member,
+      c.req.param("member") as MemberId,
+      c.req.param("id"),
+    );
+    return done.ok ? c.body(null, 204) : refused(c, done.error);
+  });
+
   // One's own credential, or anybody's for a keeper: the rule says which.
   app.post("/api/credentials/:id/revoke", allow("own-account"), async (c) => {
     const done = await accessOf(c).revokeCredential(
@@ -137,7 +146,7 @@ export function memberRoutes(app: Hono<Api>): void {
 
   // What a member may take away of their own account: who they are and what they sign in with.
   app.get("/api/account", allow("own-account"), async (c) => {
-    const account = await accessOf(c).account(c.get("signed").member);
+    const account = await accessOf(c).account(c.get("signed").member, await hashOf(c.get("token")));
     return account.ok ? c.json(account.value) : refused(c, account.error);
   });
 

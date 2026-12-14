@@ -4,7 +4,9 @@
 
 Radavod is a private family tree you run on your own Cloudflare account. It gives families a self-hosted alternative to paid genealogy services, with a choice of English or Russian.
 
-Invite relatives with single-use links. Readers can find people and explore the branches of the tree. Editors add relatives, correct names and record birth and death dates with sources. Open an earlier version or undo a mistake in the edit history. A keeper manages access and moves records between sites.
+Send each relative a private, single-use invitation. Opening it signs them in on that device. They can ask a keeper for a new link or make one in **Account** for another device. Adding a passkey is optional.
+
+Readers can find people and explore the branches of the tree. Editors add relatives, correct names and record birth and death dates with sources. Open an earlier version or undo a mistake in the edit history. A keeper manages access and moves records between sites.
 
 - Open **Tree** and switch from **Around a person** to **Whole family**. Drag the sheet or use the arrow keys. Zoom with the wheel, two fingers or + and −. Select a name to open the person’s card.
 - Follow moves by year and compare historical place names, with or without map tiles.

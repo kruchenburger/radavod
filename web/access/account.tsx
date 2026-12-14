@@ -9,7 +9,7 @@ import { call, canUsePasskeys, makePasskey, type Refusal, sessionQuery } from ".
 import { isInApp, LabelInput, NameInput } from "./entry";
 import { asRefusal } from "./errors";
 import { SignedIn } from "./frame";
-import { Confirm, CredentialLine, SignInLink, Problem, Section, Title } from "./members";
+import { Confirm, CredentialLine, Sessions, SignInLink, Problem, Section, Title } from "./members";
 import { read } from "./session";
 import classes from "./members.module.css";
 import { nameOf } from "./nickname";
@@ -53,12 +53,13 @@ function Details({ account, session }: { account: AccountAnswer; session: Sessio
       {renamed !== null && <p role="status">{t("account.renamed", { name: renamed })}</p>}
       <Section title={t("account.credentials")}>
         <SignInLink />
+        <Sessions member={member.id} sessions={account.sessions} />
         <ul className={classes.credentials}>
-          {credentials.map((credential) => (
+          {passkeys.map((credential) => (
             <CredentialLine
               key={credential.id}
               credential={credential}
-              // Turning off one's last passkey locks one out: that is the cost to say.
+              // Without a passkey, the next sign-in needs a link.
               {...(credential.kind === "passkey" && passkeys.length === 1
                 ? { cost: t("account.revokeLastCost") }
                 : {})}

@@ -103,14 +103,79 @@ function MemberLine({
       </p>
       {isKeeper && !isRevoked && (
         <>
+          <Sessions member={member.id} sessions={member.sessions ?? []} />
           <ul className={classes.credentials}>
-            {(member.credentials ?? []).map((credential) => (
-              <CredentialLine key={credential.id} credential={credential} />
-            ))}
+            {(member.credentials ?? [])
+              .filter((one) => one.kind === "passkey" || !member.sessions)
+              .map((credential) => (
+                <CredentialLine key={credential.id} credential={credential} />
+              ))}
           </ul>
           <MemberActions member={member} />
         </>
       )}
+    </li>
+  );
+}
+
+type Device = AccountAnswer["sessions"][number];
+
+export function Sessions({ member, sessions }: { member: string; sessions: Device[] }) {
+  const { t } = useLanguage();
+  if (!sessions.length) return null;
+  return (
+    <>
+      <p className={classes.meta}>{t("session.title")}</p>
+      <ul className={classes.credentials}>
+        {sessions
+          .toSorted((a, b) => b.lastUsedAt - a.lastUsedAt)
+          .map((one) => (
+            <SessionLine key={one.id} member={member} device={one} />
+          ))}
+      </ul>
+    </>
+  );
+}
+
+function SessionLine({ member, device }: { member: string; device: Device }) {
+  const { t, locale } = useLanguage();
+  const client = useQueryClient();
+  const [asked, setAsked] = useState(false);
+  const [error, setError] = useState<Refusal | null>(null);
+  const end = async () => {
+    setAsked(false);
+    const answer = await call(
+      "DELETE",
+      "/api/members/" + encodeURIComponent(member) + "/sessions/" + encodeURIComponent(device.id),
+    );
+    if (!answer.ok && answer.error.code !== "missing") return setError(answer.error);
+    await client.invalidateQueries();
+  };
+  const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(device.lastUsedAt);
+  return (
+    <li className={classes.credential}>
+      <span className={classes.label}>
+        {device.label || t("members.browserUnnamed")}
+        <span className={classes.meta}>
+          {" · "}
+          {t("session.last", { date })}
+        </span>
+      </span>
+      {device.current ? (
+        <span className={classes.meta}>{t("session.here")}</span>
+      ) : asked ? (
+        <Confirm
+          cost={t("session.cost")}
+          action={t("session.end")}
+          onConfirm={() => void end()}
+          onCancel={() => setAsked(false)}
+        />
+      ) : (
+        <Button variant="outline" size="xs" onClick={() => setAsked(true)}>
+          {t("session.end")}
+        </Button>
+      )}
+      {error !== null && <Problem refusal={error} />}
     </li>
   );
 }

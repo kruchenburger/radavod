@@ -520,7 +520,8 @@ describe("the members", () => {
 
 describe("one's own account", () => {
   const account = {
-    canAddPasskey: false,
+    canAddPasskey: true,
+    sessions: [{ id: "current", label: "tablet", lastUsedAt: 1800000000000, current: true }],
     member: {
       id: ann.member,
       name: "Gran",
@@ -603,11 +604,12 @@ describe("one's own account", () => {
       "DELETE /api/account": { status: 204 },
     });
     open("/account");
-    await screen.findByText("браузер «tablet»");
+    await screen.findByText("tablet");
+    expect(screen.getByText("Этот браузер")).toBeTruthy();
     // Signing out of a linked browser is asked once more, with its cost.
     press("Выйти");
     expect(
-      screen.getByText("В этом браузере вы больше не войдёте без новой ссылки от хранителя."),
+      screen.getByText("Для следующего входа в этом браузере понадобится новая ссылка."),
     ).toBeTruthy();
     press("Отмена");
     press("Удалить учётную запись");
@@ -654,6 +656,30 @@ describe("one's own account", () => {
       expect(keys.filter((key) => key === "GET /api/account").length).toBeGreaterThan(1);
       expect(keys.filter((key) => key === "GET /api/session").length).toBeGreaterThan(1);
     });
+  });
+
+  it("ends another browser without turning off a passkey", async () => {
+    const asked = serve({
+      "GET /api/session": { body: ann },
+      "GET /api/account": {
+        body: {
+          ...account,
+          sessions: [{ id: "old", label: "Firefox", lastUsedAt: 1800000000000, current: false }],
+        },
+      },
+      ["DELETE /api/members/" + account.member.id + "/sessions/old"]: { status: 204 },
+    });
+    open("/account");
+    await screen.findByText("Firefox");
+    press("Завершить сеанс");
+    press("Завершить сеанс");
+    await waitFor(() =>
+      expect(
+        asked.some(
+          (one) => one.key === "DELETE /api/members/" + account.member.id + "/sessions/old",
+        ),
+      ).toBe(true),
+    );
   });
 
   it("is in English too", async () => {

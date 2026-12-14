@@ -4,7 +4,7 @@
 
 ## Trial installation
 
-Start with invented people. A clean-account rehearsal is still pending. You need Git, Node.js 26, a passkey-capable browser and an unused hostname in an [active Cloudflare zone](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/). Check [Durable Objects pricing and allowances](https://developers.cloudflare.com/durable-objects/platform/pricing/). Each site holds one family.
+Start with invented people. A clean-account rehearsal is still pending. You need Git, Node.js 26, a browser and an unused hostname in an [active Cloudflare zone](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/). Check [Durable Objects pricing and allowances](https://developers.cloudflare.com/durable-objects/platform/pricing/). Each site holds one family.
 
 ```sh
 git clone https://github.com/kruchenburger/radavod.git
@@ -95,9 +95,19 @@ Wrangler asks for the value without showing it. The secret takes effect at once 
 
 If you deploy from CI, store the code as a secret of the CI system and pass it to `wrangler deploy --secrets-file` through a temporary file, or to `wrangler secret put` through standard input. Never put it on a command line or print it in the log.
 
+## Help a relative sign in
+
+In **Members**, make an invitation for a new relative. For someone who already joined, choose **Sign-in link** under their name. Copy it into a private message or let them scan the QR code. Anyone who opens the link first gets access. Never put it in a group chat. Withdraw a misdirected link right away and check signed-in browsers.
+
+Opening the link signs the person in once. Invitations last 14 days. Sign-in links last seven days by default. To change that, set `SIGN_IN_LINK_DAYS` in the Worker variables to a whole number from 1 to 30. If a link was used or expired, ask a keeper for a new one.
+
+In **Account**, choose **Sign-in link** for another device, or **Add a passkey** for quick sign-in without a link. A browser stays signed in for a year after use. Sign out on shared devices. Signing out affects only that browser. Check the browser label and last use (updated daily). Choose **End session** to sign another browser out. A keeper can do this in **Members**.
+
+For a lost device, a keeper can also make a recovery link. This immediately ends all sessions for that member, revokes their passkeys and cancels outstanding links into their account. The recovery link works once for one day.
+
 ## Check, update and recover
 
-Visit `/setup`, enter the code and create a passkey. At `/import`, preview the [table](../test/exchange/family-table.csv) and confirm. Find someone at `/family/tree` and open `/history`. Invite a reader and verify in a separate browser that they cannot import. Sign out and check that `/api/tree` returns 401.
+Visit `/setup`, enter the code, family name and your name, then choose **Sign in**. At `/import`, preview the [table](../test/exchange/family-table.csv) and confirm. Find someone at `/family/tree` and open `/history`. Invite a reader and verify in a separate browser that they cannot import. Sign out and check that `/api/tree` returns 401.
 
 For a second trial, start with **Add the first person** at `/family/tree` on a fresh site. Open their card, add a relative and choose **Record a date**. Give a source so that someone else can check the date. In **Members**, make a separate invitation for each relative. Readers can see family records and sources. Editors can also change the tree, undo edits and restore people. Keepers can manage members, erase people and move records between sites. Share each invitation privately.
 
@@ -105,7 +115,7 @@ For regular backups, open **Files** and choose **Download a copy**. Record the d
 
 Before upgrading, keep a tree copy in encrypted storage and record the revision with `git rev-parse HEAD`. Read the [changelog](../CHANGELOG.md). Run `git pull --ff-only`, repeat dependency installation and build. Reapply your settings to a fresh configuration copy, update `APP_VERSION`, deploy again and repeat the checks. Keep the Worker name, account, domain, jurisdiction and bindings stable. Rolling back code does not reverse database changes.
 
-Rehearse recovery on a separate installation with a distinct Worker name and hostname. Set up a keeper, restore the copy at `/import` before the first edit and compare people and earlier versions. Invite members again. Copies include history, so replace old copies after permanent erasure. If only passkeys were lost, set a new code on the existing site.
+Rehearse recovery on a separate installation with a distinct Worker name and hostname. Set up a keeper, restore the copy at `/import` before the first edit and compare people and earlier versions. Invite members again. Copies include history, so replace old copies after permanent erasure. If no keeper can sign in or issue a link, set a new setup code on the existing site.
 
 ## Limits to check before moving
 
