@@ -5,15 +5,17 @@ import { hashOf } from "./secrets";
 import type { accessOf } from "./auth";
 
 const sources = {
+  openListBy:
+    "Belarusian Open List: Belarusian titles about Soviet repression. Start with the surname in Belarusian. Title prefix only. Years and place filter locally. Cite the linked record. Text is CC BY-SA 3.0.",
   openList:
     "Open List: Soviet repression, including Belarus. Start with surname in Cyrillic. Title prefix only. Years and place narrow the returned titles and descriptions locally. Unknown years are retained. Cite the linked record. Text is CC BY-SA 3.0.",
 };
 const year = z.int().min(1).max(9999);
 const input = z.strictObject({
   sources: z
-    .array(z.enum(["openList"]))
+    .array(z.enum(["openList", "openListBy"]))
     .min(1)
-    .max(1),
+    .max(2),
   query: z.string().trim().min(2).max(120),
   yearFrom: year.optional(),
   yearTo: year.optional(),
@@ -76,8 +78,12 @@ async function read(url: URL) {
 }
 
 const strings = z.array(z.string()).max(50);
-async function openList(query: string, args: Search): Promise<Hit[]> {
-  const url = new URL("https://ru.openlist.wiki/api.php");
+async function openList(source: Source, query: string, args: Search): Promise<Hit[]> {
+  const url = new URL(
+    source === "openListBy"
+      ? "https://by.openlist.wiki/api.php"
+      : "https://ru.openlist.wiki/api.php",
+  );
   url.search = new URLSearchParams({
     action: "opensearch",
     format: "json",
@@ -108,7 +114,7 @@ async function openList(query: string, args: Search): Promise<Hit[]> {
     if (date && (+date < (args.yearFrom ?? 1) || +date > (args.yearTo ?? 9999))) return [];
     if (args.place && !(title + " " + snippet).toLowerCase().includes(args.place.toLowerCase()))
       return [];
-    return [{ title, snippet, date, place: "", source: "openList" as const, url: record.href }];
+    return [{ title, snippet, date, place: "", source, url: record.href }];
   });
 }
 
@@ -166,7 +172,7 @@ export function registerArchives(
               break;
             }
             try {
-              records = await openList(query, args);
+              records = await openList(source, query, args);
             } catch {
               errors.push({ source, error: "unavailable" });
               break;

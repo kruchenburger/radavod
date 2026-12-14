@@ -70,7 +70,7 @@ export class FamilyAccess extends DurableObject<Env> {
   exchangeResearch(input: Exchange, pair: Pair, now: number) {
     return this.ctx.storage.transactionSync(() => this.#research().exchange(input, pair, now));
   }
-  archive(token: string, source: "openList") {
+  archive(token: string, source: "openList" | "openListBy") {
     return this.ctx.storage.transactionSync(() =>
       this.#research().archive(token, source, Date.now()),
     );

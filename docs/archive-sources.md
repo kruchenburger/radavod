@@ -5,6 +5,7 @@ The keeper can turn archive searches off independently of tree access. Only `sea
 ## Open List
 
 - `openList` searches [Russian-language titles](https://ru.openlist.wiki/api.php?action=help&modules=opensearch) about Soviet repression, including people from Belarus. Send a surname first. The public MediaWiki endpoint is `GET https://ru.openlist.wiki/api.php?action=opensearch`. It accepts a prefix. A manual invented query returned a valid empty array of matches. The full-text module returned `search-text-disabled`.
+- `openListBy` searches [Belarusian titles](https://by.openlist.wiki/api.php?action=help&modules=opensearch) at `GET https://by.openlist.wiki/api.php?action=opensearch` with the same prefix, fields and local filters. An invented prefix returned HTTP 200 with no matches. [Terms](https://by.openlist.wiki/Адкрыты_спіс:Умовы_выкарыстання) require attribution and share-alike under CC BY-SA 3.0. No numeric service limit found. Each edition has its own family limit and audit entry.
 - The title sometimes includes a year in parentheses. The description can be empty. Link to the original page. No separate place field is available. The Worker filters each page locally, so an empty page can precede a match.
 - [Open List terms](https://ru.openlist.wiki/Открытый_список:Условия_использования) require attribution and share-alike for reused text under CC BY-SA 3.0. No numeric service limit found. Use the family limit above.
 

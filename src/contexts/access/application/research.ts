@@ -34,7 +34,7 @@ export function researchOver(store: AccessStore, grants: Grants) {
     return access ? { grant, access } : null;
   }
   return {
-    archive(token: string, source: "openList", now: number) {
+    archive(token: string, source: "openList" | "openListBy", now: number) {
       const session = current(token, now);
       if (!session?.access.archives) return "forbidden";
       const limits = accessOver(store);
