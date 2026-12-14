@@ -138,8 +138,10 @@ test.describe("a family from its first keeper", () => {
     await relative.reload();
     await expect(relative.getByText(/Лазовік/u).first()).toBeVisible();
     await expect(relative.locator('a[href^="/sample"]')).toHaveCount(0);
-    await late.goto(relative.url());
-    await expect(late).toHaveURL(/\/sign-in$/u);
+    const guest = await browser.newPage({ locale: "en" });
+    await guest.goto(relative.url());
+    await expect(guest).toHaveURL(/\/sign-in$/u);
+    await guest.close();
     await relative
       .getByRole("navigation", { name: "Views of the tree" })
       .getByRole("link", { name: "Pedigree" })
