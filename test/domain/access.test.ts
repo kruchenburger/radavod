@@ -524,7 +524,7 @@ describe("one more passkey", () => {
     ).toEqual(refused("passkey-required"));
   });
 
-  it("is never made by a browser a reader linked", () => {
+  it("needs no prior proof for the first passkey only", () => {
     const { access } = family();
     joined(access, "eve", "reader", device("eve-d"));
     expect(access.provers(member("eve"))).toEqual(refused("passkey-required"));
@@ -536,8 +536,12 @@ describe("one more passkey", () => {
     ).toEqual(refused("passkey-required"));
     expect(access.account(member("eve"))).toMatchObject({
       ok: true,
-      value: { canAddPasskey: false },
+      value: { canAddPasskey: true },
     });
+    expect(access.addPasskey(member("eve"), passkey("first"), start).ok).toBe(true);
+    expect(access.addPasskey(member("eve"), passkey("race"), start)).toEqual(
+      refused("passkey-required"),
+    );
   });
 
   it("counts on from nothing, and never back", () => {

@@ -95,7 +95,7 @@ export type Inspected = Invitation & { canLink: boolean; nameOptional: boolean }
 export type Account = {
   member: Omit<Member, "version">;
   credentials: Omit<Credential, "publicKey" | "counter">[];
-  /** Only a passkey of the account can prove it to add one more. */
+  /** A member may add a first passkey or prove an existing one to add another. */
   canAddPasskey: boolean;
 };
 
@@ -190,7 +190,7 @@ export interface Access {
     id: MemberId,
     credential: NewCredential,
     now: number,
-    proof: { credential: string; counter: number },
+    proof?: { credential: string; counter: number },
   ): Result<Change, AccessError>;
   revokeCredential(by: MemberId, id: string, now: number): Result<Change, AccessError>;
   changeRole(by: MemberId, id: MemberId, role: Role, now: number): Result<Change, AccessError>;
@@ -260,7 +260,7 @@ export function accessOver(store: AccessStore): Access {
         .credentialsOf(id)
         .filter((one) => isLive(one))
         .map(({ publicKey: _key, counter: _counter, ...credential }) => credential);
-      const canAddPasskey = provers(store, id).ok;
+      const canAddPasskey = true;
       return { ok: true, value: { member, credentials, canAddPasskey } };
     },
     roster(by) {

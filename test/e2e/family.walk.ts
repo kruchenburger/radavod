@@ -42,7 +42,7 @@ async function setup(context: BrowserContext) {
   await write(page, "setup.code", SETUP_CODE);
   await write(page, "setup.family", "Oaks");
   await write(page, "field.name", "Ann");
-  await enter(button(page, "passkey.create"));
+  await enter(button(page, "home.signIn"));
   await expect(page).toHaveURL(/\/family$/u);
   await expect(page.locator("html")).toHaveAttribute("lang", language);
   return page;
@@ -53,6 +53,7 @@ async function invite(keeper: Page, context: BrowserContext, editor: boolean) {
   await keeper.keyboard.press("Home");
   if (editor) await keeper.keyboard.press("ArrowDown");
   await expect(role).toHaveValue(editor ? "editor" : "reader");
+  await write(keeper, "invite.name", editor ? "Eve" : "Bud");
   await enter(button(keeper, "invite.create"));
   const field = keeper.getByRole("textbox", { name: label("invite.link"), exact: true });
   await reach(field);
@@ -60,8 +61,6 @@ async function invite(keeper: Page, context: BrowserContext, editor: boolean) {
   expect(url).toMatch(/\/join#[a-zA-Z0-9_-]{43}$/u);
   const page = await withAuthenticator(context);
   await page.goto(url);
-  await write(page, "field.name", editor ? "Eve" : "Bud");
-  await enter(button(page, "passkey.create"));
   await expect(page).toHaveURL(/\/family$/u);
   return page;
 }

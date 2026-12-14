@@ -102,18 +102,19 @@ export function countsOn(credential: Credential, counter: number): boolean {
 
 export type StaleCounter = { code: "stale-counter" };
 
-/**
- * One more passkey for one's own account, proven by a passkey of the same account just now: a session
- * alone, or a linked browser, does not make a passkey that outlives it.
- */
+/** Only the first passkey can be added without an existing one. Recheck at write time. */
 export function addPasskey(
   reader: AccessReader,
   id: MemberId,
   credential: NewCredential,
   now: number,
-  proof: { credential: string; counter: number },
+  proof?: { credential: string; counter: number },
 ): Result<Change, CredentialError | Forbidden | PasskeyRequired | StaleCounter> {
   const allowed = provers(reader, id);
+  if (!proof)
+    return !allowed.ok && credential.kind === "passkey"
+      ? addCredential(reader, id, credential, now)
+      : passkeyRequired;
   if (!allowed.ok) return allowed;
   const by = reader.credential(proof.credential);
   if (by === null || !allowed.value.includes(by.id) || credential.kind !== "passkey") {

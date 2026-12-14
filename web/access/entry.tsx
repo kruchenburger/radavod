@@ -1,7 +1,7 @@
 import { Button, TextInput, Title } from "@mantine/core";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
-import type { InvitationAnswer, SessionAnswer } from "../../src/shared/access";
+import type { SessionAnswer } from "../../src/shared/access";
 import { useArrival } from "../app/arrival";
 import { Halves } from "../app/halves";
 import { useLanguage } from "../app/language";
@@ -10,15 +10,13 @@ import {
   type Answer,
   call,
   canUsePasskeys,
-  makePasskey,
   type Refusal,
   secretOfLink,
   sessionQuery,
   signInWithPasskey,
 } from "./api";
 import classes from "./entry.module.css";
-import { asRefusal, textOf } from "./errors";
-import { nameOf } from "./nickname";
+import { textOf } from "./errors";
 
 /** Where a member goes once signed in. */
 const home = "/family";
@@ -29,25 +27,23 @@ export function Setup() {
   const [code, setCode] = useState("");
   const [family, setFamily] = useState("");
   const [name, setName] = useState("");
-  const [label, setLabel] = useState("");
   const signed = useSignedIn();
   return (
     <Halves family={family.trim() || null}>
       <Heading>{t("setup.title")}</Heading>
       <p className={classes.about}>{t("setup.about")}</p>
       <Form
-        submit={t("passkey.create")}
+        submit={t("home.signIn")}
         onSubmit={() =>
-          makePasskey<SessionAnswer>(
-            "/api/setup/options",
-            "/api/setup/verify",
-            { code, family: family.trim(), name: name.trim() },
-            label.trim(),
-          )
+          call<SessionAnswer>("POST", "/api/setup", {
+            code,
+            family: family.trim(),
+            name: name.trim(),
+          })
         }
         onDone={signed}
         isReady={code !== "" && family.trim() !== "" && name.trim() !== ""}
-        working={t("passkey.working")}
+        working={t("join.checkingSetup")}
       >
         <TextInput
           label={t("setup.code")}
@@ -66,123 +62,54 @@ export function Setup() {
           required
         />
         <NameInput value={name} onChange={setName} />
-        <LabelInput value={label} onChange={setLabel} />
       </Form>
-      <p className={classes.note}>{t("passkey.about")}</p>
     </Halves>
   );
 }
 
-/** A link from a keeper: who it is for, a passkey, or for a reader this browser. */
+/** Read the fragment once, even when React repeats effects during development. */
 export function Join() {
   const { t } = useLanguage();
-  const [secret] = useState(() => secretOfLink(window.location.hash));
-  const invitation = useQuery({
-    queryKey: ["invitation", secret],
-    enabled: secret !== null,
-    retry: false,
-    // Coming back from a messenger or the passkey window does not ask again, nor lose the form.
-    refetchOnWindowFocus: false,
-    staleTime: Infinity,
-    queryFn: async () => {
-      const answer = await call<InvitationAnswer>("POST", "/api/invitation", { secret });
-      if (!answer.ok) throw answer.error;
-      return answer.value;
-    },
-  });
-  if (secret === null) return <Notice text={t("join.empty")} />;
-  if (invitation.isPending) return <Notice text={t("join.checking")} isWaiting />;
-  if (invitation.isError) return <Notice text={textOf(t, asRefusal(invitation.error))} />;
-  return <Invitation secret={secret} invitation={invitation.data} />;
-}
-
-function Invitation({ secret, invitation }: { secret: string; invitation: InvitationAnswer }) {
-  const { t } = useLanguage();
-  // The name the keeper wrote stands in the field; whoever joins may change it.
-  const [name, setName] = useState(invitation.name ?? "");
-  const [label, setLabel] = useState("");
-  const [passkeyLabel, setPasskeyLabel] = useState("");
   const signed = useSignedIn();
-  const isNew = invitation.kind === "join";
-  // The server says whether a name may stay unwritten; the field only says what stands then.
-  const isOptional = invitation.nameOptional;
-  const written = name.trim();
-  const named = isNew && written !== "" ? { name: written } : {};
-  const isReady = isOptional || written !== "";
-  const nameInput = (
-    <NameInput
-      value={name}
-      onChange={setName}
-      isOptional={isOptional}
-      {...hintOf(t, invitation, name.trim() === "")}
-    />
-  );
-  // A messenger's own browser often says it can and then cannot: it goes to a real one.
-  const hasPasskeys = canUsePasskeys() && !isInApp();
-  const canBind = invitation.canLink;
-  return (
-    <Halves family={invitation.family}>
-      <Heading>
-        {isNew && invitation.family !== null
-          ? t("join.family", { family: invitation.family })
-          : (invitation.family ?? t("app.name"))}
-      </Heading>
-      <p className={classes.about}>
-        {isNew ? t(`join.as.${invitation.role}`) : t("join.recovery")}
-      </p>
-      {isNew && <p className={classes.note}>{t(`role.${invitation.role}.about`)}</p>}
-      {hasPasskeys ? (
+  const [secret] = useState(() => secretOfLink(window.location.hash));
+  const started = useRef(false);
+  const [name, setName] = useState("");
+  const [error, setError] = useState<Refusal | null>(null);
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    window.history.replaceState(window.history.state, "", window.location.pathname);
+    if (secret === null) return;
+    void call<SessionAnswer>("POST", "/api/device/bind", { secret, label: "" }).then((answer) => {
+      if (answer.ok) signed(answer.value);
+      else setError(answer.error);
+    });
+  }, [secret, signed]);
+  if (secret === null) return <Notice text={t("join.empty")} />;
+  // Old invitations made before nicknames may still need a name.
+  if (error?.code === "bad-request")
+    return (
+      <Halves>
+        <Heading>{t("signIn.title")}</Heading>
         <Form
-          submit={t("passkey.create")}
-          onSubmit={() =>
-            makePasskey<SessionAnswer>(
-              "/api/passkey/register/options",
-              "/api/passkey/register/verify",
-              { secret, ...named },
-              passkeyLabel.trim(),
-            )
-          }
+          submit={t("home.signIn")}
+          working={t("join.checking")}
+          isReady={name.trim() !== ""}
           onDone={signed}
-          isReady={isReady}
-          working={t("passkey.working")}
+          onSubmit={() =>
+            call<SessionAnswer>("POST", "/api/device/bind", {
+              secret,
+              label: "",
+              name: name.trim(),
+            })
+          }
         >
-          {isNew && nameInput}
-          <LabelInput value={passkeyLabel} onChange={setPasskeyLabel} />
+          <NameInput value={name} onChange={setName} />
         </Form>
-      ) : (
-        <NoPasskeys text={t(isInApp() ? "passkey.inApp" : "passkey.noBrowser")} />
-      )}
-      {hasPasskeys && <p className={classes.note}>{t("passkey.about")}</p>}
-      {canBind && (
-        <section className={classes.other}>
-          <p>{t("join.device")}</p>
-          <Form
-            submit={t("join.bind")}
-            variant="outline"
-            onSubmit={() =>
-              call<SessionAnswer>("POST", "/api/device/bind", {
-                secret,
-                label: label.trim(),
-                ...named,
-              })
-            }
-            onDone={signed}
-            isReady={isReady}
-            working={t("join.binding")}
-          >
-            {!hasPasskeys && isNew && nameInput}
-            <TextInput
-              label={t("join.deviceLabel")}
-              description={t("join.deviceHint")}
-              value={label}
-              onChange={(event) => setLabel(event.currentTarget.value)}
-              maxLength={100}
-            />
-          </Form>
-        </section>
-      )}
-    </Halves>
-  );
+      </Halves>
+    );
+  if (error) return <Notice text={textOf(t, error)} />;
+  return <Notice text={t("join.checking")} isWaiting />;
 }
 
 /**
@@ -231,7 +158,7 @@ export function SignIn({ onSigned }: { onSigned?: (session: SessionAnswer) => vo
   return (
     <Halves>
       <Heading>{t("signIn.title")}</Heading>
-      <p className={classes.about}>{t("signIn.about")}</p>
+      <p className={classes.about}>{t(onSigned ? "signIn.proof" : "signIn.about")}</p>
       {canUsePasskeys() && !isInApp() ? (
         <Form
           submit={t("signIn.button")}
@@ -241,10 +168,8 @@ export function SignIn({ onSigned }: { onSigned?: (session: SessionAnswer) => vo
           working={t("passkey.working")}
         />
       ) : (
-        <NoPasskeys text={t(isInApp() ? "passkey.inApp" : "signIn.noBrowser")} />
+        onSigned && <NoPasskeys text={t(isInApp() ? "passkey.inApp" : "signIn.noBrowser")} />
       )}
-      <p className={classes.note}>{t("signIn.lost")}</p>
-      <p className={classes.note}>{t("signIn.none")}</p>
       {!onSigned && (
         <p className={classes.note}>
           {t("signIn.installing")} <Link href="/setup">{t("signIn.setup")}</Link>
@@ -258,6 +183,7 @@ export function SignIn({ onSigned }: { onSigned?: (session: SessionAnswer) => vo
 function useSignedIn() {
   const client = useQueryClient();
   return (session: SessionAnswer) => {
+    client.clear();
     client.setQueryData(sessionQuery.queryKey, session);
     go(home, "replace");
   };
@@ -315,19 +241,6 @@ function Form<T>({
       )}
     </form>
   );
-}
-
-/** Where the name in the field comes from, or what an empty field leaves: the nickname. */
-function hintOf(
-  t: ReturnType<typeof useLanguage>["t"],
-  { name, nickname }: InvitationAnswer,
-  isEmpty: boolean,
-): { hint?: string } {
-  if (name !== null && name !== "") {
-    return { hint: isEmpty ? t("join.keeperNameEmpty", { name }) : t("join.keeperName") };
-  }
-  const called = nickname === null ? "" : nameOf(t, { name: "", nickname });
-  return called === "" ? {} : { hint: t("join.nickname", { nickname: called }) };
 }
 
 /** The name one goes by. It may stay empty only where a link already has a name or a nickname. */

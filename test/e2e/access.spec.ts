@@ -50,7 +50,7 @@ test.describe("a family from its first keeper", () => {
     await keeper.getByRole("textbox", { name: /Setup code/u }).fill(SETUP_CODE);
     await keeper.getByRole("textbox", { name: /Family name/u }).fill("Oaks");
     await keeper.getByRole("textbox", { name: /Your name/u }).fill("Ann");
-    await keeper.getByRole("button", { name: "Create a passkey" }).click();
+    await keeper.getByRole("button", { name: "Sign in" }).click();
     await expect(keeper).toHaveURL(/\/family$/u);
     await expect(keeper.getByRole("link", { name: "Oaks" })).toBeVisible();
     await expectAccessible(keeper);
@@ -60,6 +60,7 @@ test.describe("a family from its first keeper", () => {
     await expectAccessible(keeper);
     await keeper.getByRole("link", { name: "Members" }).click();
     await keeper.getByRole("combobox", { name: "Role" }).last().selectOption("editor");
+    await keeper.getByRole("textbox", { name: /Who you\x27re inviting/u }).fill("Eve");
     await keeper.getByRole("button", { name: "Create an invitation" }).click();
     const link = await keeper.getByRole("textbox", { name: "Link" }).inputValue();
     expect(link).toMatch(/\/join#[A-Za-z0-9_-]{43}$/u);
@@ -67,13 +68,6 @@ test.describe("a family from its first keeper", () => {
     const relativeContext = await browser.newContext({ baseURL: baseURL ?? "", locale: "en" });
     const relative = await withAuthenticator(relativeContext);
     await relative.goto(link);
-    await expect(
-      relative.getByRole("heading", { level: 1, name: "An invitation to the Oaks family" }),
-    ).toBeVisible();
-    await expect(relative.getByText("You're invited as an editor.")).toBeVisible();
-    await expectAccessible(relative);
-    await relative.getByRole("textbox", { name: /Your name/u }).fill("Eve");
-    await relative.getByRole("button", { name: "Create a passkey" }).click();
     await expect(relative).toHaveURL(/\/family$/u);
     await expect(relative.getByText("Eve")).toBeVisible();
 
@@ -91,6 +85,8 @@ test.describe("a family from its first keeper", () => {
 
     await relative.getByRole("link", { name: "Account" }).click();
     await expectAccessible(relative);
+    await relative.getByRole("button", { name: "Add a passkey" }).click();
+    await expect(relative.getByText("Passkey added")).toBeVisible();
     await relative.getByRole("button", { name: "Sign out" }).click();
     await expect(relative).toHaveURL(/\/$/u);
     await relative.goto("/sign-in");

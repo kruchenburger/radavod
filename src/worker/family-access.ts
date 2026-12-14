@@ -212,7 +212,7 @@ export class FamilyAccess extends DurableObject<Env> {
     id: MemberId,
     credential: NewCredential,
     now: number,
-    proof: { credential: string; counter: number },
+    proof?: { credential: string; counter: number },
   ): Promise<Done> {
     return this.#change({}, (access) => access.addPasskey(id, credential, now, proof));
   }

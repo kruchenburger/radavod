@@ -127,14 +127,13 @@ export function memberRoutes(app: Hono<Api>): void {
   });
 
   // One more passkey for one's own account, made the way the first one was.
-  // A passkey of the account signs first: a linked browser or a stolen session makes no passkey.
+  // Ask for proof when the account already has a passkey.
   app.post("/api/passkey/add/options", allow("own-account"), async (c) => {
     const access = accessOf(c);
     const { member: id } = c.get("signed");
     const account = await access.account(id);
     if (!account.ok) return refused(c, account.error);
     const passkeys = await access.provers(id);
-    if (!passkeys.ok) return refused(c, passkeys.error);
     const { name, nickname } = account.value.member;
     const member = { id, name, nickname };
     return registration(
@@ -142,7 +141,7 @@ export function memberRoutes(app: Hono<Api>): void {
       null,
       member,
       (hash, challenge) => ({ hash, challenge, purpose: "add", member }),
-      passkeys.value,
+      passkeys.ok ? passkeys.value : undefined,
     );
   });
 
@@ -156,12 +155,15 @@ export function memberRoutes(app: Hono<Api>): void {
       return badRequest(c);
     }
     const access = accessOf(c);
-    const by = await access.credential(input.proof.id);
-    const counter = by === null ? null : await signedBy(c, step.value.challenge, input.proof, by);
-    if (by === null || counter === null) return c.json({ error: "sign-in-refused" }, 401);
+    let proof;
+    if (input.proof) {
+      const by = await access.credential(input.proof.id);
+      const counter = by === null ? null : await signedBy(c, step.value.challenge, input.proof, by);
+      if (by === null || counter === null) return c.json({ error: "sign-in-refused" }, 401);
+      proof = { credential: by.id, counter };
+    }
     const passkey = await madePasskey(c, step.value.challenge, input.response, input.label ?? "");
     if (passkey === null) return c.json({ error: "passkey-refused" }, 400);
-    const proof = { credential: by.id, counter };
     const done = await access.addPasskey(step.value.member.id, passkey, Date.now(), proof);
     if (done.ok) return c.body(null, 201);
     // A count that went back is a refused proof, as at sign-in.
