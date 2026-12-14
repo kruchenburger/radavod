@@ -9,7 +9,7 @@ import { call, canUsePasskeys, makePasskey, type Refusal, sessionQuery } from ".
 import { isInApp, LabelInput, NameInput } from "./entry";
 import { asRefusal } from "./errors";
 import { SignedIn } from "./frame";
-import { Confirm, CredentialLine, Problem, Section, Title } from "./members";
+import { Confirm, CredentialLine, SignInLink, Problem, Section, Title } from "./members";
 import { read } from "./session";
 import classes from "./members.module.css";
 import { nameOf } from "./nickname";
@@ -52,6 +52,7 @@ function Details({ account, session }: { account: AccountAnswer; session: Sessio
       {member.nickname !== null && <Rename onDone={setRenamed} />}
       {renamed !== null && <p role="status">{t("account.renamed", { name: renamed })}</p>}
       <Section title={t("account.credentials")}>
+        <SignInLink />
         <ul className={classes.credentials}>
           {credentials.map((credential) => (
             <CredentialLine

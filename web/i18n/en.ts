@@ -276,6 +276,15 @@ export const en = {
   "passkey.inApp":
     "You can't create a passkey inside a messenger. Open the link in your browser: use “Open in browser” in the menu, or copy it.",
   "passkey.working": "Confirm on your phone or computer",
+  "link.signIn": "Sign-in link",
+  "link.qr": "Sign-in QR code",
+  "link.self":
+    "Open this link or scan the QR code on your other device. It works once until {date}. Keep it private.",
+  "link.send": "Send this link only to this member. It works once until {date}.",
+  "link.hide": "Hide link",
+  "link.until": "{name} can sign in once until {date}",
+  "link.used": "{name} signed in by link on {date}",
+  "link.withdrawn": "Sign-in link withdrawn",
   "link.copy": "Copy the link",
   "link.copied": "Link copied",
   "field.name": "Your name",

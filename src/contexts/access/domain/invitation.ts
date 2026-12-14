@@ -28,8 +28,8 @@ export type Invitation = {
   by: MemberId;
   expiresAt: number;
   spentAt: number | null;
-  kind: "join" | "recovery";
-  /** Whose account a recovery is for. */
+  kind: "join" | "recovery" | "sign-in";
+  /** The existing account this link opens. */
   member: MemberId | null;
   /** What the keeper called whom they invite, if they did: shown when the link is opened. */
   name: string | null;
@@ -143,18 +143,21 @@ export function invite(
   return { ok: true, value: writes("invitation", id, null, invitation) };
 }
 
-/**
- * A link back into the account of a member whose devices are lost. The old credentials and sessions of
- * that member go at once: whoever holds the lost device is out.
- */
-export function recover(
+export type MemberLink = { id: string; hash: string; member: MemberId; now: number };
+
+/** A recovery also ends old sessions and revokes credentials and outstanding links. */
+export function memberLink(
   reader: AccessReader,
   by: MemberId,
-  input: { id: string; hash: string; member: MemberId; now: number },
+  input: MemberLink,
+  kind: "sign-in" | "recovery",
+  days?: number,
 ): Result<Change, Forbidden | Missing | Duplicate> {
-  const keeper = allowed(reader, by, "manage-members");
-  if (!keeper.ok) return keeper;
   const { id, hash, member: whose, now } = input;
+  const issuer = allowed(reader, by, linkRight(kind, by, whose));
+  if (!issuer.ok) return issuer;
+  const duration =
+    days !== undefined && Number.isInteger(days) && days >= 1 && days <= 30 ? days : 7;
   const member = reader.member(whose);
   if (!isLive(member)) return missing(whose);
   if (reader.invitation(id) !== null || reader.invitationByHash(hash) !== null) return duplicate;
@@ -164,9 +167,9 @@ export function recover(
     role: member.role,
     person: member.person,
     by,
-    expiresAt: now + lifetimes.recovery,
+    expiresAt: now + (kind === "recovery" ? lifetimes.recovery : duration * day),
     spentAt: null,
-    kind: "recovery",
+    kind,
     member: whose,
     name: null,
     nickname: null,
@@ -174,9 +177,9 @@ export function recover(
   return {
     ok: true,
     value: [
-      ...withoutRecoveries(reader, whose),
+      ...(kind === "recovery" ? withoutPendingLinks(reader, whose) : []),
       ...writes("invitation", id, null, invitation),
-      ...signedOut(reader, whose, now),
+      ...(kind === "recovery" ? signedOut(reader, whose, now) : []),
     ],
   };
 }
@@ -209,11 +212,15 @@ export function redeem(
   const fresh = input.member ?? { id: "" as MemberId, name: undefined };
   const member = newcomerOf(reader, invitation, fresh);
   if (member === null) return missing(invitation.member ?? "member");
-  if (invitation.kind === "recovery") {
+  if (invitation.kind !== "join") {
+    if (invitation.kind === "sign-in" && credential.kind !== "device") return missing("invitation");
     const role = reader.member(member.id)?.role ?? invitation.role;
     const added = credentialFor(reader, { id: member.id, role }, credential, now);
     if (!added.ok) return added;
-    const others = withoutRecoveries(reader, member.id).filter(({ id }) => id !== invitation.id);
+    const others =
+      invitation.kind === "recovery"
+        ? withoutPendingLinks(reader, member.id).filter(({ id }) => id !== invitation.id)
+        : [];
     const change = [...spent, ...others, ...added.value];
     return { ok: true, value: { change, member: member.id } };
   }
@@ -221,6 +228,10 @@ export function redeem(
   const made = joined(reader, { ...member, role, person }, credential, now);
   if (!made.ok) return made;
   return { ok: true, value: { change: [...spent, ...made.value], member: member.id } };
+}
+
+function linkRight(kind: Invitation["kind"], by: MemberId, member: MemberId | null) {
+  return kind === "sign-in" && by === member ? "own-account" : "manage-members";
 }
 
 /** An invitation that still lets somebody in: not spent, not over, and of a giver who still may. */
@@ -234,13 +245,16 @@ export function liveInvitation(
   if (invitation.spentAt !== null) return { ok: false, error: { code: "spent" } };
   if (now >= invitation.expiresAt) return { ok: false, error: { code: "expired" } };
   // A link is worth what its giver may still do: one lowered or revoked since gives nothing.
-  if (!allowed(reader, invitation.by, "manage-members").ok) return missing("invitation");
+  if (
+    !allowed(reader, invitation.by, linkRight(invitation.kind, invitation.by, invitation.member)).ok
+  )
+    return missing("invitation");
   return { ok: true, value: invitation };
 }
 
-/** Recovery links of a member not yet spent go: only the last one given, or used, counts. */
-function withoutRecoveries(reader: AccessReader, member: MemberId): Change {
-  return reader.recoveriesOf(member).flatMap((one) => writes("invitation", one.id, one, null));
+/** Recovery cancels every outstanding link into the same account. */
+function withoutPendingLinks(reader: AccessReader, member: MemberId): Change {
+  return reader.pendingLinksOf(member).flatMap((one) => writes("invitation", one.id, one, null));
 }
 
 function joined(

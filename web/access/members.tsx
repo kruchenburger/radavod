@@ -1,6 +1,8 @@
+import { QRCodeSVG } from "qrcode.react";
+import { tokens } from "../app/tokens";
 import { Button, NativeSelect, TextInput } from "@mantine/core";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import {
   type AccountAnswer,
   type LinkAnswer,
@@ -206,6 +208,7 @@ function MemberActions({ member }: { member: Member }) {
           {t("members.changeRole")}
         </Button>
       </div>
+      <SignInLink member={member.id} />
       {asked === null && (
         <div className={classes.buttons}>
           <Button variant="outline" size="md" onClick={() => setAsked("recovery")}>
@@ -329,15 +332,60 @@ function Invite() {
   );
 }
 
+export function SignInLink({ member }: { member?: string }) {
+  const { t, locale } = useLanguage();
+  const client = useQueryClient();
+  const [link, setLink] = useState<LinkAnswer | null>(null);
+  const [error, setError] = useState<Refusal | null>(null);
+  const [busy, setBusy] = useState(false);
+  const issue = async () => {
+    setBusy(true);
+    setError(null);
+    const path =
+      member === undefined
+        ? "/api/account/sign-in-link"
+        : "/api/members/" + encodeURIComponent(member) + "/sign-in-link";
+    const answer = await call<LinkAnswer>("POST", path);
+    setBusy(false);
+    if (!answer.ok) return setError(answer.error);
+    setLink(answer.value);
+    await client.invalidateQueries({ queryKey: rosterKey });
+  };
+  return (
+    <div className={classes.add}>
+      {link === null ? (
+        <Button variant="outline" size="md" loading={busy} onClick={() => void issue()}>
+          {t("link.signIn")}
+        </Button>
+      ) : (
+        <>
+          <GivenLink
+            link={link}
+            text={t(member === undefined ? "link.self" : "link.send", {
+              date: dateOf(locale, link.expiresAt),
+            })}
+          />
+          <Button variant="outline" size="md" onClick={() => setLink(null)}>
+            {t("link.hide")}
+          </Button>
+        </>
+      )}
+      {error !== null && <Problem refusal={error} />}
+    </div>
+  );
+}
+
 /** A link shown once, in a field to copy, and a button that copies it where the browser lets it. */
 function GivenLink({ link, text }: { link: LinkAnswer; text: string }) {
   const { t } = useLanguage();
   const [isCopied, setCopied] = useState(false);
   const href = linkOf(link.secret);
+  const field = useRef<HTMLInputElement>(null);
   return (
     <div className={classes.link}>
       <p>{text}</p>
       <TextInput
+        ref={field}
         label={t("invite.link")}
         value={href}
         readOnly
@@ -347,14 +395,26 @@ function GivenLink({ link, text }: { link: LinkAnswer; text: string }) {
         variant="outline"
         size="md"
         onClick={() =>
-          void navigator.clipboard.writeText(href).then(
+          void (navigator.clipboard?.writeText(href) ?? Promise.reject(new Error("none"))).then(
             () => setCopied(true),
-            () => setCopied(false),
+            () => {
+              setCopied(false);
+              field.current?.select();
+            },
           )
         }
       >
         {t("link.copy")}
       </Button>
+      <QRCodeSVG
+        value={href}
+        size={180}
+        marginSize={4}
+        fgColor={tokens.light.ink}
+        bgColor={tokens.light.paper}
+        role="img"
+        aria-label={t("link.qr")}
+      />
       {isCopied && <p role="status">{t("link.copied")}</p>}
     </div>
   );
@@ -376,7 +436,15 @@ function Invitations({
     setAsked(null);
     const answer = await call("DELETE", `/api/members/invitations/${encodeURIComponent(id)}`);
     if (!answer.ok) return setRefusal(answer.error);
-    setDone(t(kind === "recovery" ? "invite.recoveryWithdrawn" : "invite.withdrawn"));
+    setDone(
+      t(
+        kind === "sign-in"
+          ? "link.withdrawn"
+          : kind === "recovery"
+            ? "invite.recoveryWithdrawn"
+            : "invite.withdrawn",
+      ),
+    );
     await client.invalidateQueries({ queryKey: rosterKey });
   };
   const sorted = invitations.toSorted((a, b) => b.expiresAt - a.expiresAt);
@@ -420,6 +488,10 @@ function invitationText(
 ): string {
   const role = t(`role.${one.role}`);
   const name = whoIs(one.member);
+  if (one.kind === "sign-in")
+    return one.spentAt === null
+      ? t("link.until", { name, date: dateOf(locale, one.expiresAt) })
+      : t("link.used", { name, date: dateOf(locale, one.spentAt) });
   if (one.kind === "recovery") {
     return one.spentAt === null
       ? t("invite.recoveryFor", { name, date: dateOf(locale, one.expiresAt) })

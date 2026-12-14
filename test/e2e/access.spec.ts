@@ -85,6 +85,15 @@ test.describe("a family from its first keeper", () => {
 
     await relative.getByRole("link", { name: "Account" }).click();
     await expectAccessible(relative);
+    await relative.getByRole("button", { name: "Sign-in link" }).click();
+    const anotherLink = await relative
+      .getByRole("textbox", { name: "Link", exact: true })
+      .inputValue();
+    await expect(relative.getByRole("img", { name: "Sign-in QR code" })).toBeVisible();
+    await late.goto("/sign-in");
+    await late.goto(anotherLink);
+    await expect(late).toHaveURL(/\/family$/u);
+    await expect(late.getByText("Eve", { exact: true })).toBeVisible();
     await relative.getByRole("button", { name: "Add a passkey" }).click();
     await expect(relative.getByText("Passkey added")).toBeVisible();
     await relative.getByRole("button", { name: "Sign out" }).click();
@@ -129,8 +138,10 @@ test.describe("a family from its first keeper", () => {
     await relative.reload();
     await expect(relative.getByText(/Лазовік/u).first()).toBeVisible();
     await expect(relative.locator('a[href^="/sample"]')).toHaveCount(0);
-    await late.goto(relative.url());
-    await expect(late).toHaveURL(/\/sign-in$/u);
+    const guest = await browser.newPage({ locale: "en" });
+    await guest.goto(relative.url());
+    await expect(guest).toHaveURL(/\/sign-in$/u);
+    await guest.close();
     await relative
       .getByRole("navigation", { name: "Views of the tree" })
       .getByRole("link", { name: "Pedigree" })

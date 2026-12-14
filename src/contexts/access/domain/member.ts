@@ -52,8 +52,8 @@ export interface AccessReader {
   invitationByHash(hash: string): Invitation | null;
   /** Every invitation that is kept: a family gives few. */
   invitations(): Invitation[];
-  /** The recovery links of a member that are not spent. */
-  recoveriesOf(member: MemberId): Invitation[];
+  /** The sign-in and recovery links of a member that are not spent. */
+  pendingLinksOf(member: MemberId): Invitation[];
   /** Whether a person was erased from the tree: nobody is tied to them again. */
   isErased(person: PersonId): boolean;
   /** Whether a setup code, by its hash, ever let a keeper in. */
@@ -155,6 +155,14 @@ export function changeRole(
   return { ok: true, value: writes("member", id, member, { ...member, role }) };
 }
 
+/** A disabled or deleted account can neither grant nor receive access. */
+function outstanding(reader: AccessReader, id: MemberId): Change {
+  return reader
+    .invitations()
+    .filter((one) => one.spentAt === null && (one.member === id || one.by === id))
+    .flatMap((one) => writes("invitation", one.id, one, null));
+}
+
 /** Takes a member's sign-in away. The member stays, so the journal still knows who wrote. */
 export function revokeMember(
   reader: AccessReader,
@@ -170,6 +178,7 @@ export function revokeMember(
     ok: true,
     value: [
       ...writes("member", id, member, { ...member, revokedAt: now }),
+      ...outstanding(reader, id),
       ...signedOut(reader, id, now),
     ],
   };
@@ -201,6 +210,7 @@ export function deleteAccount(reader: AccessReader, id: MemberId): Result<Change
   return {
     ok: true,
     value: [
+      ...outstanding(reader, id),
       ...reader.sessionsOf(id).flatMap((one) => writes("session", one.hash, one, null)),
       ...reader.credentialsOf(id).flatMap((one) => writes("credential", one.id, one, null)),
       ...writes("member", id, member.value, null),

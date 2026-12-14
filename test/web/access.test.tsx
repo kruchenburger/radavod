@@ -300,6 +300,32 @@ describe("the members", () => {
     invitations: [],
   };
 
+  it("shows a sign-in link and local QR code for the selected member", async () => {
+    serve({
+      "GET /api/session": { body: ann },
+      "GET /api/members": { body: roster },
+      "GET /api/members/log": { body: { log: [] } },
+      "POST /api/members/member_Gran111111111111111111/sign-in-link": {
+        status: 201,
+        body: { id: "i", secret, expiresAt: 1800000000000 },
+      },
+    });
+    open("/family");
+    const gran = await screen.findByText("Gran");
+    fireEvent.click(within(gran.closest("li")!).getByRole("button", { name: "Ссылка для входа" }));
+    expect(
+      (await screen.findByRole("textbox", { name: "Ссылка" })) as HTMLInputElement,
+    ).toHaveProperty("value", window.location.origin + "/join#" + secret);
+    expect(screen.getByRole("img", { name: "QR-код для входа" }).tagName).toBe("svg");
+    const field = screen.getByRole("textbox", { name: "Ссылка" }) as HTMLInputElement;
+    const select = vi.spyOn(field, "select");
+    press("Скопировать ссылку");
+    await waitFor(() => expect(select).toHaveBeenCalled());
+    press("Скрыть ссылку");
+    expect(screen.queryByRole("img", { name: "QR-код для входа" })).toBeNull();
+    expect(screen.queryByRole("textbox", { name: "Ссылка" })).toBeNull();
+  });
+
   it("give a keeper a link to send once, and say the cost of turning sign-in off", async () => {
     serve({
       "GET /api/session": { body: ann },

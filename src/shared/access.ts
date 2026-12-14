@@ -106,7 +106,7 @@ export const sessionAnswer = z.strictObject({
 
 /** What an invitation is, and nothing more. */
 export const invitationAnswer = z.strictObject({
-  kind: z.enum(["join", "recovery"]),
+  kind: z.enum(["join", "recovery", "sign-in"]),
   role: roleSchema,
   family: z.string().nullable(),
   /** What the keeper called whom they invite, to write in the field of the name. */
@@ -168,7 +168,7 @@ export const rosterAnswer = z.strictObject({
         by: memberIdSchema,
         expiresAt: z.int(),
         spentAt: z.int().nullable(),
-        kind: z.enum(["join", "recovery"]),
+        kind: z.enum(["join", "recovery", "sign-in"]),
         member: memberIdSchema.nullable(),
         name: z.string().nullable(),
         nickname: nicknameSchema.nullable(),

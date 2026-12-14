@@ -122,7 +122,7 @@ const invitationSchema = z.strictObject({
   by: memberIdSchema,
   expiresAt: time,
   spentAt: time.nullable(),
-  kind: z.enum(["join", "recovery"]),
+  kind: z.enum(["join", "recovery", "sign-in"]),
   member: memberIdSchema.nullable(),
   name: z.string().nullable().default(null),
   nickname: nicknameRow,
@@ -264,10 +264,8 @@ export function sqliteAccess(sql: SqlStorage): AccessStore {
       return found;
     },
     invitations,
-    recoveriesOf: (member) =>
-      invitations().filter(
-        (one) => one.kind === "recovery" && one.member === member && one.spentAt === null,
-      ),
+    pendingLinksOf: (member) =>
+      invitations().filter((one) => one.member === member && one.spentAt === null),
     isCodeUsed: (hash) =>
       sql.exec("SELECT 1 FROM access_setup WHERE hash = ?", hash).toArray().length > 0,
     isErased: (person) =>

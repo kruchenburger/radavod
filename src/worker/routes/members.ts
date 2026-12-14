@@ -97,6 +97,21 @@ export function memberRoutes(app: Hono<Api>): void {
     return done.ok ? c.body(null, 204) : refused(c, done.error);
   });
 
+  const signInLink = (c: ApiContext, member: MemberId) =>
+    linkOf(c, (id, hash, now) =>
+      accessOf(c).signInLink(
+        c.get("signed").member,
+        { id, hash, now, member },
+        Number(c.env.SIGN_IN_LINK_DAYS),
+      ),
+    );
+  app.post("/api/members/:id/sign-in-link", allow("manage-members"), (c) =>
+    signInLink(c, c.req.param("id") as MemberId),
+  );
+  app.post("/api/account/sign-in-link", allow("own-account"), (c) =>
+    signInLink(c, c.get("signed").member),
+  );
+
   // A link back into an account whose devices are lost; its old sign-ins end at once.
   app.post("/api/members/:id/recovery", allow("manage-members"), async (c) => {
     const member = c.req.param("id") as MemberId;
