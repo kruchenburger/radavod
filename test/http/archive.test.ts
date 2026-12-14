@@ -91,3 +91,29 @@ it("shares the source budget across tokens and deduplicates spelling results", a
   expect(JSON.stringify(await query({ page: 2 }))).toContain("rate-limited");
   expect(fetcher).toHaveBeenCalledTimes(4);
 });
+
+it("keeps Belarusian Open List requests, links and audit entries separate", async () => {
+  const fetcher = vi.fn(async (_url: URL) =>
+    Response.json([
+      "Жужжэў",
+      ["Жужжэў", "Other"],
+      ["", ""],
+      ["https://by.openlist.wiki/Test", "https://ru.openlist.wiki/Other"],
+    ]),
+  );
+  vi.stubGlobal("fetch", fetcher);
+  const { rpc, keeper } = await client();
+  await keeper.call("POST", "/api/research/sharing", {
+    body: { enabled: true, includeLiving: false, archives: true },
+  });
+  const result = await rpc("tools/call", {
+    name: "search_archives",
+    arguments: { sources: ["openListBy"], query: "Жужжэў" },
+  });
+  expect(fetcher.mock.calls.map(([url]) => url.origin)).toEqual(["https://by.openlist.wiki"]);
+  expect(JSON.stringify(result)).toContain("by.openlist.wiki/Test");
+  expect(JSON.stringify(result)).not.toContain("ru.openlist.wiki");
+  const log = await keeper.json<{ log: { kind: string }[] }>("GET", "/api/members/log");
+  expect(log.body.log.filter((e) => e.kind === "openListBy")).toHaveLength(1);
+  expect(JSON.stringify(log.body)).not.toContain("Жужжэў");
+});

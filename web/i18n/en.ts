@@ -4,7 +4,8 @@ import type { Text } from "./text";
 export const en = {
   "claude.archives": "Archive searches",
   "claude.outbound":
-    "When Claude searches, Open List receives the search terms. This includes existing connections. Never search for living people.",
+    "When Claude searches, the selected Russian or Belarusian edition of Open List receives the search terms. This includes existing connections. Never search for living people.",
+  "log.openListBy": "Belarusian Open List search by {name}",
   "log.openList": "Open List search by {name}",
   "claude.title": "Claude access",
   "claude.privacy":
