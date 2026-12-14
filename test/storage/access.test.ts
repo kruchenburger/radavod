@@ -431,6 +431,7 @@ describe("delegated research access", () => {
     expect(await stub.useResearch("access", now)).toEqual({
       member: ann,
       write: true,
+      archives: false,
       includeLiving: false,
     });
     expect(await stub.connections(ann, now)).toEqual([
@@ -485,6 +486,7 @@ it("never expands consent and ends access on recovery or a family opt-out", asyn
   expect(await stub.useResearch("access", now)).toEqual({
     member: ann,
     write: false,
+    archives: false,
     includeLiving: false,
   });
   expect(await stub.useResearch("access", now + 3600000)).toBeNull();
