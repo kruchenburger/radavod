@@ -45,9 +45,13 @@ it("omits NARA without a key and isolates its header to the catalog", async () =
   expect(await list()).not.toContain("nara");
   expect(JSON.stringify(await rpc("tools/list"))).not.toContain("nara");
   await search(["nara"]);
+  expect(await list()).not.toContain("chroniclingAmerica");
+  expect(JSON.stringify(await rpc("tools/list"))).not.toContain("chroniclingAmerica");
+  await search(["chroniclingAmerica"]);
   expect(fetcher).not.toHaveBeenCalled();
   family.env.NARA_API_KEY = "invented-test-value";
   expect(await list()).toContain("nara");
+  expect(await list()).not.toContain("chroniclingAmerica");
   const result = await search(["nara", "openList"]);
   expect(result).toContain("https://catalog.archives.gov/id/123456");
   expect(result).toContain("Fictional person");

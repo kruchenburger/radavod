@@ -8,6 +8,7 @@ import type { accessOf } from "./auth";
 const notice =
   "This product uses the National Archives Catalog API but is not endorsed or certified by the National Archives and Records Administration.";
 const sources = {
+  nara: "US National Archives. " + notice,
   openArchives:
     "Civil and church records from Open Archives. Search by name, event place and years. Cite the contributing archive.",
   internetArchive:
@@ -317,8 +318,11 @@ export function registerArchives(
   access: ReturnType<typeof accessOf>,
   token: string,
   key?: string,
+  newspapers = false,
 ) {
-  const enabled = key ? archiveSources : archiveSources.filter((source) => source !== "nara");
+  const enabled = archiveSources.filter(
+    (source) => (source !== "nara" || !!key) && (source !== "chroniclingAmerica" || newspapers),
+  );
   const schema = input.extend({ sources: z.array(z.enum(enabled)).min(1).max(enabled.length) });
   const content = (value: unknown) => ({
     content: [{ type: "text" as const, text: JSON.stringify(value) }],
@@ -330,7 +334,7 @@ export function registerArchives(
       inputSchema: z.strictObject({}),
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
-    async () => content(key ? { ...sources, nara: "US National Archives. " + notice } : sources),
+    async () => content(Object.fromEntries(enabled.map((id) => [id, sources[id]]))),
   );
   server.registerTool(
     "search_archives",

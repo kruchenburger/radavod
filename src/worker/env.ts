@@ -20,4 +20,5 @@ export type Env = {
   SETUP_CODE?: string;
   /** Optional read-only catalog secret. */
   NARA_API_KEY?: string;
+  CHRONICLING_AMERICA?: string;
 };
