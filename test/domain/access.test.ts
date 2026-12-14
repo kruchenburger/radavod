@@ -285,6 +285,25 @@ describe("a link of a keeper who was lowered or revoked since", () => {
   });
 });
 
+describe("sign-in links", () => {
+  it("binds a link to its member, expires at the boundary, and invalidates outstanding links on recovery", () => {
+    const { access } = family();
+    joined(access, "bob", "editor");
+    const link = { id: "link", hash: "token", member: member("bob"), now: start };
+    expect(access.signInLink(member("bob"), link).ok).toBe(true);
+    expect(access.inspect(link.hash, start + 7 * day)).toEqual(refused("expired"));
+    expect(access.recover(member("ann"), { ...link, id: "back", hash: "back" }).ok).toBe(true);
+    expect(access.inspect(link.hash, start).ok).toBe(false);
+  });
+  it("refuses a link for another member without keeper rights", () => {
+    const { access } = family();
+    joined(access, "bob", "reader");
+    expect(
+      access.signInLink(member("bob"), { id: "i", hash: "h", member: member("ann"), now: start }),
+    ).toEqual(refused("forbidden"));
+  });
+});
+
 describe("recovery", () => {
   it("leaves only the last link of a member, and spending it spends the others", () => {
     const { access } = family();

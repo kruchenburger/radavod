@@ -24,7 +24,8 @@ import {
   liveInvitation,
   maySetUp,
   newcomerOf,
-  recover,
+  type MemberLink,
+  memberLink,
   redeem,
   type RedeemError,
   revokeInvitation,
@@ -172,6 +173,7 @@ export interface Access {
   ): Result<Change, AccessError>;
   /** A member writes the name they go by, in place of a nickname or of the old name. */
   rename(id: MemberId, name: string): Result<Change, AccessError>;
+  signInLink(by: MemberId, input: MemberLink, days?: number): Result<Change, AccessError>;
   recover(
     by: MemberId,
     input: { id: string; hash: string; member: MemberId; now: number },
@@ -232,6 +234,13 @@ export function accessOver(store: AccessStore): Access {
     if (!keepsAKeeper(store, result.value)) return lastKeeper;
     store.save(result.value);
     return result;
+  };
+  const issue = (by: MemberId, now: number, make: () => Result<Change, AccessError>) => {
+    const room = allowance("invite", store.triesOf("invite", by, windowStart("invite", now)), now);
+    if (!room.ok) return room;
+    const done = saved(make());
+    if (done.ok) store.tried("invite", by, now);
+    return done;
   };
   return {
     isSetUp: () => isSetUp(store),
@@ -307,22 +316,13 @@ export function accessOver(store: AccessStore): Access {
       return taken;
     },
     setUp: (input) => saved(setUp(store, input)),
-    invite(by, input) {
-      const tries = store.triesOf("invite", by, windowStart("invite", input.now));
-      const room = allowance("invite", tries, input.now);
-      if (!room.ok) return room;
-      const done = saved(invite(store, by, input));
-      if (done.ok) store.tried("invite", by, input.now);
-      return done;
-    },
+    invite: (by, input) => issue(by, input.now, () => invite(store, by, input)),
+    signInLink: (by, input, days) =>
+      issue(by, input.now, () => memberLink(store, by, input, "sign-in", days)),
     rename: (id, name) => saved(rename(store, id, name)),
     recover(by, input) {
-      const tries = store.triesOf("invite", by, windowStart("invite", input.now));
-      const room = allowance("invite", tries, input.now);
-      if (!room.ok) return room;
-      const done = saved(recover(store, by, input));
+      const done = issue(by, input.now, () => memberLink(store, by, input, "recovery"));
       if (done.ok) {
-        store.tried("invite", by, input.now);
         const { member, now: at } = input;
         store.log({ at, kind: "recovery", member, credential: null, by, country: null });
       }

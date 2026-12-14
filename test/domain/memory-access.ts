@@ -32,10 +32,10 @@ export class MemoryAccess implements AccessStore {
     return copy([...this.rows.invitation.values()].find((one) => one.hash === hash));
   }
 
-  recoveriesOf(member: MemberId) {
+  pendingLinksOf(member: MemberId) {
     return byKey(
       [...this.rows.invitation.values()]
-        .filter((one) => one.kind === "recovery" && one.member === member && one.spentAt === null)
+        .filter((one) => one.member === member && one.spentAt === null)
         .map((one) => structuredClone(one)),
     );
   }

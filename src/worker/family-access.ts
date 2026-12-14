@@ -193,6 +193,14 @@ export class FamilyAccess extends DurableObject<Env> {
     return this.#run({}, (access) => given(access, access.invite(by, input), input.id));
   }
 
+  signInLink(
+    by: MemberId,
+    input: Parameters<Access["signInLink"]>[1],
+    days: number,
+  ): Promise<Done<{ expiresAt: number }>> {
+    return this.#run({}, (access) => given(access, access.signInLink(by, input, days), input.id));
+  }
+
   recover(
     by: MemberId,
     input: { id: string; hash: string; member: MemberId; now: number },

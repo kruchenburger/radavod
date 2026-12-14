@@ -1,3 +1,5 @@
+import type { MemberId } from "../../src/kernel/id";
+import { hashOf, newSecret } from "../../src/worker/secrets";
 import { describe, expect, it } from "vitest";
 import { type Browser, Family, SETUP_CODE } from "./family";
 
@@ -340,6 +342,58 @@ describe("an invitation", () => {
     expect(revoked.status).toBe(204);
     expect(await signedIn(gran)).toBe(false);
     expect(await signedIn(editor)).toBe(true);
+  });
+
+  it("refuses an expired sign-in link without starting a session", async () => {
+    const { family, editor } = await Family.withRoles();
+    const {
+      body: { member },
+    } = await editor.json<{ member: MemberId }>("GET", "/api/session");
+    const secret = newSecret();
+    const result = await family.env.ACCESS.getByName("family").signInLink(
+      member,
+      { id: newSecret(), member, hash: await hashOf(secret), now: Date.now() - 86400000 },
+      1,
+    );
+    expect(result.ok).toBe(true);
+    const late = family.browser();
+    expect(await late.json("POST", "/api/device/bind", { body: { secret, label: "" } })).toEqual({
+      status: 410,
+      body: { error: "expired" },
+    });
+    expect(await signedIn(late)).toBe(false);
+  });
+
+  it("allows keeper issuance and self-service, spends once under contention and burns links and sessions on deletion", async () => {
+    const { family, keeper, reader, editor } = await Family.withRoles();
+    const {
+      body: { member },
+    } = await editor.json<{ member: string }>("GET", "/api/session");
+    const path = "/api/members/" + member + "/sign-in-link";
+    expect((await reader.call("POST", path)).status).toBe(403);
+    expect((await editor.call("POST", path)).status).toBe(403);
+    family.env.SIGN_IN_LINK_DAYS = "2";
+    const before = Date.now();
+    const link = await keeper.json<{ secret: string; expiresAt: number }>("POST", path);
+    expect(link.status).toBe(201);
+    expect(link.body.expiresAt - before).toBeGreaterThanOrEqual(2 * 86400000);
+    expect(link.body.expiresAt - Date.now()).toBeLessThanOrEqual(2 * 86400000);
+    const open = (browser: Browser, secret: string) =>
+      browser.json("POST", "/api/device/bind", { body: { secret, label: "phone" } });
+    const browsers = [family.browser(), family.browser()];
+    const results = await Promise.all(browsers.map((browser) => open(browser, link.body.secret)));
+    expect(results).toContainEqual(
+      expect.objectContaining({ status: 200, body: expect.objectContaining({ member }) }),
+    );
+    expect(results).toContainEqual({ status: 410, body: { error: "spent" } });
+    expect(await signedIn(editor)).toBe(true);
+    const own = await editor.json<{ secret: string }>("POST", "/api/account/sign-in-link");
+    expect(own.status).toBe(201);
+    expect((await open(family.browser(), own.body.secret)).body).toMatchObject({ member });
+    const pending = await editor.json<{ secret: string }>("POST", "/api/account/sign-in-link");
+    expect((await editor.call("DELETE", "/api/account")).status).toBe(204);
+    for (const browser of browsers) expect(await signedIn(browser)).toBe(false);
+    expect((await open(family.browser(), pending.body.secret)).status).toBe(404);
   });
 
   it("brings an account back, and the old sign-ins of that member only end", async () => {
