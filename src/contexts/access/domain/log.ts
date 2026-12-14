@@ -1,7 +1,7 @@
 import type { MemberId } from "../../../kernel/id";
 
 export type ArchiveSource =
-  "openList" | "openListBy" | "openArchives" | "internetArchive" | "chroniclingAmerica";
+  "openList" | "openListBy" | "openArchives" | "internetArchive" | "chroniclingAmerica" | "nara";
 
 /**
  * The sign-in log that keepers read: who signed in with what and when, and who was given a recovery

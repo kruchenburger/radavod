@@ -598,21 +598,23 @@ function Log({ whoIs }: { whoIs: (id: string | null) => string }) {
               <li key={`${entry.at} ${i}`} className={classes.row}>
                 <span className={classes.meta}>{dateOf(locale, entry.at)}</span>
                 <span>
-                  {entry.kind === "internetArchive"
-                    ? t("log.internetArchive", { name })
-                    : entry.kind === "chroniclingAmerica"
-                      ? t("log.chroniclingAmerica", { name })
-                      : entry.kind === "openArchives"
-                        ? t("log.openArchives", { name })
-                        : entry.kind === "openListBy"
-                          ? t("log.openListBy", { name })
-                          : entry.kind === "openList"
-                            ? t("log.openList", { name })
-                            : entry.kind === "mcp"
-                              ? t("log.claude", { name })
-                              : entry.kind === "sign-in"
-                                ? t("log.signIn", { name, country })
-                                : t("log.recovery", { name, by: whoIs(entry.by) })}
+                  {entry.kind === "nara"
+                    ? t("log.nara", { name })
+                    : entry.kind === "internetArchive"
+                      ? t("log.internetArchive", { name })
+                      : entry.kind === "chroniclingAmerica"
+                        ? t("log.chroniclingAmerica", { name })
+                        : entry.kind === "openArchives"
+                          ? t("log.openArchives", { name })
+                          : entry.kind === "openListBy"
+                            ? t("log.openListBy", { name })
+                            : entry.kind === "openList"
+                              ? t("log.openList", { name })
+                              : entry.kind === "mcp"
+                                ? t("log.claude", { name })
+                                : entry.kind === "sign-in"
+                                  ? t("log.signIn", { name, country })
+                                  : t("log.recovery", { name, by: whoIs(entry.by) })}
                 </span>
               </li>
             );

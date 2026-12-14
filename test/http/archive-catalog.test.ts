@@ -50,7 +50,8 @@ it("queries selected archives with bounded pages and returns independent leads",
     Response.json(responses[url.hostname]),
   );
   vi.stubGlobal("fetch", fetcher);
-  const { keeper, rpc } = await client();
+  const { keeper, rpc, family } = await client();
+  family.env.CHRONICLING_AMERICA = "on";
   await keeper.call("POST", "/api/research/sharing", {
     body: { enabled: true, includeLiving: false, archives: true },
   });

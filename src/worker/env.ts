@@ -18,4 +18,7 @@ export type Env = {
   ORIGIN?: string;
   /** A secret: lets in the first keeper, and one more each time it is new. */
   SETUP_CODE?: string;
+  /** Optional read-only catalog secret. */
+  NARA_API_KEY?: string;
+  CHRONICLING_AMERICA?: string;
 };

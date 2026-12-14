@@ -19,7 +19,13 @@ The [genealogy-mcp adapters](https://github.com/igormel81/genealogy-mcp/blob/mai
 | [Internet Archive](https://archive.org/advancedsearch.php) · `GET https://archive.org/advancedsearch.php`                                        | [Automated access](https://archive.org/developers/bots.html) and [terms](https://archive.org/about/terms.php). No fixed search quota found. Respect throttling.                                                                          | Metadata for texts, including title, description, date, coverage and identifier for the item URL. A manual invented search returned an empty list. No beta full-text endpoint.        |
 | [Chronicling America](https://www.loc.gov/collections/chronicling-america/) · `GET https://www.loc.gov/collections/chronicling-america/?fo=json` | [API rules](https://www.loc.gov/apis/json-and-yaml/working-within-limits/) set 20 JSON requests per minute. See [rights and access](https://www.loc.gov/collections/chronicling-america/about-this-collection/rights-and-access/).       | Newspaper title, description, publication date, location and URL. A manual check reached a challenge. The adapter stops on a challenge. Live results remain unverified.               |
 
+Chronicling America is absent from both tools unless `CHRONICLING_AMERICA` is `on`. An invented query reached a human check again. Leave it off where the check persists.
+
 Requests run sequentially. The Worker stops on a failure for that source. On HTTP 429 or 503, the current Worker instance backs off for at least a minute and observes a longer Retry-After. Shared egress addresses can hit upstream limits even when a family stays below its own.
+
+## Optional US National Archives
+
+`nara` uses [GET https://catalog.archives.gov/api/v2/records/search](https://www.archives.gov/research/catalog/help/api-getting-started). The [terms](https://www.archives.gov/research/catalog/help/api) require an API key on each request. The default quota is 10,000 queries per key per month. Only this endpoint receives the read-only `NARA_API_KEY` value in the `x-api-key` header. Results include the title, scope note and production date where present and a link by National Archives Identifier. Tests use an invented response. No authenticated live search was made.
 
 ## Sources left out
 

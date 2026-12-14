@@ -5,6 +5,7 @@ export const en = {
   "claude.archives": "Archive searches",
   "claude.outbound":
     "When Claude searches, the selected archives receive the search terms, years and place. This includes existing connections. Never search for living people.",
+  "log.nara": "US National Archives search by {name}",
   "log.internetArchive": "Internet Archive search by {name}",
   "log.openArchives": "Open Archives search by {name}",
   "log.chroniclingAmerica": "Chronicling America search by {name}",
