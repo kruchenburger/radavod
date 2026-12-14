@@ -159,6 +159,10 @@ You can choose several sources in one call. `openArchives` sends the name, event
 
 **US National Archives (optional).** Without a Worker secret named `NARA_API_KEY`, the catalog is absent from both tools. Request a read-only key under the [catalog terms](https://www.archives.gov/research/catalog/help/api) and add it as a secret in the Worker settings. Never paste it into Claude, a file in this repository or a regular variable. Select `nara` to send search terms, place and optional record years to the catalog. Only that endpoint receives the key. Remove the secret to stop these searches. The default allowance is 10,000 calls per month per key. Monitor usage across all installations.
 
+**Where to look next.** To check both editions in one call, choose `sources: ["openList", "openListBy"]`. Both sites receive the same words. If the surname differs between languages, try each spelling with its own edition. If a page is empty, remove the place and years and try again.
+
+For other records of Soviet repression, open [Immortal Barrack](https://bessmertnybarak.com/search/). For wartime records, start with [Memory of the People](https://pamyat-naroda.ru/how-to-search/). For Belarus, try the [JewishGen Belarus collection](https://www.jewishgen.org/databases/Belarus/), [Žnivo indexes](https://db.zhnivo.com/by/belarus-genealogical-databases/) or [Archives of Belarus](https://archives.gov.by/?page_id=12). These links contain no search terms. Enter only the words you want to share on the site itself.
+
 Radavod sends no tree record. The sign-in log shows the member, source and time of each outgoing search, without the words. The archive may keep them. Radavod reuses results for up to 30 seconds per connection. Check the original before citing a result.
 
 1. A keeper opens **Account → Claude access** and chooses **Allow connections**. Copy the connector URL ending in `/mcp`. Anyone who may be alive by the archive search rule stays hidden unless the keeper includes them. Ask permission first. Reconnect to grant wider access.

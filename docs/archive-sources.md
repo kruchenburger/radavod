@@ -29,7 +29,10 @@ Requests run sequentially. The Worker stops on a failure for that source. On HTT
 
 ## Sources left out
 
+The links in the guides open the sites without sending a surname. None of the following sites receives an MCP query.
+
+- [Žnivo](https://db.zhnivo.com/by/belarus-genealogical-databases/) provides a surname form for Belarusian indexes. No documented public search API or permission to submit that form automatically was verified.
 - [Geneteka](https://geneteka.genealodzy.pl/), [Immortal Barrack](https://bessmertnybarak.com/terms/), [JewishGen Belarus](https://www.jewishgen.org/databases/Belarus/) and [Archives of Belarus](https://archives.gov.by/?page_id=12) have no verified public person-search API or permission for automated form searches in this review. A link from a person’s card grants no permission to automate a form. [Memory of the People](https://pamyat-naroda.ru/how-to-search/) presented a human check.
 - [FamilySearch](https://developers.familysearch.org/) requires developer credentials. No keyless public record search verified.
 - [WikiTree](https://api.wikitree.com/api.php) uses a surname and structured profile fields in the reference implementation. The API returned 502 during review. Public access conditions and limits remain unverified.
-- [Gallica SRU](https://api.bnf.fr/fr/api-gallica-de-recherche) offers catalogue and OCR searches. The documentation timed out during review. Verify reuse conditions and XML handling before enabling it.
+- [Gallica SRU](https://api.bnf.fr/api-gallica-de-recherche) offers catalogue and OCR searches. The documentation timed out during review. Verify reuse conditions and XML handling before enabling it.
