@@ -27,7 +27,7 @@ export type Place =
   | TreePlace
   | BranchesPlace
   /** The tree by generations. Null for the one the example begins with. */
-  | { screen: "generations"; person: string | null }
+  | { screen: "generations"; person: string | null; whole?: boolean }
   | { screen: "person"; person: string }
   | { screen: "list"; person: string };
 
@@ -70,6 +70,8 @@ export function readPlace(path: string, search: string): Place | null {
       half: query.get("half") === "descendants" ? "descendants" : "ancestors",
     };
   }
+  if (found.screen === "generations" && query.get("scale") === "all")
+    return { ...found, whole: true };
   if (found.screen !== "branches") return found;
   const mode = query.get("as");
   return branchesPlace({
@@ -86,6 +88,7 @@ export function inFamily(): boolean {
 
 export function hrefOf(place: Place): string {
   const query = new URLSearchParams();
+  if (place.screen === "generations" && place.whole) query.set("scale", "all");
   if (place.screen === "tree") {
     if (place.siblings) query.set("siblings", "open");
     if (place.open !== null) query.set("union", place.open);

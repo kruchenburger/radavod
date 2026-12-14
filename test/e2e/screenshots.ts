@@ -38,7 +38,7 @@ try {
         ["fan", "sample/branches?as=fan", "dark", 1440, 960, '[data-screen="branches"] svg path'],
         [
           "branches",
-          "sample/generations",
+          "sample/generations?scale=all",
           "dark",
           1280,
           800,

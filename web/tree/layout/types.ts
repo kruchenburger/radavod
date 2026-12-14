@@ -69,6 +69,8 @@ export type Line = {
   h: number;
   /** The person a line of the part "apart" leads to. */
   to?: string;
+  /** Full label for a parent named instead of a line across generations. */
+  parentLabel?: string;
 };
 
 export type Box = { x: number; y: number; w: number; h: number };

@@ -1,6 +1,6 @@
 import calcTree from "relatives-tree";
 import type { Node as RelativeNode } from "relatives-tree/lib/types";
-import type { TreeSnapshot, TreeUnion } from "../../../src/shared/tree";
+import type { TreePerson, TreeSnapshot, TreeUnion } from "../../../src/shared/tree";
 import { bottomOf, detailRuns, nameRuns } from "./around-text";
 import { isOfLine, type Kin, kinOf, leastSure, listOf, type ParentSet } from "./kin";
 import { flow, nameLines, type Run } from "./text";
@@ -51,7 +51,10 @@ export type GenerationsOptions = {
   wording: Wording;
   /** The person the direct line begins with. */
   lineOf?: string | null;
-  /** Generations of ancestors and of descendants. */
+  /** The sheet supplies a placement for all people. */
+  place?: typeof placeFamily;
+  parentLabel?: (person: TreePerson) => string;
+  /** Generations of ancestors and of descendants in the neighbourhood. */
   up?: number;
   down?: number;
   metrics?: Partial<GenerationsMetrics>;
@@ -87,10 +90,9 @@ export function generations(
   const metrics = { ...generationsMetrics, ...options.metrics };
   const empty = { cards: [], links: [], width: 0, height: 0, order: [], rows: [] };
   if (kin.person(focus) === undefined) return { ...empty, focus: personKey(focus) };
-  const shape = shapeOf(kin, peopleAround(kin, focus, options.up ?? 3, options.down ?? 2), focus);
-  const placed = calcTree(nodesOf(kin, shape), { rootId: focus, placeholders: false });
-  const grid = new Map<string, { left: number; top: number }>();
-  for (const { id, left, top } of placed.nodes) if (!grid.has(id)) grid.set(id, { left, top });
+  const { grid, canvas } = options.place
+    ? options.place(kin, focus)
+    : placeFamily(kin, focus, peopleAround(kin, focus, options.up ?? 3, options.down ?? 2));
   const tops = new Map<number, number[]>();
   for (const { left, top } of grid.values()) listOf(tops, top).push(left);
   /** In one row with nobody between: a line may join them. */
@@ -135,8 +137,8 @@ export function generations(
   return {
     cards,
     links,
-    width: placed.canvas.width * unitX,
-    height: placed.canvas.height * unitY,
+    width: canvas.width * unitX,
+    height: canvas.height * unitY,
     order: rows.flat(),
     rows,
     focus: personKey(focus),
@@ -159,6 +161,23 @@ export function generations(
       ...names,
       ...flow(detailRuns(text), { ...common, lineHeight: metrics.detail, y: bottomOf(names) }),
     ];
+    // A parent in the same generation as their child cannot have a drop to them.
+    const parentLabel = options.parentLabel;
+    if (parentLabel) {
+      const top = grid.get(id)!.top;
+      for (const to of kin.sets(id)[0]?.known ?? []) {
+        const other = kin.person(to);
+        if (!other || grid.get(to)?.top === top - 2) continue;
+        const text = parentLabel(other);
+        const own = flow([{ text, part: "apart", style: "reference" }], {
+          ...common,
+          lineHeight: metrics.name,
+          y: bottomOf(lines),
+          lines: 1,
+        });
+        lines.push(...own.map((one) => ({ ...one, to, parentLabel: text })));
+      }
+    }
     // A partner who stands elsewhere is named under the years, and the name leads there.
     for (const to of apart.get(id) ?? []) {
       const other = kin.person(to);
@@ -318,6 +337,16 @@ function nodesOf(kin: Kin, { people, parents, partners }: Shape): RelativeNode[]
     // The library spells its kinds as enums of its own; the strings are the same.
     return node as unknown as RelativeNode;
   });
+}
+
+export function placeFamily(kin: Kin, focus: string, people: Set<string> = new Set(kin.ids)) {
+  const placed = calcTree(nodesOf(kin, shapeOf(kin, people, focus)), {
+    rootId: focus,
+    placeholders: false,
+  });
+  const grid = new Map<string, { left: number; top: number }>();
+  for (const { id, left, top } of placed.nodes) if (!grid.has(id)) grid.set(id, { left, top });
+  return { grid, canvas: placed.canvas };
 }
 
 function rowsOf(cards: GenerationsCard[]): string[][] {

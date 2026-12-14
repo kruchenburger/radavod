@@ -806,6 +806,35 @@ test.describe("the tree by generations", () => {
   });
 });
 
+test("whole family pans, zooms, recentres and opens a card", async ({ page }) => {
+  await page.goto("/sample/generations");
+  await page.getByRole("link", { name: "Whole family" }).click();
+  const sheet = page.locator("[data-sheet-window]");
+  const chosen = sheet.locator("[data-focus]");
+  await expect(sheet.locator("[data-key]")).toHaveCount(300);
+  const x = () => chosen.evaluate((el) => Math.round(el.getBoundingClientRect().x));
+  const before = await x();
+  await sheet.press("ArrowRight");
+  await expect.poll(x).toBeLessThan(before);
+  await sheet.press("+");
+  await expect(page.getByText("125%")).toBeVisible();
+  await page.getByRole("button", { name: "Show selected person" }).click();
+  await expect
+    .poll(() =>
+      chosen.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return Math.round(r.x + r.width / 2);
+      }),
+    )
+    .toBe(Math.round(page.viewportSize()!.width / 2));
+  await page.getByRole("button", { name: "Fit all" }).click();
+  await expect(page.getByText("125%")).toHaveCount(0);
+  await sheet.press("Home");
+  await expect(page.getByText("100%")).toBeVisible();
+  await chosen.locator("[data-press]").click();
+  await expect(page).toHaveURL("/sample/person/" + start);
+});
+
 test("the card leads back to the place one came from", async ({ page }) => {
   await page.goto(`/sample/tree/${father}`);
   await ready(page);
@@ -906,7 +935,7 @@ test("reports first load without the map, person, editing, import or history rou
   expect(scripts.size).toBeGreaterThan(0);
   expect(
     [...scripts].filter((path) =>
-      /\/(tiles|maplibre-gl-worker|journey-screen|person-screen|person-form|history|import-table|trash|members)-/.test(
+      /\/(tiles|maplibre-gl-worker|family-sheet|journey-screen|person-screen|person-form|history|import-table|trash|members)-/.test(
         path,
       ),
     ),

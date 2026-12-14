@@ -128,6 +128,16 @@ export const ru = {
   "year.unread": "«{text}»",
 
   "tree.loading": "Открываем древо",
+  "sheet.parent": "Родитель — {name}",
+  "sheet.scale": "Масштаб древа",
+  "sheet.near": "Вокруг человека",
+  "sheet.all": "Вся семья",
+  "sheet.center": "Показать выбранного",
+  "sheet.in": "Приблизить",
+  "sheet.out": "Отдалить",
+  "sheet.print": "Печать",
+  "sheet.keys": "Перемещайте древо стрелками. Меняйте масштаб клавишами + и −.",
+  "sheet.fit": "Вместить всё",
   "generations.name": "Древо по поколениям, в центре {name}",
   "generations.keys":
     "Стрелки ведут к родителям, детям и вдоль ряда, Enter ставит человека в центр, Backspace возвращает назад.",

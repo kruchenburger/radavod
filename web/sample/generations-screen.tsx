@@ -1,5 +1,6 @@
 import {
   type CSSProperties,
+  type ComponentType,
   useEffect,
   useId,
   useLayoutEffect,
@@ -15,6 +16,7 @@ import { CardLines, useCardType } from "../tree/card-lines";
 import {
   type GenerationsCard,
   type GenerationsLayout,
+  type GenerationsOptions,
   generations,
   generationsMetrics,
 } from "../tree/layout/generations";
@@ -27,6 +29,7 @@ import { ApartLinks, useCardLabel } from "./card-parts";
 import { holdCentre, useArrowKeys } from "./centre";
 import { useData } from "./data";
 import classes from "./generations-screen.module.css";
+import modes from "./branches-screen.module.css";
 import { JourneyButton } from "./journey-button";
 import { rememberTree } from "./last-tree";
 import { hrefOf, treePlace } from "./places";
@@ -39,7 +42,13 @@ const corners = { across: 0, down: 0 };
  * The tree by generations: ancestors above the chosen person, descendants below, siblings and
  * partners in the row of the person. The chosen person stands in the middle of the tree's window.
  */
-export function GenerationsScreen({ person }: { person: string }) {
+export function GenerationsScreen({
+  person,
+  sheet,
+}: {
+  person: string;
+  sheet?: { place: NonNullable<GenerationsOptions["place"]>; Window: ComponentType<WindowProps> };
+}) {
   const { t, locale } = useLanguage();
   const { snapshot, line } = useData();
   const page = usePage();
@@ -47,12 +56,25 @@ export function GenerationsScreen({ person }: { person: string }) {
   const hint = useId();
   const heading = useId();
   const isNarrow = isPhone(page);
-  useArrival(() => document.querySelector<HTMLElement>("[data-focus] > [data-press]"));
-  useEffect(() => rememberTree(hrefOf({ screen: "generations", person })), [person]);
+  useArrival(() =>
+    document.querySelector<HTMLElement>(
+      sheet ? "[data-sheet-window]" : "[data-focus] > [data-press]",
+    ),
+  );
+  useEffect(
+    () => rememberTree(hrefOf({ screen: "generations", person, whole: !!sheet })),
+    [person, sheet],
+  );
   const words = useMemo(() => wordsOf(snapshot, locale), [snapshot, locale]);
   const layout = useMemo(
     () =>
       generations(snapshot, person, {
+        ...(sheet
+          ? {
+              place: sheet.place,
+              parentLabel: (other) => t("sheet.parent", { name: words.name(other) }),
+            }
+          : {}),
         measure,
         wording: words,
         lineOf: line,
@@ -62,9 +84,12 @@ export function GenerationsScreen({ person }: { person: string }) {
           detail: generationsMetrics.detail * scale,
         },
       }),
-    [snapshot, person, words, line, isNarrow, measure, scale],
+    [snapshot, person, words, line, isNarrow, measure, scale, sheet, t],
   );
-  useEffect(() => holdCentre(), [person]);
+  useEffect(() => {
+    if (!sheet) holdCentre();
+  }, [person, sheet]);
+  const View = sheet?.Window ?? Window;
   const one = kinOf(snapshot).person(person);
   const name = one === undefined ? "" : words.name(one);
   return (
@@ -73,15 +98,29 @@ export function GenerationsScreen({ person }: { person: string }) {
         {t("generations.name", { name })}
       </h1>
       <header className={classes.head}>
+        <nav className={modes.modes} aria-label={t("sheet.scale")}>
+          <Link
+            href={hrefOf({ screen: "generations", person })}
+            aria-current={!sheet ? "page" : undefined}
+          >
+            {t("sheet.near")}
+          </Link>
+          <Link
+            href={hrefOf({ screen: "generations", person, whole: true })}
+            aria-current={sheet ? "page" : undefined}
+          >
+            {t("sheet.all")}
+          </Link>
+        </nav>
         <JourneyButton />
       </header>
-      <Window layout={layout} hint={hint} words={words} />
+      <View layout={layout} hint={hint} words={words} />
       <div className={classes.legend}>
         <Legend links={layout.links} />
         <Link href={hrefOf(treePlace(person))}>{t("view.around")}</Link>
         <Link href={hrefOf({ screen: "list", person })}>{t("view.list")}</Link>
         <span id={hint} className={classes.hint}>
-          {t("generations.keys")}
+          {t(sheet ? "sheet.keys" : "generations.keys")}
         </span>
       </div>
     </section>
@@ -94,7 +133,7 @@ type Size = { width: number; height: number };
  * The window of the tree scrolls by itself, the page does not. Room is left around the drawing so
  * that the chosen person can stand in the middle however far the family reaches to one side.
  */
-type WindowProps = { layout: GenerationsLayout; hint: string; words: Words };
+export type WindowProps = { layout: GenerationsLayout; hint: string; words: Words };
 
 function Window({ layout, hint, words }: WindowProps) {
   const { t } = useLanguage();
@@ -196,7 +235,12 @@ function useSize(ref: React.RefObject<HTMLElement | null>): Size {
 
 type PersonCardProps = { card: GenerationsCard; words: Words; isFocus: boolean };
 
-function PersonCard({ card, words, isFocus }: PersonCardProps) {
+export function PersonCard({
+  card,
+  words,
+  isFocus,
+  whole = false,
+}: PersonCardProps & { whole?: boolean }) {
   const { snapshot } = useData();
   const labelOf = useCardLabel();
   const person = kinOf(snapshot).person(card.person);
@@ -209,9 +253,10 @@ function PersonCard({ card, words, isFocus }: PersonCardProps) {
     "--branch": words.ink(person.branch),
   } as CSSProperties;
   const label = labelOf(person, words, { direct });
-  const href = isFocus
-    ? hrefOf({ screen: "person", person: person.id })
-    : hrefOf({ screen: "generations", person: person.id });
+  const href =
+    isFocus || whole
+      ? hrefOf({ screen: "person", person: person.id })
+      : hrefOf({ screen: "generations", person: person.id });
   return (
     <div
       className={classes.card}
@@ -231,7 +276,7 @@ function PersonCard({ card, words, isFocus }: PersonCardProps) {
       <ApartLinks
         lines={lines}
         className={classes.apart}
-        hrefOf={(other) => hrefOf({ screen: "generations", person: other.id })}
+        hrefOf={(other) => hrefOf({ screen: whole ? "person" : "generations", person: other.id })}
       />
     </div>
   );

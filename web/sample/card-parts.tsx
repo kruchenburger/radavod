@@ -22,10 +22,10 @@ export function ApartLinks({ lines, className, hrefOf }: ApartLinksProps) {
     if (line.part !== "apart" || other === undefined) return null;
     return (
       <Link
-        key={`apart ${other.id}`}
+        key={`apart ${other.id} ${line.y}`}
         className={className}
         href={hrefOf(other)}
-        aria-label={words.apart(other)}
+        aria-label={line.parentLabel ?? words.apart(other)}
         style={{ left: rem(line.x), top: rem(line.y), font: cssFont(line.style, line.h) }}
       >
         {line.text}

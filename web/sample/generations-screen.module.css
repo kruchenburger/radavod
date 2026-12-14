@@ -1,7 +1,10 @@
 .head {
   display: flex;
-  justify-content: flex-end;
-  padding: 0.25rem 1rem;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  padding: 0.25rem 1.75rem;
 }
 .head button {
   min-height: 2.75rem;
@@ -121,6 +124,7 @@ a.name:hover > span > span {
 }
 
 .legend {
+  order: 2;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -140,6 +144,11 @@ a.name:hover > span > span {
 }
 
 @media (max-width: 44.99em) {
+  .head {
+    padding: 0.25rem 1rem;
+    justify-content: center;
+    gap: 0.25rem 1rem;
+  }
   .legend {
     padding: 0.25rem 1rem 0.5rem;
     gap: 0 1.25rem;
