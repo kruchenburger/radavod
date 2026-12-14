@@ -27,8 +27,9 @@ import { ApartLinks, useCardLabel } from "./card-parts";
 import { holdCentre, useArrowKeys } from "./centre";
 import { useData } from "./data";
 import classes from "./generations-screen.module.css";
+import { JourneyButton } from "./journey-button";
 import { rememberTree } from "./last-tree";
-import { branchesPlace, hrefOf, treePlace } from "./places";
+import { hrefOf, treePlace } from "./places";
 
 /** On the phone the cards are narrower, and so are the gaps between them. */
 const narrowMetrics = { card: 148, gapX: 20, gapY: 48, padX: 8 };
@@ -71,11 +72,14 @@ export function GenerationsScreen({ person }: { person: string }) {
       <h1 id={heading} className={classes.said}>
         {t("generations.name", { name })}
       </h1>
+      <header className={classes.head}>
+        <JourneyButton />
+      </header>
       <Window layout={layout} hint={hint} words={words} />
       <div className={classes.legend}>
         <Legend links={layout.links} />
         <Link href={hrefOf(treePlace(person))}>{t("view.around")}</Link>
-        <Link href={hrefOf(branchesPlace({ person }))}>{t("view.branches")}</Link>
+        <Link href={hrefOf({ screen: "list", person })}>{t("view.list")}</Link>
         <span id={hint} className={classes.hint}>
           {t("generations.keys")}
         </span>

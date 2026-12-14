@@ -17,7 +17,7 @@ import { lastTree } from "./last-tree";
 import classes from "./person-screen.module.css";
 import { ArchivePanel } from "./archive-panel";
 import { Records } from "./records";
-import { branchesPlace, hrefOf, treePlace, inFamily } from "./places";
+import { hrefOf, treePlace, inFamily } from "./places";
 
 export function PersonScreen({ person: id }: { person: string }) {
   const { t } = useLanguage();
@@ -29,7 +29,7 @@ export function PersonScreen({ person: id }: { person: string }) {
   if (person === undefined) return null;
   const { given, surname } = words.fullName(person.name);
   const onTree = hrefOf(treePlace(id));
-  const onBranches = hrefOf(branchesPlace({ person: id }));
+  const onBranches = hrefOf({ screen: "list", person: id });
   return (
     <article className={classes.card}>
       <Link className={classes.back} href={lastTree() ?? onTree}>

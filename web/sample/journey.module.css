@@ -54,6 +54,10 @@
   justify-content: space-between;
   font: 600 1.375rem/1.2 var(--serif);
 }
+.period button:hover {
+  background-color: var(--hover);
+  color: var(--action);
+}
 .range.range {
   margin: 0 0.75rem;
   height: 2.75rem;

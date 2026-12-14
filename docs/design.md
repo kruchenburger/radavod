@@ -79,7 +79,7 @@ Widths: the phone is below 720 px (`sm`), the spread needs 1400 px (`lg`). Betwe
 
 ## Screen frame
 
-A single row: the name of the family in Alegreya italic, the three views (the pedigree, the tree, all branches) as words underlined when current, then search, language and theme. The language is two marks, RU and EN, the same in both languages. The current one is marked as a chosen word (see States). Each mark is a radio button named by its mark and its language, "RU, Русский". On the phone the views take a second row. Under the tree a running foot lists the branches in their inks with the number of people; the branch of the chosen person is underlined; the foot opens the map.
+A single row: the name of the family in Alegreya italic, the pedigree and the tree as words underlined when current, then search, language and theme. The language is two marks, RU and EN, the same in both languages. The current one is marked as a chosen word (see States). Each mark is a radio button named by its mark and its language, "RU, Русский". On the phone the views take a second row. Under the tree a running foot lists the branches in their inks with the number of people; the branch of the chosen person is underlined; the foot opens the pages by branch.
 
 ## The pedigree: the tree around a person
 
@@ -152,23 +152,11 @@ The family as a relative draws it with a pencil: older generations above, each i
 - **The direct line** is `ink` 2.6 px from a child of the line up to the couple and along the line of a couple on it, whoever is in the centre.
 - **relatives-tree** (MIT) says in which row and column every box stands. Everything else, the boxes, texts, lines and keys, is ours. The layout is fed a tree: a family that loops (a man married to the mother of his wife, an ancestor by two lines) has every person once, and the tie that would cross the drawing is left to the pedigree.
 - **The window**: the tree scrolls inside its window both ways, the page never sideways. The chosen person stands in the middle of the window however far the family reaches to one side; there is room left around the drawing for it.
-- **Pressing a box** puts the person in the centre; pressing the centre opens the card. Under the window stand the legend, links to the pedigree and to all branches of the same person, and the keys.
+- **Pressing a box** puts the person in the centre; pressing the centre opens the card. Under the window stand the legend, links to the pedigree and to the branch pages of the same person, and the keys.
 - **Keys**: the person in the centre takes the focus, as in the pedigree. Up leads to a parent (the one on the direct line first, then the nearest), down to a child (back where up came from), left and right along the row. Enter puts a person in the centre, Backspace goes back. The mark of focus is the tint with the `action` bar, as in the pedigree.
 - **Phone**: the same tree with narrower boxes and gaps of 20 and 48 px; the window takes the height of the screen under the frame.
 
-## All branches
-
-The overview opens first. Fan stays alongside it for tracing the ancestors of one person or couple. Open a branch to read its members by generation, then follow By branch to the outline on that page. Older links with a map level, position or branch still open the detailed pages.
-
-### Branch bands
-
-- Set the names in branch ink, Alegreya 700, 22 px on the wide page and 17 px on the phone. Right-align counts. Each person counts once in their own branch. People without a branch share one band. Put the branches of the chosen person's direct line together first, keeping family order within each group.
-- Read from the oldest generation at the left. Each connected family starts at one, so two people in the same column can have different dates. Thin the numbers when the scale gets crowded. The band tapers beyond its first and last generations. Its half-width at a generation is 2 px plus 16 px times the square root of that generation's population relative to the fullest single generation of any branch. The curve between counts shows the span. The links read out the occupied generations individually.
-- A ringed dot marks the chosen person. Follow their main blood parents through the bands in 3 px of `ink` on a 6 px ground of `paper`. The branch list underlines their branch and the member list sets that same direct line in bold. Multiple links between the same two positions share a stroke.
-- Thin arcs join named branches with recorded unions. Hover or focus to bring out those joins and read the count, span and related branches. These facts are also in the accessible names of the links. The SVG is silent.
-- The whole band and name form one link at least 44 px high. Arrows move between links, Enter opens and Backspace returns. The phone keeps the same reading direction and a narrower column of names.
-
-[Compare the invented family at two widths in both themes](branches/README.md).
+The head of the tree opens Places and moves for the family. Older branch links open the pages by branch on the same person.
 
 ### Keyboard and reading aloud
 

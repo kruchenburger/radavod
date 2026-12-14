@@ -15,7 +15,7 @@ Invite relatives with single-use links. Readers can find people and explore the 
 <details>
 <summary>See the branches, moves, fan chart and two phone views</summary>
 
-![Branch index of the invented family](docs/screenshots/en-branches.png)
+![Tree of the invented family](docs/screenshots/en-branches.png)
 
 ![Places and moves with a year filter](docs/screenshots/en-places.png)
 
@@ -33,7 +33,7 @@ Enable `SAMPLE` and open `/sample` to explore 300 invented people without signin
 
 ## Places and moves
 
-Open **All branches** and choose **Places and moves**. Choose a branch and adjust the first and last years with the sliders or arrow keys. Select **Residences only** to leave out visits for other events. For one person, open **Places and moves** on their card.
+Open **Tree** and choose **Places and moves**. Choose a branch and adjust the first and last years with the sliders or arrow keys. Select **Residences only** to leave out visits for other events. For one person, open **Places and moves** on their card.
 
 The overview marks event places. Larger dots mean more distinct relatives with dated residence records there. Select a branch or person to see lines joining places of birth, residence, emigration and death in date order. The actual route is unknown. A gap can mean that the order is uncertain or that a place has no coordinates. Events without a known year stay in the list for every period. Branches show their current members.
 

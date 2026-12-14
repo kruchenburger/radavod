@@ -33,8 +33,6 @@ const screens = [
   ["several unions", `/sample/tree/${manyUnions}?siblings=open`],
   ["a repeated ancestor", "/sample/tree/p162"],
   ["a person", `/sample/person/${manyUnions}`],
-  ["the branch index", "/sample/branches?person=p9"],
-  ["one branch", "/sample/branches?as=members&person=p9&branch=b1"],
   ["the pages of branches", `/sample/list/${start}`],
   ["the tree by generations", `/sample/generations/${twoUnions}`],
   ["the fan of ancestors", "/sample/branches?as=fan"],
@@ -58,11 +56,11 @@ for (const locale of ["ru", "en"] as const) {
     const leave = { ru: "Закрыть пример", en: "Close example" }[locale];
 
     for (const width of [360, 1280]) {
-      test("branch index and places at " + width, async ({ page }) => {
+      test("tree and places at " + width, async ({ page }) => {
         await page.setViewportSize({ width, height: 800 });
         for (const colorScheme of ["light", "dark"] as const) {
           await page.emulateMedia({ colorScheme });
-          await page.goto("/sample/branches");
+          await page.goto("/sample/generations");
           await ready(page);
           expect(await theme(page)).toBe(colorScheme);
           await expectAccessible(page, true);
@@ -479,36 +477,6 @@ test.describe("the search", () => {
   });
 });
 
-test("walk the branch index, open a person and return", async ({ page }) => {
-  await page.goto("/sample/branches?person=p9");
-  const rows = page.locator("[data-index] a");
-  await expect(rows.first()).toBeFocused();
-  await expect(page.locator("[data-index] svg circle[data-chosen]")).toHaveCount(1);
-  await expect(rows.first()).toHaveAccessibleName(/30 people.*Generation 4/);
-  const detail = page.locator("[data-branch-detail]");
-  await expect(detail).toContainText("30 people");
-  await rows.nth(1).hover();
-  await expect(detail).toContainText("88 people");
-  await page.mouse.move(0, 0);
-  await expect(detail).toContainText("30 people");
-  await page.keyboard.press("ArrowDown");
-  await expect(rows.nth(1)).toBeFocused();
-  await expect(detail).toContainText("88 people");
-  await page.keyboard.press("ArrowUp");
-  await page.keyboard.press("Enter");
-  await expect(rows).toHaveCount(30);
-  await expect(page.getByRole("link", { name: "By branch", exact: true })).toHaveAttribute(
-    "href",
-    "/sample/list/p9#page-b1",
-  );
-  await page.keyboard.press("Enter");
-  await expect(page).toHaveURL("/sample/person/p9");
-  await page.keyboard.press("Backspace");
-  await expect(rows).toHaveCount(30);
-  await page.keyboard.press("Backspace");
-  await expect(rows.first()).toBeFocused();
-});
-
 test("old canvas addresses open the pages by branch", async ({ page }) => {
   await page.goto(`/sample/branches?level=near&person=${father}&at=p1.0.0`);
   await expect(page).toHaveURL(`/sample/list/${father}`);
@@ -826,15 +794,15 @@ test.describe("the tree by generations", () => {
     await expect.poll(pressed).toBe(`p:${twoUnions}`);
   });
 
-  test("leads to the pedigree and to all branches of the same person", async ({ page }) => {
+  test("leads to the pedigree and to the branch pages of the same person", async ({ page }) => {
     await page.goto(`/sample/generations/${twoUnions}`);
     await ready(page);
     const group = page.locator("section", { has: centre(page) });
     await group.getByRole("link", { name: "Pedigree" }).click();
     await expect(page).toHaveURL(`/sample/tree/${twoUnions}`);
     await page.goBack();
-    await group.getByRole("link", { name: "All branches" }).click();
-    await expect(page).toHaveURL(`/sample/branches?person=${twoUnions}`);
+    await group.getByRole("link", { name: "By branch" }).click();
+    await expect(page).toHaveURL(`/sample/list/${twoUnions}`);
   });
 });
 
@@ -907,7 +875,7 @@ for (const [view, width] of [
 test.describe("map policy", () => {
   test.use({ locale: "en", mockMap: true });
   test("opens the sample map with a local stand-in for the public style", async ({ page }) => {
-    const response = await page.goto("/sample/branches");
+    const response = await page.goto("/sample/generations");
     expect(response?.headers()["content-security-policy"]).toContain("script-src 'self'");
     await ready(page);
     await page.getByRole("button", { name: "Places and moves" }).click();
