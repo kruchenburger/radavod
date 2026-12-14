@@ -184,11 +184,19 @@ export const rosterAnswer = z.strictObject({
 });
 
 /** The sign-in log, the newest first. */
+export const archiveSources = [
+  "openList",
+  "openListBy",
+  "openArchives",
+  "internetArchive",
+  "chroniclingAmerica",
+] as const;
+export const logKind = z.enum(["sign-in", "recovery", "mcp", ...archiveSources]);
 export const logAnswer = z.strictObject({
   log: z.array(
     z.strictObject({
       at: z.int(),
-      kind: z.enum(["sign-in", "recovery", "mcp", "openList", "openListBy"]),
+      kind: logKind,
       member: memberIdSchema,
       credential: z.string().nullable(),
       by: memberIdSchema.nullable(),

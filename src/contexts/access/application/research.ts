@@ -11,6 +11,7 @@ import {
   type Pair,
   type Sharing,
 } from "../domain/research";
+import type { ArchiveSource } from "../domain/log";
 import type { AccessStore } from "./ports";
 
 export interface Grants {
@@ -34,11 +35,15 @@ export function researchOver(store: AccessStore, grants: Grants) {
     return access ? { grant, access } : null;
   }
   return {
-    archive(token: string, source: "openList" | "openListBy", now: number) {
+    archive(token: string, source: ArchiveSource, now: number) {
       const session = current(token, now);
       if (!session?.access.archives) return "forbidden";
       const limits = accessOver(store);
-      if (!limits.attempt("archive", token, now).ok || !limits.attempt("source", source, now).ok)
+      if (
+        !limits.attempt("archive", token, now).ok ||
+        !limits.attempt("source", source, now).ok ||
+        (source === "openArchives" && !limits.attempt("open-archives", source, now).ok)
+      )
         return "rate-limited";
       store.log({
         kind: source,

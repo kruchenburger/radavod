@@ -1,12 +1,15 @@
 import type { MemberId } from "../../../kernel/id";
 
+export type ArchiveSource =
+  "openList" | "openListBy" | "openArchives" | "internetArchive" | "chroniclingAmerica";
+
 /**
  * The sign-in log that keepers read: who signed in with what and when, and who was given a recovery
  * link. The place is a country at most: an address is never kept.
  */
 export type LogEntry = {
   at: number;
-  kind: "sign-in" | "recovery" | "mcp" | "openList" | "openListBy";
+  kind: "sign-in" | "recovery" | "mcp" | ArchiveSource;
   member: MemberId;
   credential: string | null;
   /** Who gave a recovery link. */

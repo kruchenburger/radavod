@@ -1,10 +1,17 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
+import { archiveSources } from "../shared/access";
 import { spellings } from "../shared/spellings";
 import { hashOf } from "./secrets";
 import type { accessOf } from "./auth";
 
 const sources = {
+  openArchives:
+    "Civil and church records from Open Archives. Search by name, event place and years. Cite the contributing archive.",
+  internetArchive:
+    "Internet Archive book metadata. Years refer to publication. Place is a keyword.",
+  chroniclingAmerica:
+    "US newspapers at the Library of Congress. Years refer to publication. Place is a keyword.",
   openListBy:
     "Belarusian Open List: Belarusian titles about Soviet repression. Start with the surname in Belarusian. Title prefix only. Years and place filter locally. Cite the linked record. Text is CC BY-SA 3.0.",
   openList:
@@ -12,10 +19,7 @@ const sources = {
 };
 const year = z.int().min(1).max(9999);
 const input = z.strictObject({
-  sources: z
-    .array(z.enum(["openList", "openListBy"]))
-    .min(1)
-    .max(2),
+  sources: z.array(z.enum(archiveSources)).min(1).max(archiveSources.length),
   query: z.string().trim().min(2).max(120),
   yearFrom: year.optional(),
   yearTo: year.optional(),
@@ -47,6 +51,14 @@ function plain(value: string, length: number) {
     .slice(0, length);
 }
 
+const hosts = {
+  openList: "ru.openlist.wiki",
+  openListBy: "by.openlist.wiki",
+  openArchives: "api.openarchieven.nl",
+  internetArchive: "archive.org",
+  chroniclingAmerica: "www.loc.gov",
+};
+const retryAt = new Map<string, number>();
 async function read(url: URL) {
   const response = await fetch(url, {
     headers: {
@@ -57,6 +69,11 @@ async function read(url: URL) {
     redirect: "error",
     cache: "no-store",
   });
+  if (response.status === 429 || response.status === 503) {
+    const delay = response.headers.get("retry-after") ?? "60";
+    const until = /^\d+$/u.test(delay) ? Date.now() + Number(delay) * 1000 : Date.parse(delay);
+    retryAt.set(url.host, Math.max(Date.now() + 60000, Number.isFinite(until) ? until : 0));
+  }
   if (!response.ok || !response.body || Number(response.headers.get("content-length")) > cap) {
     await response.body?.cancel();
     throw new Error("unavailable");
@@ -78,12 +95,12 @@ async function read(url: URL) {
 }
 
 const strings = z.array(z.string()).max(50);
-async function openList(source: Source, query: string, args: Search): Promise<Hit[]> {
-  const url = new URL(
-    source === "openListBy"
-      ? "https://by.openlist.wiki/api.php"
-      : "https://ru.openlist.wiki/api.php",
-  );
+async function openList(
+  source: "openList" | "openListBy",
+  query: string,
+  args: Search,
+): Promise<Hit[]> {
+  const url = new URL(`https://${hosts[source]}/api.php`);
   url.search = new URLSearchParams({
     action: "opensearch",
     format: "json",
@@ -98,25 +115,166 @@ async function openList(source: Source, query: string, args: Search): Promise<Hi
     if (i < (args.page - 1) * size || i >= args.page * size) return [];
     const title = plain(raw, 180),
       snippet = plain(descriptions[i] ?? "", 300);
-    const link = links[i];
-    if (!title || !link || link.length > 1500 || !URL.canParse(link)) return [];
-    const record = new URL(link);
-    if (
-      record.origin !== url.origin ||
-      record.username ||
-      record.password ||
-      record.search ||
-      record.hash ||
-      record.pathname === "/"
-    )
-      return [];
+    const record = link(links[i] ?? "", url.hostname);
     const date = /\((\d{4})\)/u.exec(title)?.[1] ?? "";
     if (date && (+date < (args.yearFrom ?? 1) || +date > (args.yearTo ?? 9999))) return [];
     if (args.place && !(title + " " + snippet).toLowerCase().includes(args.place.toLowerCase()))
       return [];
-    return [{ title, snippet, date, place: "", source, url: record.href }];
+    return [{ title, snippet, date, place: "", source, url: record }];
   });
 }
+
+const textField = z
+  .union([z.string(), z.array(z.string())])
+  .nullish()
+  .transform((value) => (Array.isArray(value) ? value.join(" ") : (value ?? "")));
+
+function link(value: string, host: string) {
+  if (value.length > 1500 || !URL.canParse(value)) return "";
+  const ref = new URL(value);
+  if (
+    ref.origin !== "https://" + host ||
+    ref.username ||
+    ref.password ||
+    ref.search ||
+    ref.hash ||
+    ref.pathname === "/"
+  )
+    return "";
+  return ref.href;
+}
+
+function words(query: string, place?: string) {
+  return [query, place].filter(Boolean).join(" ");
+}
+
+async function openArchives(query: string, args: Search): Promise<Hit[]> {
+  const url = new URL("https://api.openarchieven.nl/1.1/records/search.json");
+  const period =
+    args.yearFrom || args.yearTo ? " " + (args.yearFrom ?? 1) + "-" + (args.yearTo ?? 9999) : "";
+  url.search = new URLSearchParams({
+    name: query + period,
+    lang: "en",
+    start: String((args.page - 1) * size),
+    number_show: String(size),
+    eventplace: args.place ?? "",
+  }).toString();
+  const row = z.object({
+    personname: z.string(),
+    archive: textField,
+    relationtype: textField,
+    eventtype: textField,
+    eventplace: textField,
+    eventdate: z
+      .object({ year: z.int().optional(), month: z.int().optional(), day: z.int().optional() })
+      .nullish(),
+    url: z.string(),
+  });
+  const { response } = z
+    .object({
+      response: z.object({ number_found: z.int().optional(), docs: z.array(row).optional() }),
+    })
+    .parse(await read(url));
+  if (!response.docs && response.number_found !== 0) throw new Error("invalid-response");
+  return (response.docs ?? []).slice(0, size).map((r) => {
+    const d = r.eventdate;
+    const date = d?.year
+      ? [d.year, d.month, d.month && d.day]
+          .filter(Boolean)
+          .map((n) => String(n).padStart(2, "0"))
+          .join("-")
+      : "";
+    return {
+      source: "openArchives",
+      title: plain(r.personname, 180),
+      snippet: plain([r.archive, r.eventtype, r.relationtype].filter(Boolean).join(", "), 300),
+      place: plain(r.eventplace, 100),
+      date,
+      url: link(r.url, "www.openarchieven.nl"),
+    };
+  });
+}
+
+async function internetArchive(query: string, args: Search): Promise<Hit[]> {
+  const url = new URL("https://archive.org/advancedsearch.php");
+  const terms = [query, args.place]
+    .filter(Boolean)
+    .map((term) => '"' + term?.replace(/["\\]/gu, " ") + '"')
+    .join(" AND ");
+  const dates =
+    args.yearFrom || args.yearTo
+      ? " AND year:[" + (args.yearFrom ?? "*") + " TO " + (args.yearTo ?? "*") + "]"
+      : "";
+  const params = new URLSearchParams({
+    q: terms + " AND mediatype:texts" + dates,
+    output: "json",
+    rows: String(size),
+    page: String(args.page),
+  });
+  for (const field of ["identifier", "title", "date", "description", "coverage"])
+    params.append("fl[]", field);
+  url.search = params.toString();
+  const row = z.object({
+    identifier: z.string(),
+    title: textField,
+    date: textField,
+    description: textField,
+    coverage: textField,
+  });
+  const { response } = z
+    .object({ response: z.object({ docs: z.array(row) }) })
+    .parse(await read(url));
+  return response.docs
+    .slice(0, size)
+    .filter((r) => /^[a-z0-9][a-z0-9._-]{0,255}$/iu.test(r.identifier))
+    .map((r) => ({
+      source: "internetArchive",
+      title: plain(r.title, 180),
+      date: plain(r.date, 32),
+      place: plain(r.coverage, 100),
+      snippet: plain(r.description, 300),
+      url: "https://archive.org/details/" + r.identifier,
+    }));
+}
+
+async function chroniclingAmerica(query: string, args: Search): Promise<Hit[]> {
+  const url = new URL("https://www.loc.gov/collections/chronicling-america/");
+  url.search = new URLSearchParams({
+    q: words(query, args.place),
+    fo: "json",
+    at: "results",
+    c: String(size),
+    sp: String(args.page),
+  }).toString();
+  if (args.yearFrom || args.yearTo)
+    url.searchParams.set("dates", (args.yearFrom ?? 1756) + "/" + (args.yearTo ?? 1963));
+  const row = z.object({
+    title: textField,
+    description: textField,
+    date: textField,
+    location_state: textField,
+    location: textField,
+    url: z.string().optional(),
+    id: z.string().optional(),
+  });
+  const { results } = z.object({ results: z.array(row) }).parse(await read(url));
+  return results.slice(0, size).map((r) => ({
+    source: "chroniclingAmerica",
+    title: plain(r.title, 180),
+    date: plain(r.date, 32),
+    place: plain(r.location_state || r.location, 100),
+    snippet: plain(r.description, 300),
+    url: link(r.url ?? r.id ?? "", "www.loc.gov"),
+  }));
+}
+
+const adapters = {
+  openList: openList.bind(null, "openList"),
+  openListBy: openList.bind(null, "openListBy"),
+  openArchives,
+  internetArchive,
+  chroniclingAmerica,
+};
 
 export function registerArchives(
   server: McpServer,
@@ -166,13 +324,17 @@ export function registerArchives(
           for (const [id, item] of cache) if (item.until <= now) cache.delete(id);
           let records = cache.get(key)?.hits;
           if (!records) {
+            if ((retryAt.get(hosts[source]) ?? 0) > now) {
+              errors.push({ source, error: "rate-limited" });
+              break;
+            }
             const decision = await access.archive(token, source);
             if (decision !== "allowed") {
               errors.push({ source, error: decision });
               break;
             }
             try {
-              records = await openList(source, query, args);
+              records = (await adapters[source](query, args)).filter((hit) => hit.title && hit.url);
             } catch {
               errors.push({ source, error: "unavailable" });
               break;

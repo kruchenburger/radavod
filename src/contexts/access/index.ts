@@ -20,7 +20,7 @@ export { type Credential, type NewCredential } from "./domain/credential";
 export type { Invitation } from "./domain/invitation";
 export type { Limit, RateLimited } from "./domain/limits";
 export type { Nickname } from "./domain/nickname";
-export type { LogEntry } from "./domain/log";
+export type { LogEntry, ArchiveSource } from "./domain/log";
 export type { AccessReader, Change, Member, NewMember } from "./domain/member";
 export { type Action, can, type Role } from "./domain/rights";
 export type { Session, Signed } from "./domain/session";
