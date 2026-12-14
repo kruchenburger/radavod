@@ -286,6 +286,11 @@ export const en = {
   "link.until": "{name} can sign in once until {date}",
   "link.used": "{name} signed in by link on {date}",
   "link.withdrawn": "Sign-in link withdrawn",
+  "session.title": "Signed-in browsers",
+  "session.last": "last used {date}",
+  "session.here": "This browser",
+  "session.end": "End session",
+  "session.cost": "This browser will need a new sign-in.",
   "link.copy": "Copy the link",
   "link.copied": "Link copied",
   "field.name": "Your name",
@@ -425,8 +430,7 @@ export const en = {
   "members.revokeCredential": "Turn off",
   "members.revokePasskeyCost": "No one will be able to sign in with this passkey again.",
   "members.revokeBrowserCost": "This browser won't sign in again without a new link.",
-  "account.revokeLastCost":
-    "This is your last passkey. Without it, you'll need a link from a keeper to sign in.",
+  "account.revokeLastCost": "This is your last passkey. You'll need a link to sign in again.",
   "members.passkeyRevoked": "Passkey “{label}” turned off",
   "members.browserRevoked": "Browser “{label}” turned off",
   "members.passkeyUnnamedRevoked": "Unnamed passkey turned off",
@@ -437,7 +441,7 @@ export const en = {
   "members.revokedDone": "Sign-in turned off for {name}",
   "members.recovery": "Make a recovery link",
   "members.recoveryCost":
-    "The member's old passkeys and linked browser stop working at once. The link works for a day.",
+    "The member will sign out everywhere immediately. Their passkeys and old sign-in links will stop working. The new link works for one day.",
   "members.changeRole": "Change role",
   "members.roleChanged": "{name}'s role is now {role}",
   "invite.title": "Invite",
@@ -474,8 +478,7 @@ export const en = {
   "account.download": "Download your account data",
   "account.downloadAbout": "Your name, role and passkeys, in one file.",
   "account.signOut": "Sign out",
-  "account.signOutBrowserCost":
-    "You won't get back in on this browser without a new link from a keeper.",
+  "account.signOutBrowserCost": "You'll need a new link to sign in again in this browser.",
   "account.delete": "Delete your account",
   "account.deleteCost":
     "You won't be able to sign in again. The edit history will show “deleted account” instead of your name.",
@@ -486,7 +489,7 @@ export const en = {
   "error.not-configured": "Sign-in isn't set up on this site yet. Tell whoever installed it.",
   "error.setup-refused": "That code didn't work. Check it with whoever installed the site.",
   "error.passkey-refused": "The passkey wasn't created. Try again or use another browser.",
-  "error.sign-in-refused": "That passkey didn't work. Ask a keeper for a recovery link.",
+  "error.sign-in-refused": "That passkey didn't work. Ask a keeper for a sign-in link.",
   "error.passkey-failed":
     "Couldn't sign in with your passkey. Press the button again or use another phone or computer.",
   "error.step-over": "That took too long. Press the button again.",
@@ -495,7 +498,7 @@ export const en = {
   "error.spent": "This link has been used already. Ask a keeper for a new one.",
   "error.expired": "This link has expired. Ask a keeper for a new one.",
   "error.missing": "This link doesn't work. Ask a keeper for a new one.",
-  "error.passkey-required": "Editors and keepers need a passkey; they can't link a browser.",
+  "error.passkey-required": "Use an existing passkey to confirm that you want to add another.",
   "error.last-keeper": "The family needs at least one keeper. Make someone else a keeper first.",
   "error.stale-version": "Someone changed this member while you were looking. Reload the page.",
   "error.forbidden": "Only a keeper can do this.",

@@ -82,6 +82,16 @@ export const accessSteps: Migration[] = [
       sql.exec("CREATE INDEX access_spent_by_grant ON access_spent_refresh(grant_id)");
     },
   },
+  {
+    number: 5,
+    up(sql) {
+      // Backfill stable public handles. The old expiry records the last slide plus 30 or 180 days.
+      sql.exec(`UPDATE access_session SET data=json_set(data,
+        '$.id',lower(hex(randomblob(16))),
+        '$.label',coalesce((SELECT json_extract(c.data,'$.label') FROM access_credential c WHERE c.id=json_extract(access_session.data,'$.credential')),''),
+        '$.lastUsedAt',max(0,expires_at - 86400000 * CASE WHEN (SELECT json_extract(c.data,'$.kind') FROM access_credential c WHERE c.id=json_extract(access_session.data,'$.credential'))='device' THEN 180 ELSE 30 END))`);
+    },
+  },
 ];
 
 /** Brings the database of the access of a family to the last step. */
@@ -141,6 +151,9 @@ const credentialSchema = z.strictObject({
 }) satisfies z.ZodType<Credential>;
 
 const sessionSchema = z.strictObject({
+  id: text,
+  label: z.string(),
+  lastUsedAt: time,
   hash: text,
   member: memberIdSchema,
   credential: text,
@@ -396,6 +409,7 @@ export function sqliteAccess(sql: SqlStorage): AccessStore {
         )
         .toArray()
         .map(({ at }) => at),
+    sessionId: () => crypto.randomUUID(),
     salt: () => sql.exec<{ salt: string }>("SELECT salt FROM access_salt").one().salt,
     tried(limit: Limit, key: string, at: number) {
       sql.exec("INSERT INTO access_attempt (limit_of, key, at) VALUES (?, ?, ?)", limit, key, at);

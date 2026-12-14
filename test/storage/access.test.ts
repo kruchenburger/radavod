@@ -196,10 +196,67 @@ describe("the access of a family in its object", () => {
     });
   });
 
+  it("gives a session from step four a stable handle without renewing its cookie", async () => {
+    const stub = objectOf();
+    const now = Date.now();
+    await twoKeepers(stub, now);
+    await runInDurableObject(stub, (_, { storage }) => {
+      const old = {
+        member: member("ann"),
+        hash: "old",
+        credential: "ann-1",
+        expiresAt: now + 30 * day,
+      };
+      storage.sql.exec("DELETE FROM access_schema WHERE number=5");
+      storage.sql.exec(
+        "INSERT INTO access_session (hash,member,expires_at,data) VALUES (?,?,?,?)",
+        old.hash,
+        old.member,
+        old.expiresAt,
+        JSON.stringify(old),
+      );
+      const browser = {
+        ...old,
+        credential: "legacy",
+        hash: "old-browser",
+        expiresAt: now + 180 * day,
+      };
+      storage.sql.exec(
+        "INSERT INTO access_credential (id,member,data) VALUES (?,?,?)",
+        browser.credential,
+        browser.member,
+        JSON.stringify({ kind: "device", label: "Phone" }),
+      );
+      storage.sql.exec(
+        "INSERT INTO access_session (hash,member,expires_at,data) VALUES (?,?,?,?)",
+        browser.hash,
+        browser.member,
+        browser.expiresAt,
+        JSON.stringify(browser),
+      );
+      migrateAccess(storage);
+      const store = sqliteAccess(storage.sql);
+      expect(store.session(browser.hash)).toMatchObject({
+        ...browser,
+        label: "Phone",
+        lastUsedAt: now,
+      });
+      const migrated = store.session(old.hash);
+      expect(migrated).toMatchObject({
+        ...old,
+        label: "ann-1",
+        lastUsedAt: now,
+        id: expect.any(String),
+      });
+      migrateAccess(storage);
+      expect(store.session(old.hash)).toEqual(migrated);
+    });
+  });
+
   it("cleans what is over by an alarm, and wakes no more once nothing is left", async () => {
     const stub = objectOf();
     const now = Date.now();
-    const long = now - 40 * day;
+    const long = now - 400 * day;
     await twoKeepers(stub, long);
     expect(
       (await stub.signIn({ hash: "old", credential: "ann-1", now: long, country: null })).ok,

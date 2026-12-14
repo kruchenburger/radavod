@@ -360,23 +360,23 @@ describe("a bound device", () => {
 });
 
 describe("a session", () => {
-  it("slides: 30 days for a passkey, 180 for a device", () => {
+  it("slides for a year on every browser", () => {
     const { access } = family();
     joined(access, "eve", "reader", device("eve-d"));
     expect(access.signIn({ hash: "s1", credential: "ann-1", now: start }).ok).toBe(true);
     expect(access.signIn({ hash: "s2", credential: "eve-d", now: start }).ok).toBe(true);
-    expect(access.session("s1", start + 29 * day)?.expiresAt).toBe(start + 59 * day);
-    expect(access.session("s1", start + 59 * day)).toBeNull();
-    expect(access.session("s2", start + 179 * day)?.expiresAt).toBe(start + 359 * day);
+    expect(access.session("s1", start + 29 * day)?.expiresAt).toBe(start + 394 * day);
+    expect(access.session("s1", start + 394 * day)).toBeNull();
+    expect(access.session("s2", start + 179 * day)?.expiresAt).toBe(start + 544 * day);
   });
 
   it("is written again at most once a day", () => {
     const { access, store } = family();
     expect(access.signIn({ hash: "s", credential: "ann-1", now: start }).ok).toBe(true);
     const saves = store.saves;
-    expect(access.session("s", start + day - 1)?.expiresAt).toBe(start + 30 * day);
+    expect(access.session("s", start + day - 1)?.expiresAt).toBe(start + 365 * day);
     expect(store.saves).toBe(saves);
-    expect(access.session("s", start + day)?.expiresAt).toBe(start + 31 * day);
+    expect(access.session("s", start + day)?.expiresAt).toBe(start + 366 * day);
     expect(store.saves).toBe(saves + 1);
   });
 
@@ -553,7 +553,7 @@ describe("one more passkey", () => {
         counter: 1,
       }),
     ).toEqual(refused("passkey-required"));
-    expect(access.account(member("eve"))).toMatchObject({
+    expect(access.account(member("eve"), start, "")).toMatchObject({
       ok: true,
       value: { canAddPasskey: true },
     });

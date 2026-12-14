@@ -74,6 +74,18 @@ export function allow(action: Action): MiddlewareHandler<Api> {
   };
 }
 
+/** A coarse label only. Never keep the user agent. */
+export function browserLabel(c: ApiContext): string {
+  const ua = c.req.header("user-agent") ?? "";
+  const platform = ["iPhone", "iPad", "Android", "Windows", "Macintosh", "Linux"].find((name) =>
+    ua.includes(name),
+  );
+  const browser = ua.includes("Edg/")
+    ? "Edge"
+    : ["Firefox", "Chrome", "Safari"].find((name) => ua.includes(name));
+  return [browser, platform].filter(Boolean).join(" · ");
+}
+
 export function sessionCookie(token: string, lasts: number): string {
   const seconds = Math.max(0, Math.floor(lasts / 1000));
   return `${SESSION_COOKIE}=${token}; Max-Age=${seconds}; Path=/; HttpOnly; Secure; SameSite=Lax`;

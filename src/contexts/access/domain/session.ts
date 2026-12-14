@@ -5,15 +5,22 @@ import type { Result } from "../../../kernel/result";
 import { type Credential, countsOn, type StaleCounter } from "./credential";
 
 export type { StaleCounter };
-import { type AccessReader, type Change, isLive } from "./member";
+import { type AccessReader, type Change, isLive, allowed, type Forbidden } from "./member";
 import type { Role } from "./rights";
 
 /** A signed-in browser, known by the hash of its token. */
-export type Session = { hash: string; member: MemberId; credential: string; expiresAt: number };
+export type Session = {
+  id: string;
+  label: string;
+  lastUsedAt: number;
+  hash: string;
+  member: MemberId;
+  credential: string;
+  expiresAt: number;
+};
 
 const day = 86_400_000;
-/** Each use moves the end on: by 30 days after a passkey, by 180 after a bound device. */
-const lifetimes: Record<Credential["kind"], number> = { passkey: 30 * day, device: 180 * day };
+const lifetime = 365 * day;
 
 /** Who a session is. */
 export type Signed = {
@@ -21,13 +28,15 @@ export type Signed = {
   role: Role;
   person: PersonId | null;
   expiresAt: number;
-  /** What signed in: a reader's linked browser cannot come back without a new link. */
+  /** What signed in: a member's linked browser cannot come back without a new link. */
   via: Credential["kind"];
 };
 
 export function signIn(
   reader: AccessReader,
   input: {
+    id: string;
+    label?: string;
     hash: string;
     credential: string;
     now: number;
@@ -46,10 +55,13 @@ export function signIn(
     return { ok: false, error: { code: "stale-counter" } };
   }
   const session: Session = {
+    id: input.id,
+    label: input.label || credential.label,
+    lastUsedAt: now,
     hash,
     member: credential.member,
     credential: credential.id,
-    expiresAt: now + lifetimes[credential.kind],
+    expiresAt: now + lifetime,
   };
   return {
     ok: true,
@@ -78,13 +90,39 @@ export function slide(
   const credential = reader.credential(session.credential);
   const member = reader.member(session.member);
   if (!isLive(credential) || !isLive(member)) return null;
-  const end = now + lifetimes[credential.kind];
-  const moved = end - session.expiresAt >= day ? { ...session, expiresAt: end } : session;
+  const end = now + lifetime;
+  const moved =
+    end - session.expiresAt >= day ? { ...session, expiresAt: end, lastUsedAt: now } : session;
   const { id, role, person } = member;
   return {
     signed: { member: id, role, person, expiresAt: moved.expiresAt, via: credential.kind },
     change: writes("session", hash, session, moved),
   };
+}
+
+/** The revocation handle is independent of the cookie and its hash. */
+export function devices(reader: AccessReader, member: MemberId, now: number, current: string) {
+  return reader
+    .sessionsOf(member)
+    .filter((one) => one.expiresAt > now)
+    .map(({ id, hash, label, lastUsedAt }) => ({
+      id,
+      label,
+      lastUsedAt,
+      current: hash === current,
+    }));
+}
+
+export function revokeSession(
+  reader: AccessReader,
+  by: MemberId,
+  member: MemberId,
+  id: string,
+): Result<Change, Forbidden | Missing> {
+  const actor = allowed(reader, by, by === member ? "own-account" : "manage-members");
+  if (!actor.ok) return actor;
+  const found = reader.sessionsOf(member).find((one) => one.id === id);
+  return found ? signOut(reader, found.hash) : missing("session");
 }
 
 export function signOut(reader: AccessReader, hash: string): Result<Change, Missing> {

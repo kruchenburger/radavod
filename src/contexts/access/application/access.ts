@@ -53,7 +53,15 @@ import {
 } from "../domain/member";
 import type { NicknamesSpent } from "../domain/nickname";
 import { can, type Role } from "../domain/rights";
-import { type Signed, signIn, signOut, slide, type StaleCounter } from "../domain/session";
+import {
+  devices,
+  revokeSession,
+  type Signed,
+  signIn,
+  signOut,
+  slide,
+  type StaleCounter,
+} from "../domain/session";
 import {
   allowance,
   type Limit,
@@ -94,6 +102,7 @@ export type Inspected = Invitation & { canLink: boolean; nameOptional: boolean }
 
 /** A member as they see themselves. */
 export type Account = {
+  sessions: ReturnType<typeof devices>;
   member: Omit<Member, "version">;
   credentials: Omit<Credential, "publicKey" | "counter">[];
   /** A member may add a first passkey or prove an existing one to add another. */
@@ -103,7 +112,10 @@ export type Account = {
 /** The members as one of them sees them. */
 export type Roster = {
   members: (Pick<Member, "id" | "name" | "nickname" | "role"> &
-    Partial<Member> & { credentials?: Omit<Credential, "publicKey" | "counter">[] })[];
+    Partial<Member> & {
+      sessions?: ReturnType<typeof devices>;
+      credentials?: Omit<Credential, "publicKey" | "counter">[];
+    })[];
   invitations?: Omit<Invitation, "hash">[];
 };
 
@@ -144,9 +156,9 @@ export interface Access {
   /** The passkeys of an account that may prove it, to add one more. */
   provers(id: MemberId): Result<string[], AccessError>;
   /** A member's own account: who they are and what they sign in with, without keys. */
-  account(id: MemberId): Result<Account, AccessError>;
+  account(id: MemberId, now: number, current: string): Result<Account, AccessError>;
   /** The members as a member may see them: names for all, credentials and invitations for keepers. */
-  roster(by: MemberId): Result<Roster, AccessError>;
+  roster(by: MemberId, now: number, current: string): Result<Roster, AccessError>;
   /** What a live invitation is, without spending it, and whether whom it lets in may link a browser. */
   inspect(hash: string, now: number): Result<Inspected, AccessError>;
   /** Begins a step of signing in. */
@@ -199,7 +211,9 @@ export interface Access {
   revoke(by: MemberId, id: MemberId, now: number): Result<Change, AccessError>;
   deleteAccount(id: MemberId): Result<Change, AccessError>;
   /** A sign-in, written in the log with the country it came from, if any. */
+  revokeSession(by: MemberId, member: MemberId, id: string): Result<Change, AccessError>;
   signIn(input: {
+    label?: string;
     hash: string;
     credential: string;
     now: number;
@@ -261,7 +275,7 @@ export function accessOver(store: AccessStore): Access {
       return member === null ? missing("member") : { ok: true, value: member };
     },
     provers: (id) => provers(store, id),
-    account(id) {
+    account(id, now, current) {
       const self = allowed(store, id, "own-account");
       if (!self.ok) return self;
       const { version: _version, ...member } = self.value;
@@ -270,9 +284,12 @@ export function accessOver(store: AccessStore): Access {
         .filter((one) => isLive(one))
         .map(({ publicKey: _key, counter: _counter, ...credential }) => credential);
       const canAddPasskey = true;
-      return { ok: true, value: { member, credentials, canAddPasskey } };
+      return {
+        ok: true,
+        value: { member, credentials, canAddPasskey, sessions: devices(store, id, now, current) },
+      };
     },
-    roster(by) {
+    roster(by, now, current) {
       const reader = allowed(store, by, "see-members");
       if (!reader.ok) return reader;
       const members = store.members();
@@ -287,6 +304,7 @@ export function accessOver(store: AccessStore): Access {
         value: {
           members: members.map((one) => ({
             ...one,
+            sessions: devices(store, one.id, now, current),
             credentials: store
               .credentialsOf(one.id)
               .filter((credential) => isLive(credential))
@@ -342,8 +360,9 @@ export function accessOver(store: AccessStore): Access {
     changeRole: (by, id, role) => saved(changeRole(store, by, id, role)),
     revoke: (by, id, now) => saved(revokeMember(store, by, id, now)),
     deleteAccount: (id) => saved(deleteAccount(store, id)),
+    revokeSession: (by, member, id) => saved(revokeSession(store, by, member, id)),
     signIn(input) {
-      const done = saved(signIn(store, input));
+      const done = saved(signIn(store, { ...input, id: store.sessionId() }));
       const member = store.credential(input.credential)?.member;
       if (done.ok && member !== undefined) {
         const { now: at, credential, country } = input;

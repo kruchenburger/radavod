@@ -129,6 +129,10 @@ const credentialAnswer = z.strictObject({
   revokedAt: z.int().nullable(),
 });
 
+const sessions = z.array(
+  z.strictObject({ id: z.string(), label: z.string(), lastUsedAt: z.int(), current: z.boolean() }),
+);
+
 /** One's own account, as the browser gets it: what one signs in with, without any key. */
 export const accountAnswer = z.strictObject({
   member: z.strictObject({
@@ -141,6 +145,7 @@ export const accountAnswer = z.strictObject({
     revokedAt: z.int().nullable(),
   }),
   credentials: z.array(credentialAnswer),
+  sessions: sessions.default([]),
   canAddPasskey: z.boolean(),
 });
 
@@ -156,6 +161,7 @@ export const rosterAnswer = z.strictObject({
       person: personIdSchema.nullable().optional(),
       createdAt: z.int().optional(),
       revokedAt: z.int().nullable().optional(),
+      sessions: sessions.optional(),
       credentials: z.array(credentialAnswer).optional(),
     }),
   ),

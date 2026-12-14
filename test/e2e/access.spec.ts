@@ -96,6 +96,10 @@ test.describe("a family from its first keeper", () => {
     await expect(late.getByText("Eve", { exact: true })).toBeVisible();
     await relative.getByRole("button", { name: "Add a passkey" }).click();
     await expect(relative.getByText("Passkey added")).toBeVisible();
+    await relative.reload();
+    await relative.getByRole("button", { name: "End session" }).click();
+    await relative.getByRole("button", { name: "End session" }).click();
+    await expect.poll(async () => (await late.request.get("/api/session")).json()).toBeNull();
     await relative.getByRole("button", { name: "Sign out" }).click();
     await expect(relative).toHaveURL(/\/$/u);
     await relative.goto("/sign-in");

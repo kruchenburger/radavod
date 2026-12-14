@@ -4,6 +4,7 @@ import type { AccessReader, Change } from "../domain/member";
 
 /** Where the access of a family is kept. It reads what was saved before. */
 export interface AccessStore extends AccessReader {
+  sessionId(): string;
   save(change: Change): void;
   /** When a key tried something since a time. */
   triesOf(limit: Limit, key: string, since: number): number[];

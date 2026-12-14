@@ -13,6 +13,7 @@ import type { passkeyAnswerSchema } from "../../shared/access";
 import {
   accessOf,
   type ApiContext,
+  browserLabel,
   countryOf,
   refused,
   sessionAnswerOf,
@@ -182,6 +183,7 @@ export async function signedIn(
     hash: await hashOf(token),
     credential,
     now,
+    label: browserLabel(c),
     country: countryOf(c),
     ...(counter === undefined ? {} : { counter }),
   });

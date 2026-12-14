@@ -3,7 +3,7 @@ import { hashOf, newSecret } from "../../src/worker/secrets";
 import { describe, expect, it } from "vitest";
 import { type Browser, Family, SETUP_CODE } from "./family";
 
-const month = 30 * 86_400;
+const year = 365 * 86_400;
 
 /** Whether a browser is signed in, as the app asks whenever it opens. */
 const signedIn = async (browser: Browser): Promise<boolean> => {
@@ -34,7 +34,7 @@ describe("setting a family up", () => {
     });
     expect(ann.lastSetCookie).toMatch(
       new RegExp(
-        `^__Host-session=[A-Za-z0-9_-]{43}; Max-Age=${month}; Path=/; HttpOnly; Secure; SameSite=Lax$`,
+        `^__Host-session=[A-Za-z0-9_-]{43}; Max-Age=${year}; Path=/; HttpOnly; Secure; SameSite=Lax$`,
         "u",
       ),
     );
@@ -318,7 +318,7 @@ describe("an invitation", () => {
       body: { secret: await keeper.invite("reader"), name: "Gran", label: "tablet" },
     });
     expect(bound.body).toMatchObject({ name: "Gran", role: "reader" });
-    expect(reader.lastSetCookie).toContain(`Max-Age=${180 * 86_400};`);
+    expect(reader.lastSetCookie).toContain(`Max-Age=${year};`);
     const editor = await family.browser().json("POST", "/api/device/bind", {
       body: { secret: await keeper.invite("editor"), name: "Ed", label: "tablet" },
     });
@@ -394,6 +394,39 @@ describe("an invitation", () => {
     expect((await editor.call("DELETE", "/api/account")).status).toBe(204);
     for (const browser of browsers) expect(await signedIn(browser)).toBe(false);
     expect((await open(family.browser(), pending.body.secret)).status).toBe(404);
+  });
+
+  it("ends one session at a time even with a shared passkey", async () => {
+    const { family, keeper, editor, reader } = await Family.withRoles();
+    const previous = family.browser();
+    previous.cookie = editor.cookie;
+    await editor.signIn();
+    const list = async () =>
+      (
+        await editor.json<{
+          member: { id: string };
+          sessions: { id: string; current: boolean; label: string; lastUsedAt: number }[];
+        }>("GET", "/api/account")
+      ).body;
+    const { member, sessions } = await list();
+    expect(sessions).toHaveLength(2);
+    expect(JSON.stringify(sessions)).not.toContain("hash");
+    const old = sessions.find((one) => !one.current);
+    expect(old?.lastUsedAt).toBeGreaterThan(0);
+    const path = "/api/members/" + member.id + "/sessions/";
+    expect((await reader.call("DELETE", path + old?.id)).status).toBe(403);
+    expect((await editor.call("DELETE", path + old?.id)).status).toBe(204);
+    expect(await signedIn(previous)).toBe(false);
+    expect(await signedIn(editor)).toBe(true);
+    const other = family.browser();
+    other.cookie = editor.cookie;
+    await editor.signIn();
+    await editor.call("POST", "/api/logout");
+    expect(await signedIn(other)).toBe(true);
+    expect(
+      (await keeper.call("DELETE", path + sessions.find((one) => one.current)?.id)).status,
+    ).toBe(204);
+    expect(await signedIn(other)).toBe(false);
   });
 
   it("brings an account back, and the old sign-ins of that member only end", async () => {
