@@ -1,3 +1,4 @@
+import { wholeFamily } from "../../../web/tree/layout/whole-family";
 import { describe, expect, it } from "vitest";
 import { generateFamily } from "../../../examples/generate.ts";
 import { snapshotOf } from "../../../examples/snapshot.ts";
@@ -188,6 +189,26 @@ describe("the tree by generations", () => {
 
 describe("the invented family", () => {
   const snapshot = snapshotOf(generateFamily(1, 300));
+  it("includes disconnected people and couples without duplicating them", () => {
+    const layout = drawn({ people: ["a", "b", "c", "d"], unions: [["b", "c"]] }, "a", {
+      place: wholeFamily,
+    });
+    expect(ids(layout)).toEqual(["a", "b", "c", "d"]);
+  });
+  it("shows all 300 people once on one sheet", () => {
+    const layout = drawn(
+      snapshot,
+      "p9",
+      { place: wholeFamily, lineOf: "p67", parentLabel: (person) => person.id },
+      ["unordered"],
+    );
+    expect(card(layout, "p168").lines.flatMap((l) => (l.parentLabel ? [l.to] : []))).toEqual([
+      "p87",
+      "p88",
+    ]);
+    expect(layout.cards.filter((c) => c.direct).length).toBeGreaterThan(1);
+    expect(ids(layout)).toEqual(snapshot.people.map((p) => p.id).sort());
+  });
   it("is drawn right around everybody", () => {
     const lineOf = snapshot.people[0]?.id ?? null;
     for (const { id } of snapshot.people) drawn(snapshot, id, { lineOf });

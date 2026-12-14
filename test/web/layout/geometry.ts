@@ -317,7 +317,7 @@ function areOfOneStack(
 function checkLinks(
   byKey: Map<string, Card>,
   links: Link[],
-  { snapshot }: Rules,
+  { snapshot, lines }: Rules,
   found: Findings,
 ): void {
   const drawn = new Map<string, string[]>();
@@ -328,6 +328,14 @@ function checkLinks(
       for (const parent of link.parents)
         drawn.set(`${parent} > ${link.child}`, [parent, link.child]);
   }
+  if (lines)
+    for (const card of byKey.values()) {
+      for (const line of lines(card)) {
+        if (line.part !== "apart" || !line.parentLabel || !line.to) continue;
+        const parent = personKey(line.to);
+        drawn.set(parent + " > " + card.key, [parent, card.key]);
+      }
+    }
   const told = new Map<string, string[]>();
   const tell = (edge: string, ...ids: string[]): void => {
     told.set(edge, ids.map(personKey));

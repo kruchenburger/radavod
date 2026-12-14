@@ -167,6 +167,12 @@ const defects: Record<string, [keyof Findings, (d: ReturnType<typeof drawing>) =
     "loose",
     (d) => ((at(d.links, 3) as ParentageLink).parents = ["p:aunt", "p:mother"]),
   ],
+  "a reference to someone who is not a parent": [
+    "falseLinks",
+    (d) => {
+      d.lines[0] = { ...at(d.lines, 0), part: "apart", to: "cousin", parentLabel: "Anna" };
+    },
+  ],
   "a link left out": ["missingLinks", (d) => void d.links.pop()],
   "a union left out": ["missingLinks", (d) => void d.links.shift()],
   "one parent of two left out": [

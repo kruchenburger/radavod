@@ -156,6 +156,16 @@ The family as a relative draws it with a pencil: older generations above, each i
 - **Keys**: the person in the centre takes the focus, as in the pedigree. Up leads to a parent (the one on the direct line first, then the nearest), down to a child (back where up came from), left and right along the row. Enter puts a person in the centre, Backspace goes back. The mark of focus is the tint with the `action` bar, as in the pedigree.
 - **Phone**: the same tree with narrower boxes and gaps of 20 and 48 px; the window takes the height of the screen under the frame.
 
+### Whole family
+
+The two choices keep the same person. Around a person keeps the neighbourhood and its keys. Whole family opens a separate, lazily loaded sheet at reading size, centred on that person. The address keeps the choice with `scale=all`.
+
+- Place the first group with relatives-tree. At its edges start the next group from each remaining relative, align generations at the shared tie and slide the group sideways to the nearest free columns. Include disconnected families. Each person appears once. Siblings in separate groups need not stand in birth order. When a loop puts a parent outside the row above a child, a named link on the child’s card stands in for the drop.
+- The person who begins the direct line stays the same as in the neighbourhood. Open any card with one press. A keyboard link before the sheet and the link below it open the complete nested branch lists.
+- Drag or pan with the arrow keys. Pinch or use the wheel to zoom around the pointer. The buttons and the + and − keys zoom around the middle. Home and Show selected person centre the chosen person. Fit all shows the extent of the sheet. Print fits it to the page for a PDF. A large family needs a wide page or magnification to read the names.
+
+[Compare the two layouts on the invented family](tree/README.md).
+
 The head of the tree opens Places and moves for the family. Older branch links open the pages by branch on the same person.
 
 ### Keyboard and reading aloud

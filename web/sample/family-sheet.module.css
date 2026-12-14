@@ -1,0 +1,82 @@
+.skip {
+  position: absolute;
+  z-index: 2;
+  background: var(--paper);
+  color: var(--action);
+  padding: 0.75rem;
+}
+.skip:not(:focus) {
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  padding: 0;
+}
+.frame {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: clip;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  isolation: isolate;
+  border-block: 1px solid var(--edge);
+}
+.frame:focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: -2px;
+}
+.frame:active {
+  cursor: grabbing;
+}
+.paper {
+  position: absolute;
+  transform-origin: 0 0;
+}
+.controls {
+  order: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0 0.25rem;
+  padding: 0.25rem;
+}
+.controls button {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 0.5rem;
+  background: transparent;
+  color: var(--action);
+  font: inherit;
+  border: 0;
+  cursor: pointer;
+}
+.controls button:hover {
+  background: var(--hover);
+}
+.controls button[aria-label] {
+  font-size: 1.5rem;
+}
+.controls span {
+  min-width: 3rem;
+  text-align: center;
+}
+@media print {
+  body:has(.frame) :is(aside, header, .skip, .controls, .frame ~ div) {
+    display: none;
+  }
+  .frame {
+    border: none;
+    position: fixed;
+    inset: 0;
+    print-color-adjust: exact;
+    background: var(--paper);
+  }
+  .paper {
+    transform: scale(
+      min(1, tan(atan2(96vw, var(--print-width))), tan(atan2(96vh, var(--print-height))))
+    ) !important;
+  }
+}

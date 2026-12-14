@@ -19,6 +19,7 @@ const places: [string, Place][] = [
     "/sample/branches?as=fan&person=p1&with=p2",
     branchesPlace({ as: "fan", person: "p1", partner: "p2" }),
   ],
+  ["/sample/generations/p9?scale=all", { screen: "generations", person: "p9", whole: true }],
   ["/sample/generations", { screen: "generations", person: null }],
   ["/sample/generations/p1", { screen: "generations", person: "p1" }],
   ["/sample/person/p1", { screen: "person", person: "p1" }],

@@ -19,6 +19,7 @@ import { TreeScreen } from "./tree-screen";
 
 // The person page also brings in archive search, editing and trash controls.
 // The empty private tree needs the form without a person page.
+const FamilySheet = lazy(() => import("./family-sheet"));
 const PersonScreen = lazy(async () => ({
   default: (await import("./person-screen")).PersonScreen,
 }));
@@ -175,7 +176,11 @@ function Screen({ place }: { place: Place }) {
     case "tree":
       return <TreeScreen place={{ ...place, person: place.person ?? start }} />;
     case "generations":
-      return <GenerationsScreen person={place.person ?? start} />;
+      return place.whole ? (
+        <FamilySheet person={place.person ?? start} />
+      ) : (
+        <GenerationsScreen person={place.person ?? start} />
+      );
     case "branches":
       return place.as === "fan" ? (
         <FanScreen place={place} />

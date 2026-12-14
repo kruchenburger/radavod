@@ -113,6 +113,16 @@ export const en = {
   "year.unread": "“{text}”",
 
   "tree.loading": "Opening the tree",
+  "sheet.parent": "Parent: {name}",
+  "sheet.scale": "Tree scale",
+  "sheet.near": "Around a person",
+  "sheet.all": "Whole family",
+  "sheet.center": "Show selected person",
+  "sheet.in": "Zoom in",
+  "sheet.out": "Zoom out",
+  "sheet.print": "Print",
+  "sheet.keys": "Pan with the arrow keys. Zoom with + and −.",
+  "sheet.fit": "Fit all",
   "generations.name": "Tree by generations, {name} in the center",
   "generations.keys":
     "Arrow keys go to parents and children and along the row, Enter puts a person in the center, Backspace goes back.",
